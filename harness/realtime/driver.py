@@ -673,7 +673,29 @@ class Driver:
             self._iptv_typed = True
             return Action("TEXT_RAW", m.input_text, rule="iptv_add:type_link",
                           thought="Gõ link playlist vào ô link")
-        if ui_state.get("keyboard_open"):
+        # Bàn phím ảo (nếu bật) nuốt D-pad nên focus không rời ô link.
+        # Bấm thẳng nút "Thêm" theo toạ độ lấy từ UI dump.
+        if not self._iptv_saved:
+            btn = None
+            for n in (ui_state.get("all_visible_nodes") or []):
+                nid = (n.get("id") or "")
+                txt = (n.get("text") or "").strip().lower()
+                if nid in ("android:id/button1", "button1") or txt in ("thêm", "them"):
+                    btn = n
+                    break
+            b = (btn or {}).get("bounds") or ""
+            mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+            if mm:
+                x1, y1, x2, y2 = map(int, mm.groups())
+                self._iptv_saved = True
+                return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
+                              rule="iptv_add:tap_save",
+                              thought="Bấm nút Thêm trong dialog (IME chặn D-pad)")
+        try:
+            kb_open = bool(self.device.is_keyboard_shown())
+        except Exception:
+            kb_open = False
+        if kb_open:
             return Action("KEY", "BACK", rule="iptv_add:close_keyboard",
                           thought="Đóng bàn phím ảo trước khi điều hướng")
         if not self._iptv_nav1:
@@ -1227,6 +1249,15 @@ class Driver:
             import time as _t
             _t.sleep(0.8)
             return True, 0.8
+        if t == "TAP":
+            try:
+                xs, ys = str(p).split(",")[:2]
+                d.tap_xy(int(xs), int(ys))
+            except Exception:
+                return False, 0.0
+            import time as _t
+            _t.sleep(0.9)
+            return True, 0.9
         if t == "WAIT":
             try:
                 import time as _t

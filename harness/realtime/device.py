@@ -193,6 +193,11 @@ class RealtimeDevice:
         sh('%s shell input text "%s"' % (self.adb, safe))
         self._note("TEXT(%s)" % text)
 
+    def tap_xy(self, x, y):
+        """Chạm theo toạ độ màn hình (dùng khi IME chặn D-pad)."""
+        sh("%s shell input tap %d %d" % (self.adb, int(x), int(y)))
+        self._note("TAP(%d,%d)" % (int(x), int(y)))
+
     def input_text_raw(self, text):
         """Gõ nguyên URL/text vào field đang focus (giữ : / . ? = &)."""
         safe = str(text).replace("'", "").replace(" ", "%s")
