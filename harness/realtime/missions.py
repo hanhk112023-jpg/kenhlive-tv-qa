@@ -119,7 +119,9 @@ ALL_MISSIONS = [
         required_activity="PlayerActivity",
         required_texts=["qa kênh"],
         needs_motion=True, needs_vision=True,
-        target_desc="trình phát IPTV đang phát một kênh truyền hình, màn hình hiện tên kênh đang phát",
+        # Player IPTV không tự hiện OSD tên kênh khi vào (OK mở sidebar kênh),
+        # nên chỉ yêu cầu khung hình video thật — không đòi text OSD.
+        target_desc="trình phát IPTV đang phát video truyền hình thật (khung hình video, không phải màn hình đen/đang tải)",
         tab=2,
     ),
     MissionSpec(
