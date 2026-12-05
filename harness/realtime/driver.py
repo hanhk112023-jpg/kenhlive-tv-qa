@@ -102,6 +102,11 @@ class Driver:
         self._player_retry_other = 0
         self._pending_next_live_step = False
         self._last_opened_live_sig = ""
+        # Mission thêm nguồn IPTV bằng UI: pha gõ link / điều hướng / lưu.
+        self._iptv_typed = False
+        self._iptv_nav1 = False
+        self._iptv_nav2 = False
+        self._iptv_saved = False
 
     def _state_sig(self, ui_state, activity):
         return (ui_state.get("focused_sig", "NONE"),
@@ -626,12 +631,78 @@ class Driver:
         return Action("KEY", "BACK", rule="dismiss_dialog_back",
                       thought="Đóng dialog chặn bằng BACK")
 
+    def _iptv_add_source_action(self, ui_state, activity):
+        """Luồng thật: mở tab -> bấm nút thêm -> gõ link -> lưu.
+        Không seed SharedPreferences; AI thao tác đúng như người dùng."""
+        m = self.mission
+        if not m.input_text:
+            return None
+        blob = _norm(" ".join(t for _, t in (ui_state.get("all_visible_texts") or [])))
+        if _norm("qa kênh") in blob and not ui_state.get("has_dialog"):
+            return None  # đã thấy kênh fixture -> gate tự chấm
+        act = activity or ""
+        if "PlayerActivity" in act:
+            return Action("KEY", "BACK", rule="iptv_add:leave_player",
+                          thought="Đang trong player — BACK về lưới để thêm nguồn")
+        nodes = {n.get("id"): n for n in (ui_state.get("all_visible_nodes") or [])}
+        # AlertDialog thêm nguồn có thể không được device.py gắn has_dialog;
+        # nhận diện bằng chính ô link trong dialog.
+        dialog_open = bool(ui_state.get("has_dialog")) or ("addChannelUrl" in nodes)
+        if not dialog_open:
+            self._iptv_typed = self._iptv_nav1 = self._iptv_nav2 = self._iptv_saved = False
+            focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
+            if focused == "btnIptvAddCustom":
+                return Action("KEY", "OK", rule="iptv_add:open_dialog",
+                              thought="Bấm nút thêm nguồn để mở dialog dán link")
+            a = self._goto_view_action(ui_state, ["btnIptvAddCustom"])
+            if a:
+                return a
+            return Action("KEY", "DPAD_UP", rule="iptv_add:seek_button",
+                          thought="Tìm nút thêm nguồn trên header Truyền hình")
+        # Dialog đang mở: chỉ xử lý nếu đúng dialog thêm nguồn.
+        if "addChannelUrl" not in nodes:
+            return None
+        focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
+        if not self._iptv_typed:
+            if focused != "addChannelUrl":
+                a = self._goto_view_action(ui_state, ["addChannelUrl"])
+                if a:
+                    return a
+                return Action("KEY", "DPAD_DOWN", rule="iptv_add:seek_url",
+                              thought="Đi xuống ô link trong dialog")
+            self._iptv_typed = True
+            return Action("TEXT_RAW", m.input_text, rule="iptv_add:type_link",
+                          thought="Gõ link playlist vào ô link")
+        if ui_state.get("keyboard_open"):
+            return Action("KEY", "BACK", rule="iptv_add:close_keyboard",
+                          thought="Đóng bàn phím ảo trước khi điều hướng")
+        if not self._iptv_nav1:
+            self._iptv_nav1 = True
+            return Action("KEY", "DPAD_DOWN", rule="iptv_add:to_name",
+                          thought="Xuống ô tên nguồn (để trống tự lấy host)")
+        if not self._iptv_nav2:
+            self._iptv_nav2 = True
+            return Action("KEY", "DPAD_DOWN", rule="iptv_add:to_save",
+                          thought="Xuống nút Thêm")
+        if not self._iptv_saved:
+            self._iptv_saved = True
+            return Action("KEY", "OK", rule="iptv_add:save",
+                          thought="Lưu nguồn và chờ tải kênh")
+        return Action("WAIT", "2.0", rule="iptv_add:wait_load",
+                      thought="Chờ app parse playlist và hiện lưới kênh")
+
     def next_action(self, ui_state, activity, frame_png, t_offset):
         """Trả Action hoặc ('FAIL', reason) khi driver quyết định dừng mission."""
         m, gate = self.mission, self.gate
         focused_sig = ui_state.get("focused_sig", "NONE")
         focused_text = (ui_state.get("focused_text") or "").lower()
         act = activity or ""
+
+        # -- 0. Mission thêm nguồn IPTV: AI tự mở dialog, gõ link, lưu.
+        if m.name == "MISSION_IPTV_ADD_SOURCE":
+            iptv_action = self._iptv_add_source_action(ui_state, act)
+            if iptv_action is not None:
+                return iptv_action
 
         # -- 0. Dialog chặn: đóng trước mọi thứ (kể cả trước luật kẹt).
         dismiss = self._dismiss_dialog_action(ui_state)
@@ -1151,6 +1222,11 @@ class Driver:
             import time as _t
             _t.sleep(0.55)
             return True, 0.55
+        if t == "TEXT_RAW":
+            d.input_text_raw(p or "")
+            import time as _t
+            _t.sleep(0.8)
+            return True, 0.8
         if t == "WAIT":
             try:
                 import time as _t

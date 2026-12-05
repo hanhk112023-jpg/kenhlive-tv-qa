@@ -31,7 +31,8 @@ class MissionSpec:
                  tab=None, needs_scroll_top=False, goto_texts=None,
                  needs_long_press=False, needs_playback_progress=False,
                  requires_live_row=False, needs_keyboard=False,
-                 playback_no_clock=False, needs_webplayer_real_playback=False):
+                 playback_no_clock=False, needs_webplayer_real_playback=False,
+                 input_text=""):
         self.name = name
         self.title = title
         self.description = description
@@ -71,6 +72,8 @@ class MissionSpec:
         # ít nhất 1 lần trong mission (nhập liệu/tìm kiếm bằng bàn phím).
         # Không mở lần nào -> UNVERIFIED (chưa kiểm được), không PASS lặng.
         self.needs_keyboard = bool(needs_keyboard)
+        # Text cần gõ vào ô đầu tiên của dialog (mission thêm nguồn IPTV).
+        self.input_text = input_text or ""
         # (IPTV favorites) — driver trước giờ không bao giờ phát LONG_PRESS
         # nên favorites chưa từng được kiểm tra thật.
         self.needs_long_press = bool(needs_long_press)

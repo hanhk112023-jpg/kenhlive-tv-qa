@@ -33,6 +33,18 @@ ALL_MISSIONS = [
         tab=0,
     ),
     MissionSpec(
+        "MISSION_IPTV_ADD_SOURCE",
+        "Thêm Nguồn IPTV Bằng Link (AI tự thao tác)",
+        "App không có kênh sẵn: AI mở tab Truyền hình, bấm nút thêm, gõ link "
+        "playlist fixture vào ô link, lưu và xác nhận lưới kênh xuất hiện. "
+        "Đây là kiểm chứng luồng người dùng thật, không seed SharedPreferences.",
+        max_steps=14, min_steps=5,
+        required_activity="MainActivity",
+        required_texts=["qa kênh"],
+        target_desc="tab Truyền hình hiển thị lưới kênh QA sau khi thêm nguồn bằng link",
+        tab=2, input_text="http://127.0.0.1:8765/iptv_test.m3u",
+    ),
+    MissionSpec(
         "MISSION_SPORTS_MULTI_SOURCE",
         "Thể Thao Đa Nguồn & Cuộn Ngang Sâu",
         "Duyệt các hàng đài độc lập (ColaTV/Soco, Gà Vàng, Khán Đài). "

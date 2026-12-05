@@ -193,6 +193,12 @@ class RealtimeDevice:
         sh('%s shell input text "%s"' % (self.adb, safe))
         self._note("TEXT(%s)" % text)
 
+    def input_text_raw(self, text):
+        """Gõ nguyên URL/text vào field đang focus (giữ : / . ? = &)."""
+        safe = str(text).replace("'", "").replace(" ", "%s")
+        sh("%s shell input text '%s'" % (self.adb, safe))
+        self._note("TEXT_RAW(%s)" % text)
+
     def switch_tab(self, tab_index):
         target = int(tab_index)
         # Cách 1 (bản chính): am start --ei tab N (đọc getIntExtra)
