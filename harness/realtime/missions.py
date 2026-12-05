@@ -90,7 +90,10 @@ ALL_MISSIONS = [
         "'Địa Phương — 66 kênh' và các header đếm kênh khác trên lưới).",
         max_steps=10, min_steps=4,
         required_activity="MainActivity",
-        required_texts=["kênh"],
+        # Fixture QA đặt tên "QA Kênh N": chỉ PASS khi nguồn người dùng đã nạp
+        # thật. Text "kênh" chung chung từng khớp cả dòng lỗi
+        # "Không tải được danh sách kênh" -> PASS oan (run 47487325569).
+        required_texts=["qa kênh"],
         target_desc="tab Truyền hình hiển thị lưới kênh IPTV với các hàng danh mục",
         tab=2, needs_scroll_top=True, needs_long_press=True,
     ),
@@ -114,7 +117,7 @@ ALL_MISSIONS = [
         "trong player (xem driver.py).",
         max_steps=7, min_steps=3,
         required_activity="PlayerActivity",
-        required_texts=["kênh"],
+        required_texts=["qa kênh"],
         needs_motion=True, needs_vision=True,
         target_desc="trình phát IPTV đang phát một kênh truyền hình, màn hình hiện tên kênh đang phát",
         tab=2,
