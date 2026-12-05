@@ -34,15 +34,30 @@ ALL_MISSIONS = [
     ),
     MissionSpec(
         "MISSION_IPTV_ADD_SOURCE",
-        "Thêm Nguồn IPTV Bằng Link (AI tự thao tác)",
+        "Thêm Nguồn IPTV Bằng Link Thật (AI tự thao tác)",
         "App không có kênh sẵn: AI mở tab Truyền hình, bấm nút thêm, gõ link "
-        "playlist fixture vào ô link, lưu và xác nhận lưới kênh xuất hiện. "
-        "Đây là kiểm chứng luồng người dùng thật, không seed SharedPreferences.",
+        "playlist THẬT (short link tinyurl, không có đuôi .m3u) vào ô link, lưu và "
+        "xác nhận lưới kênh thật xuất hiện. Đây là kiểm chứng luồng người dùng thật, "
+        "không seed SharedPreferences.",
         max_steps=14, min_steps=5,
         required_activity="MainActivity",
-        required_texts=["qa kênh"],
-        target_desc="tab Truyền hình hiển thị lưới kênh QA sau khi thêm nguồn bằng link",
-        tab=2, input_text="http://127.0.0.1:8765/iptv_test.m3u",
+        # Text đặc trưng của playlist thật: chỉ PASS khi nguồn người dùng đã nạp
+        # thật, không phải dòng lỗi "không tải được danh sách kênh".
+        required_texts=["tvb việt nam"],
+        target_desc="tab Truyền hình hiển thị lưới kênh IPTV sau khi thêm nguồn bằng link thật",
+        tab=2, input_text="https://tinyurl.com/vmttvchatting",
+    ),
+    MissionSpec(
+        "MISSION_IPTV_ADD_SOURCE_VIETANHTV",
+        "Thêm Nguồn IPTV Thứ 2 (Link VietAnhTV, nguồn chặn UA)",
+        "AI thêm nguồn thứ hai bằng link thật https://tinyurl.com/Khanhj. Nguồn này "
+        "trả 403 nếu request mang User-Agent kiểu trình duyệt, nên mission này "
+        "kiểm chứng luồng tải playlist với UA media player.",
+        max_steps=14, min_steps=5,
+        required_activity="MainActivity",
+        required_texts=["vtv1 hd"],
+        target_desc="tab Truyền hình hiển thị kênh VTV1 HD sau khi thêm nguồn VietAnhTV",
+        tab=2, input_text="https://tinyurl.com/Khanhj",
     ),
     MissionSpec(
         "MISSION_SPORTS_MULTI_SOURCE",
@@ -102,10 +117,10 @@ ALL_MISSIONS = [
         "'Địa Phương — 66 kênh' và các header đếm kênh khác trên lưới).",
         max_steps=10, min_steps=4,
         required_activity="MainActivity",
-        # Fixture QA đặt tên "QA Kênh N": chỉ PASS khi nguồn người dùng đã nạp
-        # thật. Text "kênh" chung chung từng khớp cả dòng lỗi
-        # "Không tải được danh sách kênh" -> PASS oan (run 47487325569).
-        required_texts=["qa kênh"],
+        # Fixture QA đặt tên "QA Kênh N" -> nay dùng playlist THẬT: chỉ PASS khi
+        # nguồn người dùng đã nạp thật. Text "kênh" chung chung từng khớp cả dòng
+        # lỗi "Không tải được danh sách kênh" -> PASS oan (run 47487325569).
+        required_texts=["tvb việt nam"],
         target_desc="tab Truyền hình hiển thị lưới kênh IPTV với các hàng danh mục",
         tab=2, needs_scroll_top=True, needs_long_press=True,
     ),
@@ -129,7 +144,7 @@ ALL_MISSIONS = [
         "trong player (xem driver.py).",
         max_steps=7, min_steps=3,
         required_activity="PlayerActivity",
-        required_texts=["qa kênh"],
+        required_texts=["tvb việt nam"],
         needs_motion=True, needs_vision=True,
         # Player IPTV không tự hiện OSD tên kênh khi vào (OK mở sidebar kênh),
         # nên chỉ yêu cầu khung hình video thật — không đòi text OSD.

@@ -438,8 +438,10 @@ jobs:
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 0
             adb install -r qa-apk/app-debug.apk
-            # IPTV: app KHÔNG còn kênh nhúng sẵn. Seed 1 nguồn M3U từ fixture
-            # QA (host http.server + adb reverse) để mission IPTV có kênh thật.
+            # IPTV: app KHÔNG còn kênh nhúng sẵn. Các mission IPTV giờ dùng link
+            # playlist THẬT (tinyurl) và AI tự thao tác UI để thêm nguồn.
+            # Fixture M3U + http.server + adb reverse giữ lại làm dự phòng
+            # (không seed SharedPreferences, không dùng cho mission nào).
             setsid nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory harness/fixtures >/tmp/iptv_http.log 2>&1 < /dev/null &
             sleep 1
             adb reverse tcp:8765 tcp:8765

@@ -638,8 +638,11 @@ class Driver:
         if not m.input_text:
             return None
         blob = _norm(" ".join(t for _, t in (ui_state.get("all_visible_texts") or [])))
-        if _norm("qa kênh") in blob and not ui_state.get("has_dialog"):
-            return None  # đã thấy kênh fixture -> gate tự chấm
+        # Đã thấy kênh thật của nguồn vừa thêm -> gate tự chấm, driver thôi thao tác.
+        if not ui_state.get("has_dialog"):
+            for t in (m.required_texts or []):
+                if t and _norm(t) in blob:
+                    return None
         act = activity or ""
         if "PlayerActivity" in act:
             return Action("KEY", "BACK", rule="iptv_add:leave_player",
@@ -721,7 +724,7 @@ class Driver:
         act = activity or ""
 
         # -- 0. Mission thêm nguồn IPTV: AI tự mở dialog, gõ link, lưu.
-        if m.name == "MISSION_IPTV_ADD_SOURCE":
+        if m.name.startswith("MISSION_IPTV_ADD_SOURCE"):
             iptv_action = self._iptv_add_source_action(ui_state, act)
             if iptv_action is not None:
                 return iptv_action
