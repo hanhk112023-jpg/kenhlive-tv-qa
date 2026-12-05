@@ -207,9 +207,13 @@ jobs:
       - name: Set up proxy VN (YunaGRP)
         env:
           YUNA_SUB_URL: ${{ secrets.YUNA_SUB_URL }}
+          # Node don le (dung tam khi subscription hong). Secret nay la JSON cua
+          # mot node VN; neu co thi bo qua subscription. KHONG bao gio commit
+          # node JSON vao repo (repo public).
+          YUNA_NODE_JSON: ${{ secrets.YUNA_NODE_JSON }}
         run: |
           set -euo pipefail
-          python3 harness/gh_vn_to_singbox.py /tmp/singbox_ci.json || { echo "::error::Khong lay duoc subscription proxy VN tu YunaGRP"; exit 1; }
+          python3 harness/gh_vn_to_singbox.py /tmp/singbox_ci.json || { echo "::error::Khong lay duoc proxy VN (subscription hoac node don le)"; exit 1; }
           SB_VER=v1.14.4
           SB_TGZ="sing-box-${SB_VER}-linux-amd64-glibc.tar.gz"
           SB=""

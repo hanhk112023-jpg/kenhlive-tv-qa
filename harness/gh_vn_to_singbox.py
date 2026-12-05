@@ -7,7 +7,11 @@ Doc URL tu bien moi truong YUNA_SUB_URL (hoac tham so thu 2). Neu thieu URL,
 khong tai duoc file, hoac khong co node proxy VN nao -> exit nonzero
 (workflow FAIL ON AO, tuyet doi khong chay khong proxy).
 
-Dung: python3 harness/gh_vn_to_singbox.py /tmp/singbox_ci.json [URL_GHI_DE]
+Ho tro them che do NODE DON LE: neu co bien moi truong YUNA_NODE_JSON (chuoi
+JSON cua mot node, hoac duong dan file JSON) thi dung node do va bo qua
+subscription — dung khi subscription hong. Node phai co flag VN.
+
+Dung: python3 harness/gh_vn_to_singbox.py /tmp/singbox_ci.json [URL_GHI_DE] [NODE_JSON]
 Chi dung thu vien chuan.
 """
 import json
@@ -93,12 +97,110 @@ def build(raw):
     return new_cfg, tag, vn_nodes
 
 
+def node_to_outbound(node):
+    """Chuyen mot node JSON (dang export cua app proxy) thanh outbound sing-box.
+
+    Luu y ve mapping (da kiem chung thuc te tren node YunaGRP):
+    - VMess user id nam o truong "password"; truong "uuid" la id phien, KHONG
+      dung duoc lam user id (thu bang uuid -> server reset ket noi).
+    - Node phuc vu WS thuong tren cong 443 (khong TLS) du export khong co
+      truong "tls"; bat TLS len -> connection reset. Chi bat TLS khi node ghi
+      ro tls=true / obfs="wss".
+    """
+    if not isinstance(node, dict):
+        raise SystemExit("YUNA_NODE_JSON khong phai JSON object")
+    kind = str(node.get("type") or "").lower()
+    if kind not in PROXY_TYPES:
+        raise SystemExit(f"Node don le co type khong ho tro: {node.get('type')!r}")
+    tag = str(node.get("title") or "vn-node")
+    server = node.get("host") or node.get("ip") or node.get("server")
+    if not server:
+        raise SystemExit("Node don le thieu host")
+    try:
+        port = int(node.get("port") or 443)
+    except (TypeError, ValueError):
+        raise SystemExit(f"Node don le co port khong hop le: {node.get('port')!r}")
+
+    ob = {"type": kind, "tag": tag, "server": server, "server_port": port}
+    if kind in ("vmess", "vless"):
+        uid = node.get("password") or node.get("uuid")
+        if not uid:
+            raise SystemExit("Node don le thieu user id (password/uuid)")
+        ob["uuid"] = uid
+        if kind == "vmess":
+            try:
+                ob["alter_id"] = int(node.get("alterId") or 0)
+            except (TypeError, ValueError):
+                ob["alter_id"] = 0
+            ob["security"] = node.get("method") or "auto"
+    elif kind == "trojan":
+        ob["password"] = node.get("password") or ""
+    elif kind == "shadowsocks":
+        ob["password"] = node.get("password") or ""
+        ob["method"] = node.get("method") or "aes-256-gcm"
+
+    host_header = node.get("obfsParam") or node.get("peer") or ""
+    obfs = str(node.get("obfs") or "").lower()
+    if obfs in ("websocket", "ws", "wss"):
+        tr = {"type": "ws", "path": node.get("path") or "/"}
+        if host_header:
+            tr["headers"] = {"Host": host_header}
+        ob["transport"] = tr
+    elif obfs == "grpc":
+        ob["transport"] = {"type": "grpc", "service_name": (node.get("path") or "").lstrip("/")}
+
+    tls_on = bool(node.get("tls")) or obfs == "wss"
+    if tls_on:
+        ob["tls"] = {"enabled": True}
+        if host_header:
+            ob["tls"]["server_name"] = host_header
+    return ob
+
+
+def build_from_node(raw):
+    try:
+        node = json.loads(raw)
+    except Exception as e:
+        raise SystemExit(f"YUNA_NODE_JSON khong phai JSON hop le: {e}")
+    flag = str(node.get("flag") or "").upper()
+    title = str(node.get("title") or "")
+    if flag != "VN" and "🇻🇳" not in title:
+        raise SystemExit("Node don le khong phai node Viet Nam (flag != VN) — DUNG, khong chay khong proxy VN")
+    ob = node_to_outbound(node)
+    cfg = {
+        "log": {"level": "info", "timestamp": True},
+        "inbounds": [
+            {"type": "mixed", "tag": "mixed-in",
+             "listen": "127.0.0.1", "listen_port": 7891},
+        ],
+        "outbounds": [ob, {"type": "direct", "tag": "direct"}],
+        "route": {"final": ob["tag"]},
+    }
+    return cfg, ob["tag"], [ob]
+
+
 def main():
     out_path = sys.argv[1] if len(sys.argv) > 1 else "/tmp/singbox_ci.json"
+    raw_node = sys.argv[3] if len(sys.argv) > 3 else os.environ.get("YUNA_NODE_JSON", "")
+    if raw_node.strip():
+        raw_node = raw_node.strip()
+        if not raw_node.startswith("{"):
+            try:
+                with open(raw_node) as f:
+                    raw_node = f.read()
+            except OSError as e:
+                raise SystemExit(f"Khong doc duoc file node JSON: {e}")
+        cfg, tag, nodes = build_from_node(raw_node)
+        with open(out_path, "w") as f:
+            json.dump(cfg, f, indent=2, ensure_ascii=False)
+        print(f"YUNA-VN node don le OK: tag={tag}, "
+              f"server={(nodes[0].get('server'), nodes[0].get('server_port'))} -> {out_path}")
+        return
+
     raw_url = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("YUNA_SUB_URL", "")
     url = ensure_singbox_flag(raw_url)
     if not url:
-        raise SystemExit("Thieu YUNA_SUB_URL (secret subscription YunaGRP)")
+        raise SystemExit("Thieu YUNA_SUB_URL (secret subscription YunaGRP) va YUNA_NODE_JSON")
     cfg, tag, nodes = build(fetch(url))
     with open(out_path, "w") as f:
         json.dump(cfg, f, indent=2, ensure_ascii=False)
