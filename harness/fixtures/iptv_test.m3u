@@ -1,0 +1,13 @@
+#EXTM3U
+#EXTINF:-1 tvg-id="qa.vtv1" tvg-name="QA Kênh 1" tvg-logo="https://picsum.photos/seed/qa1/240/240" group-title="QA Test",QA Kênh 1
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?qa=1
+#EXTINF:-1 tvg-id="qa.vtv2" tvg-name="QA Kênh 2" tvg-logo="https://picsum.photos/seed/qa2/240/240" group-title="QA Test",QA Kênh 2
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?qa=2
+#EXTINF:-1 tvg-id="qa.vtv3" tvg-name="QA Kênh 3" tvg-logo="https://picsum.photos/seed/qa3/240/240" group-title="QA Test",QA Kênh 3
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?qa=3
+#EXTINF:-1 tvg-id="qa4" tvg-name="QA Kênh 4" tvg-logo="https://picsum.photos/seed/qa4/240/240" group-title="QA Test",QA Kênh 4
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?qa=4
+#EXTINF:-1 tvg-id="qa5" tvg-name="QA Kênh 5" tvg-logo="https://picsum.photos/seed/qa5/240/240" group-title="QA Test",QA Kênh 5
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?qa=5
+#EXTINF:-1 tvg-id="qa6" tvg-name="QA Kênh 6" tvg-logo="https://picsum.photos/seed/qa6/240/240" group-title="QA Test",QA Kênh 6
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8?qa=6

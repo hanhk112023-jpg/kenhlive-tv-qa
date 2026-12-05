@@ -701,6 +701,37 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(len(bad_findings), 1)
         self.assertEqual(bad_findings[0]["severity"], "HIGH")
 
+    def test_v8_f63_threshold_accepts_software_hls_rejects_frozen_and_stall(self):
+        from gate import EvidenceGate
+        spec = {s.name: s for s in get_missions()}["MISSION_VOD_WEBPLAYER_REAL_PLAYBACK"]
+        act = "com.kenhlive.tv/.phim.WebPlayerActivity"
+
+        def _make_gate(readings, diff=14.9):
+            g = EvidenceGate(spec)
+            for _i in range(4):
+                g.observe(act, [], [], False, True, 30.0 + _i * 10.0)
+            g.note_webplayer_probe_read()
+            for pos_ms, t_s in readings:
+                g.observe_webplayer_position(pos_ms, t_s)
+            g.observe_webplayer_scene(diff, readings[-1][1])
+            return g.evaluate("step_f63.jpg")
+
+        # Software x86 HLS (+12.7s over 29s strictly monotonic) -> PASS
+        v_soft, r_soft, _ = _make_gate([(116584, 743.5), (155383, 882.7), (168128, 911.9)])
+        self.assertEqual(v_soft, "PASS", f"Expected PASS on software HLS, got {v_soft}: {r_soft}")
+
+        # Frozen player (0s delta) -> FAIL
+        v_frozen, _, _ = _make_gate([(10000, 30.0), (10000, 50.0), (10000, 75.0)])
+        self.assertEqual(v_frozen, "FAIL")
+
+        # Mid-stream stall (+30s early, 0s in final 20s+ window) -> FAIL
+        v_stall, _, _ = _make_gate([(10000, 30.0), (45000, 70.0), (45000, 95.0)])
+        self.assertEqual(v_stall, "FAIL")
+
+        # Severe stutter (+4.0s over 25s) -> FAIL
+        v_slow, _, _ = _make_gate([(10000, 30.0), (14000, 55.0)])
+        self.assertEqual(v_slow, "FAIL")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

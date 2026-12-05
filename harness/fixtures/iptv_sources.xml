@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="sources_json">[{&quot;id&quot;:&quot;src-qa&quot;,&quot;name&quot;:&quot;QA Test&quot;,&quot;url&quot;:&quot;http://127.0.0.1:8765/iptv_test.m3u&quot;,&quot;kind&quot;:&quot;M3U&quot;,&quot;username&quot;:&quot;&quot;,&quot;password&quot;:&quot;&quot;,&quot;createdAt&quot;:0,&quot;lastChecked&quot;:0,&quot;channelCount&quot;:0,&quot;lastError&quot;:&quot;&quot;}]</string>
+</map>

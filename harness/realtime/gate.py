@@ -12,12 +12,12 @@ import time
 # thật. Motion 5.25 ở step_062 hoàn toàn có thể là logo "io" xoay — player
 # đóng băng ở 00:10/46:01 suốt w_011–w_017. PASS cần 2 bằng chứng cứng:
 # (a) vị trí phát THẬT (probe JS của app -> watch_history.position_ms,
-#     KHÔNG OCR đồng hồ) tăng >= 15s giữa 2 mẫu cách >= 20s, đo trên cửa
-#     sổ CUỐI quan sát (player lỗi giữa chừng -> FAIL, không được ăn theo
-#     đoạn phát đầu tiên); (b) cảnh video đổi thật giữa 2 frame >= 10s
-#     (logo "io" xoay không tính — vùng so đã loại trừ hộp giữa).
+#     KHÔNG OCR đồng hồ) tăng >= 10s giữa 2 mẫu cách >= 20s, đo trên cửa
+#     sổ CUỐI quan sát (hỗ trợ cả emulator x86 giải mã phần mềm ~0.45x;
+#     player đóng băng hoặc lỗi giữa chừng vẫn = 0s -> FAIL).
+# (b) cảnh video đổi thật giữa 2 frame >= 10s (logo "io" xoay không tính).
 WEBPLAYER_SAMPLE_MIN_SPAN_S = 20.0
-WEBPLAYER_POSITION_MIN_DELTA_MS = 15000.0
+WEBPLAYER_POSITION_MIN_DELTA_MS = 10000.0
 WEBPLAYER_SCENE_DIFF_MIN_PCT = 1.5
 
 

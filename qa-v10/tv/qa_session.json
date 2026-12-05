@@ -1,0 +1,4065 @@
+{
+  "session_id": "RT-1795090374",
+  "duration_sec": 979,
+  "final_score": 78,
+  "video_tour": "full_qa_tour.mp4",
+  "timeline": [
+    {
+      "step_id": 1,
+      "step_in_mission": 1,
+      "time_offset_sec": 19.7,
+      "mission": {
+        "id": "MISSION_COLD_START",
+        "title": "Khởi Động Lạnh & Màn Hình Chính"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "heroPlay#[256,272][608,372]",
+        "focused_text": "",
+        "focused_bounds": "[256,272][608,372]",
+        "has_focus_ring": true,
+        "focus_ring_color": "WHITE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.81,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.53,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 2,
+      "step_in_mission": 2,
+      "time_offset_sec": 24.6,
+      "mission": {
+        "id": "MISSION_COLD_START",
+        "title": "Khởi Động Lạnh & Màn Hình Chính"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,540][777,928]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,540][777,928]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.01,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.56,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.22,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 3,
+      "step_in_mission": 3,
+      "time_offset_sec": 30.2,
+      "mission": {
+        "id": "MISSION_COLD_START",
+        "title": "Khởi Động Lạnh & Màn Hình Chính"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,661][777,1049]",
+        "focused_text": "Cong An Ha Noi FC 0 - 0 CLB Johor Darul Takzim, Trực tiếp, [ColaTV] BLV C2",
+        "focused_bounds": "[112,661][777,1049]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.17,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 13.72,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 4.14,
+        "detect": 9.39
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "explore:right",
+        "thought": "Cuộn ngang trong hàng hiện tại"
+      }
+    },
+    {
+      "step_id": 4,
+      "step_in_mission": 4,
+      "time_offset_sec": 44.6,
+      "mission": {
+        "id": "MISSION_COLD_START",
+        "title": "Khởi Động Lạnh & Màn Hình Chính"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[769,661][1434,1047]",
+        "focused_text": "Anyang KGC 26 - 23 KCC Egis, Trực tiếp, [ColaTV] BLV ROCKSTAR",
+        "focused_bounds": "[769,661][1434,1047]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.76,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.56,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 5,
+      "step_in_mission": 5,
+      "time_offset_sec": 50.3,
+      "mission": {
+        "id": "MISSION_COLD_START",
+        "title": "Khởi Động Lạnh & Màn Hình Chính"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[769,663][1434,1049]",
+        "focused_text": "Persib Bandung 0 - 0 Shan United, Trực tiếp, [Gà Vàng 33] Gà Siêu Quỷ",
+        "focused_bounds": "[769,663][1434,1049]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_006_cold_sta.jpg",
+      "duplicate_frame": false,
+      "observe_s": 4.47,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 4.11,
+        "detect": 0.05
+      }
+    },
+    {
+      "step_id": 6,
+      "step_in_mission": 1,
+      "time_offset_sec": 59.1,
+      "mission": {
+        "id": "MISSION_SPORTS_MULTI_SOURCE",
+        "title": "Thể Thao Đa Nguồn & Cuộn Ngang Sâu"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[769,663][1434,1049]",
+        "focused_text": "Persib Bandung 0 - 0 Shan United, Trực tiếp, [Gà Vàng 33] Gà Siêu Quỷ",
+        "focused_bounds": "[769,663][1434,1049]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 8.24,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.49,
+        "detect": 4.55
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 7,
+      "step_in_mission": 2,
+      "time_offset_sec": 68.9,
+      "mission": {
+        "id": "MISSION_SPORTS_MULTI_SOURCE",
+        "title": "Thể Thao Đa Nguồn & Cuộn Ngang Sâu"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[769,663][1434,1049]",
+        "focused_text": "Shanghai Jiushi Sharks 8 - 20 SiChuan Jingqiang Blue Whales, Trực tiếp, [Giờ Vàng] BLV CAN",
+        "focused_bounds": "[769,663][1434,1049]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.87,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.86,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.56,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 8,
+      "step_in_mission": 3,
+      "time_offset_sec": 75.1,
+      "mission": {
+        "id": "MISSION_SPORTS_MULTI_SOURCE",
+        "title": "Thể Thao Đa Nguồn & Cuộn Ngang Sâu"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,120][777,508]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,120][777,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.43,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.86,
+      "observe_breakdown": {
+        "wait": 0.63,
+        "dump": 4.0,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "explore:right",
+        "thought": "Cuộn ngang trong hàng hiện tại"
+      }
+    },
+    {
+      "step_id": 9,
+      "step_in_mission": 4,
+      "time_offset_sec": 80.2,
+      "mission": {
+        "id": "MISSION_SPORTS_MULTI_SOURCE",
+        "title": "Thể Thao Đa Nguồn & Cuộn Ngang Sâu"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[769,120][1434,508]",
+        "focused_text": "Preah Khan Reach Svay Rieng FC vs Port FC, Trực tiếp, BLV MESSI",
+        "focused_bounds": "[769,120][1434,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.52,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 7.02,
+      "observe_breakdown": {
+        "wait": 0.39,
+        "dump": 3.18,
+        "detect": 3.28
+      }
+    },
+    {
+      "step_id": 10,
+      "step_in_mission": 1,
+      "time_offset_sec": 91.7,
+      "mission": {
+        "id": "MISSION_SPORTS_ROOM_PICKER",
+        "title": "Hộp Thoại Chọn Phòng BLV"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[769,120][1434,508]",
+        "focused_text": "Preah Khan Reach Svay Rieng FC vs Port FC, Trực tiếp, BLV MESSI",
+        "focused_bounds": "[769,120][1434,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.37,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.16,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_LEFT",
+        "rule": "goto_live_card",
+        "thought": "Đi tới thẻ LIVE (DPAD_LEFT, lệch -657,0)"
+      }
+    },
+    {
+      "step_id": 11,
+      "step_in_mission": 2,
+      "time_offset_sec": 96.3,
+      "mission": {
+        "id": "MISSION_SPORTS_ROOM_PICKER",
+        "title": "Hộp Thoại Chọn Phòng BLV"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,120][777,508]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,120][777,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.52,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.35,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.13,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_dialog",
+        "thought": "Mở dialog đích từ 'persib bandung vs shan united,'"
+      }
+    },
+    {
+      "step_id": 12,
+      "step_in_mission": 3,
+      "time_offset_sec": 101.2,
+      "mission": {
+        "id": "MISSION_SPORTS_ROOM_PICKER",
+        "title": "Hộp Thoại Chọn Phòng BLV"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[480,211][1440,377]",
+        "focused_text": "",
+        "focused_bounds": "[480,211][1440,377]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.15,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.48,
+      "observe_breakdown": {
+        "wait": 0.21,
+        "dump": 3.17,
+        "detect": 0.91
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 13,
+      "step_in_mission": 4,
+      "time_offset_sec": 107.3,
+      "mission": {
+        "id": "MISSION_SPORTS_ROOM_PICKER",
+        "title": "Hộp Thoại Chọn Phòng BLV"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[480,393][1440,561]",
+        "focused_text": "",
+        "focused_bounds": "[480,393][1440,561]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.41,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.01,
+      "observe_breakdown": {
+        "wait": 0.55,
+        "dump": 3.22,
+        "detect": 0.05
+      }
+    },
+    {
+      "step_id": 14,
+      "step_in_mission": 1,
+      "time_offset_sec": 118.5,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,120][777,508]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,120][777,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.39,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.18,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'persib bandung vs shan united,'"
+      }
+    },
+    {
+      "step_id": 15,
+      "step_in_mission": 2,
+      "time_offset_sec": 123.2,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[480,211][1440,377]",
+        "focused_text": "",
+        "focused_bounds": "[480,211][1440,377]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.15,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_013_sports_r.jpg",
+      "duplicate_frame": false,
+      "observe_s": 5.97,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 2.65
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "BACK",
+        "rule": "dismiss_dialog_back",
+        "thought": "Đóng dialog chặn bằng BACK"
+      }
+    },
+    {
+      "step_id": 16,
+      "step_in_mission": 3,
+      "time_offset_sec": 130.5,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,120][777,508]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,120][777,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.7,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.52,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.23,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'persib bandung vs shan united,'"
+      }
+    },
+    {
+      "step_id": 17,
+      "step_in_mission": 4,
+      "time_offset_sec": 135.6,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[480,211][1440,377]",
+        "focused_text": "",
+        "focused_bounds": "[480,211][1440,377]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.04,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.82,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.58,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "BACK",
+        "rule": "dismiss_dialog_back",
+        "thought": "Đóng dialog chặn bằng BACK"
+      }
+    },
+    {
+      "step_id": 18,
+      "step_in_mission": 5,
+      "time_offset_sec": 140.4,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,120][777,508]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,120][777,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.16,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.39,
+      "observe_breakdown": {
+        "wait": 0.22,
+        "dump": 3.16,
+        "detect": 0.83
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'persib bandung vs shan united,'"
+      }
+    },
+    {
+      "step_id": 19,
+      "step_in_mission": 6,
+      "time_offset_sec": 145.9,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[480,211][1440,377]",
+        "focused_text": "",
+        "focused_bounds": "[480,211][1440,377]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.75,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.43,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.21,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "BACK",
+        "rule": "dismiss_dialog_back",
+        "thought": "Đóng dialog chặn bằng BACK"
+      }
+    },
+    {
+      "step_id": 20,
+      "step_in_mission": 7,
+      "time_offset_sec": 150.6,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,120][777,508]",
+        "focused_text": "Persib Bandung vs Shan United, Trực tiếp, THẠCH TÚ",
+        "focused_bounds": "[112,120][777,508]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.16,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_021_player_s.jpg",
+      "duplicate_frame": false,
+      "observe_s": 3.64,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.3,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "stuck:local_unstick",
+        "thought": "Kẹt lần 1: thử DPAD_DOWN cục bộ trước khi tốn vision"
+      }
+    },
+    {
+      "step_id": 21,
+      "step_in_mission": 8,
+      "time_offset_sec": 155.5,
+      "mission": {
+        "id": "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+        "title": "Trình Phát Video ExoPlayer & Phím Tắt"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 0
+      },
+      "ui_state": {
+        "focused_view": "cardRoot#[112,647][777,1035]",
+        "focused_text": "Cong An Ha Noi FC 0 - 0 CLB Johor Darul Takzim, Trực tiếp, [ColaTV] BLV C2",
+        "focused_bounds": "[112,647][777,1035]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.55,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 5.96,
+      "observe_breakdown": {
+        "wait": 0.15,
+        "dump": 3.17,
+        "detect": 2.47
+      }
+    },
+    {
+      "step_id": 22,
+      "step_in_mission": 1,
+      "time_offset_sec": 177.6,
+      "mission": {
+        "id": "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
+        "title": "Truyền Hình IPTV, Lưới Kênh & Kênh Yêu Thích"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 2.64,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 5.12,
+      "observe_breakdown": {
+        "wait": 1.54,
+        "dump": 3.28,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "LONG_PRESS",
+        "action_param": "OK",
+        "rule": "favorite_long_press",
+        "thought": "Long-press OK trên 'tìm kênh tv...' để lưu kênh yêu thích"
+      }
+    },
+    {
+      "step_id": 23,
+      "step_in_mission": 2,
+      "time_offset_sec": 184.3,
+      "mission": {
+        "id": "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
+        "title": "Truyền Hình IPTV, Lưới Kênh & Kênh Yêu Thích"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.88,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.63,
+      "observe_breakdown": {
+        "wait": 0.6,
+        "dump": 3.79,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 24,
+      "step_in_mission": 3,
+      "time_offset_sec": 190.4,
+      "mission": {
+        "id": "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
+        "title": "Truyền Hình IPTV, Lưới Kênh & Kênh Yêu Thích"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.98,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 14.4,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 4.59,
+        "detect": 9.63
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 25,
+      "step_in_mission": 4,
+      "time_offset_sec": 204.7,
+      "mission": {
+        "id": "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
+        "title": "Truyền Hình IPTV, Lưới Kênh & Kênh Yêu Thích"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.1,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_026_iptv_cat.jpg",
+      "duplicate_frame": false,
+      "observe_s": 3.6,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.27,
+        "detect": 0.05
+      }
+    },
+    {
+      "step_id": 26,
+      "step_in_mission": 1,
+      "time_offset_sec": 218.6,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.42,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 7.43,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 7.12,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'tìm kênh tv...'"
+      }
+    },
+    {
+      "step_id": 27,
+      "step_in_mission": 2,
+      "time_offset_sec": 225.4,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.3,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 8.54,
+      "observe_breakdown": {
+        "wait": 0.38,
+        "dump": 4.92,
+        "detect": 3.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'tìm kênh tv...'"
+      }
+    },
+    {
+      "step_id": 28,
+      "step_in_mission": 3,
+      "time_offset_sec": 233.1,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.02,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.41,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.14,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'tìm kênh tv...'"
+      }
+    },
+    {
+      "step_id": 29,
+      "step_in_mission": 4,
+      "time_offset_sec": 237.8,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.03,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.49,
+      "observe_breakdown": {
+        "wait": 0.04,
+        "dump": 3.22,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'tìm kênh tv...'"
+      }
+    },
+    {
+      "step_id": 30,
+      "step_in_mission": 5,
+      "time_offset_sec": 242.5,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.03,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_031_iptv_epg.jpg",
+      "duplicate_frame": false,
+      "observe_s": 4.38,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.29,
+        "detect": 0.85
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'tìm kênh tv...'"
+      }
+    },
+    {
+      "step_id": 31,
+      "step_in_mission": 6,
+      "time_offset_sec": 248.1,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.02,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.48,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.2,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_player",
+        "thought": "Mở player từ 'tìm kênh tv...'"
+      }
+    },
+    {
+      "step_id": 32,
+      "step_in_mission": 7,
+      "time_offset_sec": 252.8,
+      "mission": {
+        "id": "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+        "title": "Hero Preview IPTV, EPG & Nhảy Kênh"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 2
+      },
+      "ui_state": {
+        "focused_view": "searchChannelInput#[1432,452][1872,524]",
+        "focused_text": "Tìm kênh TV...",
+        "focused_bounds": "[1432,452][1872,524]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.03,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.49,
+      "observe_breakdown": {
+        "wait": 0.05,
+        "dump": 3.19,
+        "detect": 0.04
+      }
+    },
+    {
+      "step_id": 33,
+      "step_in_mission": 1,
+      "time_offset_sec": 264.4,
+      "mission": {
+        "id": "MISSION_PHIM_NGUONC_AND_CATEGORIES",
+        "title": "Kho Phim NguonC & Apple Pills"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 5
+      },
+      "ui_state": {
+        "focused_view": "tvFilterTitle#[123,9][259,79]",
+        "focused_text": "Tất Cả",
+        "focused_bounds": "[123,9][259,79]",
+        "has_focus_ring": false,
+        "focus_ring_color": "WHITE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 5.48,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.16,
+        "detect": 2.13
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 34,
+      "step_in_mission": 2,
+      "time_offset_sec": 271.1,
+      "mission": {
+        "id": "MISSION_PHIM_NGUONC_AND_CATEGORIES",
+        "title": "Kho Phim NguonC & Apple Pills"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 5
+      },
+      "ui_state": {
+        "focused_view": "phimMainList#[0,92][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,92][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.41,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.21,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 35,
+      "step_in_mission": 3,
+      "time_offset_sec": 278.7,
+      "mission": {
+        "id": "MISSION_PHIM_NGUONC_AND_CATEGORIES",
+        "title": "Kho Phim NguonC & Apple Pills"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 5
+      },
+      "ui_state": {
+        "focused_view": "btnHeroBackHome#[116,121][471,196]",
+        "focused_text": "",
+        "focused_bounds": "[116,121][471,196]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.97,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_036_phim_ngu.jpg",
+      "duplicate_frame": false,
+      "observe_s": 6.38,
+      "observe_breakdown": {
+        "wait": 0.94,
+        "dump": 5.18,
+        "detect": 0.04
+      }
+    },
+    {
+      "step_id": 36,
+      "step_in_mission": 1,
+      "time_offset_sec": 287.4,
+      "mission": {
+        "id": "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
+        "title": "Hộp Thoại Chọn Tập, Lưu Phim & Đổi Spotlight"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 5
+      },
+      "ui_state": {
+        "focused_view": "btnHeroBackHome#[116,121][471,196]",
+        "focused_text": "",
+        "focused_bounds": "[116,121][471,196]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 7.14,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.25,
+        "detect": 3.72
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "goto_view_text",
+        "thought": "Đi tới nút 'ℹ  CHỌN TẬP' (DPAD_DOWN, lệch 288,528)"
+      }
+    },
+    {
+      "step_id": 37,
+      "step_in_mission": 2,
+      "time_offset_sec": 295.9,
+      "mission": {
+        "id": "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
+        "title": "Hộp Thoại Chọn Tập, Lưu Phim & Đổi Spotlight"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 5
+      },
+      "ui_state": {
+        "focused_view": "btnHeroPlay#[128,644][441,728]",
+        "focused_text": "▶  XEM NGAY",
+        "focused_bounds": "[128,644][441,728]",
+        "has_focus_ring": false,
+        "focus_ring_color": "WHITE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.15,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.54,
+      "observe_breakdown": {
+        "wait": 0.06,
+        "dump": 3.22,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "goto_view_text",
+        "thought": "Đi tới nút 'ℹ  CHỌN TẬP' (DPAD_RIGHT, lệch 297,0)"
+      }
+    },
+    {
+      "step_id": 38,
+      "step_in_mission": 3,
+      "time_offset_sec": 300.6,
+      "mission": {
+        "id": "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
+        "title": "Hộp Thoại Chọn Tập, Lưu Phim & Đổi Spotlight"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 5
+      },
+      "ui_state": {
+        "focused_view": "btnHeroEpisodes#[445,644][718,728]",
+        "focused_text": "ℹ  CHỌN TẬP",
+        "focused_bounds": "[445,644][718,728]",
+        "has_focus_ring": true,
+        "focus_ring_color": "WHITE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.06,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.45,
+      "observe_breakdown": {
+        "wait": 0.08,
+        "dump": 3.15,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "open_dialog",
+        "thought": "Mở dialog đích từ 'ℹ  chọn tập'"
+      }
+    },
+    {
+      "step_id": 39,
+      "step_in_mission": 4,
+      "time_offset_sec": 305.6,
+      "mission": {
+        "id": "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
+        "title": "Hộp Thoại Chọn Tập, Lưu Phim & Đổi Spotlight"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "tvEpisodeName#[363,623][493,701]",
+        "focused_text": "FULL",
+        "focused_bounds": "[363,623][493,701]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.88,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 5.93,
+      "observe_breakdown": {
+        "wait": 0.31,
+        "dump": 3.12,
+        "detect": 2.34
+      }
+    },
+    {
+      "step_id": 40,
+      "step_in_mission": 1,
+      "time_offset_sec": 316.5,
+      "mission": {
+        "id": "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+        "title": "Trình Phát Web (WebPlayerActivity), Tua JS & Tiếp Tục Xem"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "webViewHost#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": true,
+        "focus_ring_color": "WHITE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.86,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_041_vod_play.jpg",
+      "duplicate_frame": false,
+      "observe_s": 4.41,
+      "observe_breakdown": {
+        "wait": 1.04,
+        "dump": 3.09,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 41,
+      "step_in_mission": 2,
+      "time_offset_sec": 322.4,
+      "mission": {
+        "id": "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+        "title": "Trình Phát Web (WebPlayerActivity), Tua JS & Tiếp Tục Xem"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "webViewHost#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": true,
+        "focus_ring_color": "WHITE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.88,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.12,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.91,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 42,
+      "step_in_mission": 3,
+      "time_offset_sec": 331.3,
+      "mission": {
+        "id": "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+        "title": "Trình Phát Web (WebPlayerActivity), Tua JS & Tiếp Tục Xem"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": true
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.01,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 7.31,
+      "observe_breakdown": {
+        "wait": 1.05,
+        "dump": 5.98,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 43,
+      "step_in_mission": 4,
+      "time_offset_sec": 337.2,
+      "mission": {
+        "id": "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+        "title": "Trình Phát Web (WebPlayerActivity), Tua JS & Tiếp Tục Xem"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.37,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.19,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.94,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 44,
+      "step_in_mission": 5,
+      "time_offset_sec": 352.1,
+      "mission": {
+        "id": "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+        "title": "Trình Phát Web (WebPlayerActivity), Tua JS & Tiếp Tục Xem"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.37,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 4.2,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.94,
+        "detect": 0.03
+      }
+    },
+    {
+      "step_id": 45,
+      "step_in_mission": 1,
+      "time_offset_sec": 364.1,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.11,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_046_webplaye.jpg",
+      "duplicate_frame": false,
+      "observe_s": 3.45,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "2.0",
+        "rule": "wait_stream",
+        "thought": "Chờ video tải và chuyển động"
+      }
+    },
+    {
+      "step_id": 46,
+      "step_in_mission": 2,
+      "time_offset_sec": 369.9,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.37,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.08,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "2.0",
+        "rule": "wait_stream",
+        "thought": "Chờ video tải và chuyển động"
+      }
+    },
+    {
+      "step_id": 47,
+      "step_in_mission": 3,
+      "time_offset_sec": 375.7,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.38,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.13,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "2.0",
+        "rule": "wait_stream",
+        "thought": "Chờ video tải và chuyển động"
+      }
+    },
+    {
+      "step_id": 48,
+      "step_in_mission": 4,
+      "time_offset_sec": 381.5,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.35,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.09,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "stuck:local_unstick",
+        "thought": "Kẹt lần 1: thử DPAD_DOWN cục bộ trước khi tốn vision"
+      }
+    },
+    {
+      "step_id": 49,
+      "step_in_mission": 5,
+      "time_offset_sec": 386.5,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1526,47][1689,107]",
+        "focused_text": "Tốc độ 1x",
+        "focused_bounds": "[1526,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.1,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.4,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.15,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "2.0",
+        "rule": "wait_stream",
+        "thought": "Chờ video tải và chuyển động"
+      }
+    },
+    {
+      "step_id": 50,
+      "step_in_mission": 6,
+      "time_offset_sec": 392.3,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1526,47][1689,107]",
+        "focused_text": "Tốc độ 1x",
+        "focused_bounds": "[1526,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.37,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.13,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "2.0",
+        "rule": "wait_stream",
+        "thought": "Chờ video tải và chuyển động"
+      }
+    },
+    {
+      "step_id": 51,
+      "step_in_mission": 7,
+      "time_offset_sec": 398.1,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1526,47][1689,107]",
+        "focused_text": "Tốc độ 1x",
+        "focused_bounds": "[1526,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.68,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.13,
+        "detect": 0.31
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "2.0",
+        "rule": "wait_stream",
+        "thought": "Chờ video tải và chuyển động"
+      }
+    },
+    {
+      "step_id": 52,
+      "step_in_mission": 8,
+      "time_offset_sec": 403.9,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1526,47][1689,107]",
+        "focused_text": "Tốc độ 1x",
+        "focused_bounds": "[1526,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.36,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.09,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "stuck:vision_assist",
+        "thought": "Kẹt, vision gợi ý KEY OK"
+      }
+    },
+    {
+      "step_id": 53,
+      "step_in_mission": 9,
+      "time_offset_sec": 413.1,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1488,47][1689,107]",
+        "focused_text": "Tốc độ 1.25x",
+        "focused_bounds": "[1488,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.47,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.39,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 54,
+      "step_in_mission": 10,
+      "time_offset_sec": 423.0,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1488,47][1689,107]",
+        "focused_text": "Tốc độ 1.25x",
+        "focused_bounds": "[1488,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.65,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.11,
+        "detect": 0.3
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 55,
+      "step_in_mission": 11,
+      "time_offset_sec": 438.0,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1488,47][1689,107]",
+        "focused_text": "Tốc độ 1.25x",
+        "focused_bounds": "[1488,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.35,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.09,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "probe_player",
+        "thought": "Thử điều khiển player (tua/phải)"
+      }
+    },
+    {
+      "step_id": 56,
+      "step_in_mission": 12,
+      "time_offset_sec": 453.0,
+      "mission": {
+        "id": "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+        "title": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "btnSpeed#[1488,47][1689,107]",
+        "focused_text": "Tốc độ 1.25x",
+        "focused_bounds": "[1488,47][1689,107]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.36,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.09,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "FAIL",
+        "action_param": "",
+        "rule": "stuck:level2",
+        "thought": "Kẹt cấp 2: 3 bước liên tiếp không đổi trạng thái"
+      }
+    },
+    {
+      "step_id": 57,
+      "step_in_mission": 1,
+      "time_offset_sec": 471.0,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.11,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.39,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 58,
+      "step_in_mission": 2,
+      "time_offset_sec": 478.0,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 0.45,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 4.0,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.72,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 59,
+      "step_in_mission": 3,
+      "time_offset_sec": 484.4,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.37,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 60,
+      "step_in_mission": 4,
+      "time_offset_sec": 490.9,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.46,
+      "observe_breakdown": {
+        "wait": 0.08,
+        "dump": 3.11,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 61,
+      "step_in_mission": 5,
+      "time_offset_sec": 497.4,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.42,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.16,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 62,
+      "step_in_mission": 6,
+      "time_offset_sec": 503.8,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.4,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.14,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 63,
+      "step_in_mission": 7,
+      "time_offset_sec": 510.2,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.41,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.15,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 64,
+      "step_in_mission": 8,
+      "time_offset_sec": 516.6,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.37,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 65,
+      "step_in_mission": 9,
+      "time_offset_sec": 522.9,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.35,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.1,
+        "detect": 0.03
+      },
+      "action": {
+        "action_type": "WAIT",
+        "action_param": "3.0",
+        "rule": "wp_realplay_hold",
+        "thought": "Giữ WebPlayer phát — chờ lấy mẫu vị trí phát cách nhau >=20s, không bấm phím (tránh tua/pause làm nhiễu F63)"
+      }
+    },
+    {
+      "step_id": 66,
+      "step_in_mission": 10,
+      "time_offset_sec": 529.4,
+      "mission": {
+        "id": "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+        "title": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)"
+      },
+      "activity": "com.kenhlive.tv/.phim.WebPlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "view#[0,0][1920,1080]",
+        "focused_text": "",
+        "focused_bounds": "[0,0][1920,1080]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": true,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.45,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.18,
+        "detect": 0.03
+      }
+    },
+    {
+      "step_id": 67,
+      "step_in_mission": 1,
+      "time_offset_sec": 540.5,
+      "mission": {
+        "id": "MISSION_PLAYER_SETTINGS_DIALOG",
+        "title": "Trình Phát Native, Dialog Cài Đặt Thống Nhất"
+      },
+      "activity": "com.kenhlive.tv/.PlayerActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "NONE",
+        "focused_text": "",
+        "focused_bounds": null,
+        "has_focus_ring": false,
+        "focus_ring_color": "UNKNOWN",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": true
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.35,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.11,
+        "detect": 0.07
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "wake_osd",
+        "thought": "OSD ẩn (focus NONE) — bấm OK gọi OSD lên"
+      }
+    },
+    {
+      "step_id": 68,
+      "step_in_mission": 2,
+      "time_offset_sec": 545.1,
+      "mission": {
+        "id": "MISSION_PLAYER_SETTINGS_DIALOG",
+        "title": "Trình Phát Native, Dialog Cài Đặt Thống Nhất"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "tvEpisodeName#[363,623][493,701]",
+        "focused_text": "FULL",
+        "focused_bounds": "[363,623][493,701]",
+        "has_focus_ring": false,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.37,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.33,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.1,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 69,
+      "step_in_mission": 3,
+      "time_offset_sec": 549.6,
+      "mission": {
+        "id": "MISSION_PLAYER_SETTINGS_DIALOG",
+        "title": "Trình Phát Native, Dialog Cài Đặt Thống Nhất"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "dialogBtnFavorite#[1095,738][1364,818]",
+        "focused_text": "LƯU PHIM",
+        "focused_bounds": "[1095,738][1364,818]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.05,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 6.45,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.12,
+        "detect": 3.15
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 70,
+      "step_in_mission": 4,
+      "time_offset_sec": 557.4,
+      "mission": {
+        "id": "MISSION_PLAYER_SETTINGS_DIALOG",
+        "title": "Trình Phát Native, Dialog Cài Đặt Thống Nhất"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": null
+      },
+      "ui_state": {
+        "focused_view": "dialogBtnFavorite#[1095,738][1364,818]",
+        "focused_text": "LƯU PHIM",
+        "focused_bounds": "[1095,738][1364,818]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.48,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.17,
+        "detect": 0.04
+      }
+    },
+    {
+      "step_id": 71,
+      "step_in_mission": 1,
+      "time_offset_sec": 605.6,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "Tìm trận đấu, giải, BLV…",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": false,
+        "loading_screen": true
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.68,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.43,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "OK",
+        "rule": "keyboard:open",
+        "thought": "Bấm OK trên ô tìm kiếm để mở bàn phím thật"
+      }
+    },
+    {
+      "step_id": 72,
+      "step_in_mission": 2,
+      "time_offset_sec": 611.0,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "Tìm trận đấu, giải, BLV…",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.26,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 5.8,
+      "observe_breakdown": {
+        "wait": 0.06,
+        "dump": 3.76,
+        "detect": 1.76
+      },
+      "action": {
+        "action_type": "TEXT",
+        "action_param": "uefa",
+        "rule": "keyboard:type",
+        "thought": "Bàn phím đã mở — gõ từ khóa 'uefa' qua adb input"
+      }
+    },
+    {
+      "step_id": 73,
+      "step_in_mission": 3,
+      "time_offset_sec": 618.1,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.13,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.65,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.35,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 74,
+      "step_in_mission": 4,
+      "time_offset_sec": 623.1,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.81,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.5,
+        "detect": 0.04
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 75,
+      "step_in_mission": 5,
+      "time_offset_sec": 628.3,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": true,
+        "motion_delta": 1.13,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": "shots/step_076_search_a.jpg",
+      "duplicate_frame": false,
+      "observe_s": 15.59,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.69,
+        "detect": 11.61
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "explore:right",
+        "thought": "Cuộn ngang trong hàng hiện tại"
+      }
+    },
+    {
+      "step_id": 76,
+      "step_in_mission": 6,
+      "time_offset_sec": 645.1,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.1,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.74,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.48,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 77,
+      "step_in_mission": 7,
+      "time_offset_sec": 650.2,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.11,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.72,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.46,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 78,
+      "step_in_mission": 8,
+      "time_offset_sec": 655.1,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 4.67,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.33,
+        "detect": 1.11
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "explore:right",
+        "thought": "Cuộn ngang trong hàng hiện tại"
+      }
+    },
+    {
+      "step_id": 79,
+      "step_in_mission": 9,
+      "time_offset_sec": 661.1,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.11,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.58,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.33,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 80,
+      "step_in_mission": 10,
+      "time_offset_sec": 666.2,
+      "mission": {
+        "id": "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+        "title": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.87,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.58,
+        "detect": 0.04
+      }
+    },
+    {
+      "step_id": 81,
+      "step_in_mission": 1,
+      "time_offset_sec": 673.7,
+      "mission": {
+        "id": "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+        "title": "Stress Chaos D-pad & Đo RAM PSS"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 7.61,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.45,
+        "detect": 3.83
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 82,
+      "step_in_mission": 2,
+      "time_offset_sec": 682.6,
+      "mission": {
+        "id": "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+        "title": "Stress Chaos D-pad & Đo RAM PSS"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 3.8,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.52,
+        "detect": 0.06
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 83,
+      "step_in_mission": 3,
+      "time_offset_sec": 687.7,
+      "mission": {
+        "id": "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+        "title": "Stress Chaos D-pad & Đo RAM PSS"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.75,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.45,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_RIGHT",
+        "rule": "explore:right",
+        "thought": "Cuộn ngang trong hàng hiện tại"
+      }
+    },
+    {
+      "step_id": 84,
+      "step_in_mission": 4,
+      "time_offset_sec": 693.3,
+      "mission": {
+        "id": "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+        "title": "Stress Chaos D-pad & Đo RAM PSS"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": false,
+      "observe_s": 6.93,
+      "observe_breakdown": {
+        "wait": 0.11,
+        "dump": 3.86,
+        "detect": 2.69
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 85,
+      "step_in_mission": 5,
+      "time_offset_sec": 701.2,
+      "mission": {
+        "id": "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+        "title": "Stress Chaos D-pad & Đo RAM PSS"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.87,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.57,
+        "detect": 0.05
+      },
+      "action": {
+        "action_type": "KEY",
+        "action_param": "DPAD_DOWN",
+        "rule": "explore:down",
+        "thought": "Đi xuống hàng/mục tiếp theo"
+      }
+    },
+    {
+      "step_id": 86,
+      "step_in_mission": 6,
+      "time_offset_sec": 706.1,
+      "mission": {
+        "id": "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+        "title": "Stress Chaos D-pad & Đo RAM PSS"
+      },
+      "activity": "com.kenhlive.tv/.MainActivity",
+      "active_tab": {
+        "index": 3
+      },
+      "ui_state": {
+        "focused_view": "searchInput#[128,34][1684,110]",
+        "focused_text": "uefa",
+        "focused_bounds": "[128,34][1684,110]",
+        "has_focus_ring": true,
+        "focus_ring_color": "ORANGE",
+        "image_focus_ring": false,
+        "image_focus_box": null,
+        "keyboard_open": false,
+        "keyboard_open_image": true,
+        "loading_screen": false
+      },
+      "playback_state": {
+        "is_playing": false,
+        "motion_delta": 0.0,
+        "motion_source": "watcher",
+        "playback_s": null,
+        "wp_pos_ms": null,
+        "wp_probe_ok": false,
+        "wp_scene_diff": null
+      },
+      "screenshot": null,
+      "duplicate_frame": true,
+      "observe_s": 3.55,
+      "observe_breakdown": {
+        "wait": 0.0,
+        "dump": 3.29,
+        "detect": 0.05
+      }
+    }
+  ],
+  "stats": {
+    "total_steps": 86,
+    "defects_count": 1
+  },
+  "ai_brain": {
+    "provider": "OPENAI"
+  }
+}

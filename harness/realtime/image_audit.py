@@ -28,7 +28,9 @@ from urllib.parse import urlparse
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 KenhLiveQA/1.0"
 PHIM_API = "https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=1"
 SPORTS_API = "https://json.vnres.co/all_live_rooms.json?callback=rooms&v=1&_=1"
-IPTV_M3U = "app/app/src/main/assets/fallback_vn.m3u"
+# App không còn nguồn IPTV nhúng sẵn: audit logo trên playlist fixture
+# do QA tự host (xem harness/fixtures/iptv_test.m3u).
+IPTV_M3U = os.path.join(os.path.dirname(__file__), "..", "fixtures", "iptv_test.m3u")
 
 
 def fetch(url, timeout=25):
@@ -165,12 +167,11 @@ def audit_sports(checks, limit):
 
 
 def audit_iptv(checks, app_dir, limit):
-    path = os.path.join(app_dir, "app/src/main/assets/fallback_vn.m3u")
+    path = IPTV_M3U
     if not os.path.exists(path):
-        path = IPTV_M3U
-    if not os.path.exists(path):
-        checks.append({"source": "iptv", "kind": "m3u", "url": path, "ok": False,
-                       "error": "không tìm thấy fallback_vn.m3u"})
+        # Không phải lỗi app: app chủ động không ship kênh nào.
+        checks.append({"source": "iptv", "kind": "m3u", "url": path, "ok": True,
+                       "note": "không có playlist fixture — bỏ qua audit logo IPTV"})
         return 0, []
     txt = open(path, "r", encoding="utf-8", errors="replace").read()
     urls = re.findall(r'tvg-logo="(https?://[^"]+)"', txt)

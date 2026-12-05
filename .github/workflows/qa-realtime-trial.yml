@@ -434,6 +434,19 @@ jobs:
             adb shell settings put system accelerometer_rotation 0
             adb shell settings put system user_rotation 0
             adb install -r qa-apk/app-debug.apk
+            # IPTV: app KHÔNG còn kênh nhúng sẵn. Seed 1 nguồn M3U từ fixture
+            # QA (host http.server + adb reverse) để mission IPTV có kênh thật.
+            setsid nohup python3 -m http.server 8765 --bind 127.0.0.1 --directory harness/fixtures >/tmp/iptv_http.log 2>&1 < /dev/null &
+            sleep 1
+            adb reverse tcp:8765 tcp:8765
+            adb push harness/fixtures/iptv_sources.xml /data/local/tmp/iptv_sources.xml
+            # Mở 1 lần để Android tạo /data/data/com.kenhlive.tv rồi mới seed.
+            adb shell monkey -p com.kenhlive.tv -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+            sleep 2
+            adb shell am force-stop com.kenhlive.tv
+            adb shell "run-as com.kenhlive.tv mkdir -p shared_prefs"
+            adb shell "run-as com.kenhlive.tv sh -c 'cat > shared_prefs/iptv_sources.xml' < /data/local/tmp/iptv_sources.xml"
+            adb shell "run-as com.kenhlive.tv cat shared_prefs/iptv_sources.xml" | head -2
             # Launcher rieng cho test (module :testlauncher, chỉ có ở bản chính):
             # HOME duy nhat, khong co YouTube de script bam mu lac sang
             # (bai hoc UI-Tour 2026-11-05). Phiên bản khác không có module này

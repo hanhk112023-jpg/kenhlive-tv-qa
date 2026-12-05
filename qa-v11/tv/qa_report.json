@@ -1,0 +1,705 @@
+{
+  "engine": "KenhLive Realtime Vision QA",
+  "score": 90,
+  "duration_sec": 1011,
+  "missions_passed": "7/14",
+  "missions_unverified": 1,
+  "checks_passed": 7,
+  "checks_total": 14,
+  "checks": [
+    {
+      "name": "Khởi Động Lạnh & Màn Hình Chính",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — hết 5 bước, còn thiếu: text:'trang chủ' (5 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 5,
+        "frame": "step_006_cold_sta.jpg"
+      }
+    },
+    {
+      "name": "Thể Thao Đa Nguồn & Cuộn Ngang Sâu",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — đủ mọi tín hiệu áp dụng (4 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [
+          "cola"
+        ],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 4,
+        "frame": "step_010_sports_m.jpg"
+      }
+    },
+    {
+      "name": "Hộp Thoại Chọn Phòng BLV",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — OK mở PLAYER thay vì dialog đích (Hộp Thoại Chọn Phòng BLV): bấm OK trên 'Persib Bandung 2 - 0 Shan Unit' mở com.kenhlive.tv/.PlayerActivity mà không thấy dialog 'hộp thoại chọn phòng BLV đang mở với danh sách phòng' — mission cần dialog, không phải player (5 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          ".PlayerActivity",
+          "MainActivity",
+          "PlayerActivity",
+          "com.kenhlive.tv/.MainActivity",
+          "com.kenhlive.tv/.PlayerActivity"
+        ],
+        "texts_seen": [
+          "blv"
+        ],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 5,
+        "frame": "step_015_sports_r.jpg"
+      }
+    },
+    {
+      "name": "Trình Phát Video ExoPlayer & Phím Tắt",
+      "ok": false,
+      "outcome": "UNVERIFIED",
+      "detail": "UNVERIFIED — Không có hàng LIVE nào ở tab Lịch trong run này — chưa kiểm được tỉ số trận đang đá (UNVERIFIED) (4 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          ".PlayerActivity",
+          "MainActivity",
+          "PlayerActivity",
+          "com.kenhlive.tv/.MainActivity",
+          "com.kenhlive.tv/.PlayerActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [
+          {
+            "frame": "step_019_player_s.jpg",
+            "t": 161.0,
+            "quote": "Persib Bandung 2 - 0 Shan United Live"
+          }
+        ],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 4,
+        "frame": "step_019_player_s.jpg"
+      }
+    },
+    {
+      "name": "Truyền Hình IPTV, Lưới Kênh & Kênh Yêu Thích",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — đủ mọi tín hiệu áp dụng (4 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [
+          "kênh"
+        ],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 4,
+        "frame": "step_023_iptv_cat.jpg"
+      }
+    },
+    {
+      "name": "Hero Preview IPTV, EPG & Nhảy Kênh",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — hết 7 bước, còn thiếu: activity:PlayerActivity (đã thấy: ['.MainActivity', 'MainActivity', 'com.kenhlive.tv/.MainActivity']); motion: video chưa từng chuyển động; vision: chưa có xác nhận vision (7 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [
+          "kênh"
+        ],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 7,
+        "frame": "step_030_iptv_epg.jpg"
+      }
+    },
+    {
+      "name": "Kho Phim NguonC & Apple Pills",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — đủ mọi tín hiệu áp dụng (3 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [
+          "kho phim"
+        ],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 3,
+        "frame": "step_033_phim_ngu.jpg"
+      }
+    },
+    {
+      "name": "Hộp Thoại Chọn Tập, Lưu Phim & Đổi Spotlight",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — đủ mọi tín hiệu áp dụng (4 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [
+          "tập"
+        ],
+        "views_seen": [],
+        "dialog_seen": true,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 4,
+        "frame": "step_037_phim_epi.jpg"
+      }
+    },
+    {
+      "name": "Trình Phát Web (WebPlayerActivity), Tua JS & Tiếp Tục Xem",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — hết 10 bước, còn thiếu: motion: video chưa từng chuyển động; vision: chưa có xác nhận vision (10 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          ".phim.WebPlayerActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity",
+          "com.kenhlive.tv/.phim.WebPlayerActivity",
+          "phim.WebPlayerActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": true,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 10,
+        "frame": "step_047_vod_play.jpg"
+      }
+    },
+    {
+      "name": "WebPlayer Có Định Hướng: Phim Embed Thật, Phát/Tạm Dừng/Tua/Tốc Độ",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — hết 12 bước, còn thiếu: motion: video chưa từng chuyển động; vision: chưa có xác nhận vision (12 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          ".phim.WebPlayerActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity",
+          "com.kenhlive.tv/.phim.WebPlayerActivity",
+          "phim.WebPlayerActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 12,
+        "frame": "step_059_webplaye.jpg"
+      }
+    },
+    {
+      "name": "WebPlayer Phát Thật: Vị Trí Phát Tăng + Cảnh Đổi (Kiểm Lại F63)",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — hết 10 bước, còn thiếu: motion: video chưa từng chuyển động; playback_probe: mới 0 mẫu vị trí phát (<2); scene: chưa có cặp frame WebPlayer cách nhau >=10s để so cảnh video (10 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".phim.WebPlayerActivity",
+          "com.kenhlive.tv/.phim.WebPlayerActivity",
+          "phim.WebPlayerActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 10,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 10,
+        "frame": "step_061_vod_webp.jpg"
+      }
+    },
+    {
+      "name": "Trình Phát Native, Dialog Cài Đặt Thống Nhất",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — đủ mọi tín hiệu áp dụng (4 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          ".PlayerActivity",
+          "MainActivity",
+          "PlayerActivity",
+          "com.kenhlive.tv/.MainActivity",
+          "com.kenhlive.tv/.PlayerActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": true,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 4,
+        "frame": "step_072_player_s.jpg"
+      }
+    },
+    {
+      "name": "MultiView Có Định Hướng: 2/4 Ô Trận Cùng Lúc",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — đủ mọi tín hiệu áp dụng (4 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MultiViewActivity",
+          "MultiViewActivity",
+          "com.kenhlive.tv/.MultiViewActivity"
+        ],
+        "texts_seen": [
+          "đa màn hình"
+        ],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [
+          {
+            "frame": "step_077_multivie.jpg",
+            "t": 707.7,
+            "quote": "Đa màn hình"
+          }
+        ],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 4,
+        "frame": "step_077_multivie.jpg"
+      }
+    },
+    {
+      "name": "Tìm Kiếm (bàn phím ảo + gõ từ khóa)",
+      "ok": false,
+      "outcome": "FAIL",
+      "detail": "FAIL — hết 10 bước, còn thiếu: text:'tìm kiếm' (10 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": true,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 10,
+        "frame": "step_086_search_a.jpg"
+      }
+    },
+    {
+      "name": "Stress Chaos D-pad & Đo RAM PSS",
+      "ok": true,
+      "outcome": "PASS",
+      "detail": "PASS — stress: đi hết 6 bước, app còn foreground (6 bước)",
+      "evidence": {
+        "activities_seen": [
+          ".MainActivity",
+          "MainActivity",
+          "com.kenhlive.tv/.MainActivity"
+        ],
+        "texts_seen": [],
+        "views_seen": [],
+        "dialog_seen": false,
+        "dialog_implied": false,
+        "motion_seen": false,
+        "vision_confirmations": [],
+        "vision_denials": 0,
+        "playback_status": "unknown",
+        "playback_readings": [],
+        "playback_monotonic": true,
+        "wp_probe_reads": 0,
+        "wp_position_readings": [],
+        "wp_scene_pairs": 0,
+        "wp_scene_diff": null,
+        "steps": 6,
+        "frame": "step_091_dpad_cha.jpg"
+      }
+    }
+  ],
+  "findings": [],
+  "unverified": [
+    {
+      "reason": "schedule_live_no_score",
+      "detail": "Run không có hàng LIVE nào ở tab Lịch — detector (e) 'hàng LIVE chỉ hiện giờ kickoff thay vì tỉ số' chưa được kiểm (UNTESTED, không phải PASS)",
+      "severity": "UNTESTED"
+    }
+  ],
+  "vision_calls": {
+    "total": 5,
+    "by_reason": {
+      "confirm_target": 2,
+      "stuck_assist": 2,
+      "check_visual": 1
+    },
+    "provider": "OPENAI"
+  },
+  "timings": {
+    "steps": 92,
+    "observe_s": 531.0,
+    "vision_s": 42.6,
+    "vision_calls": 5,
+    "per_step_p50_s": 4.17,
+    "per_step_p95_s": 16.69,
+    "per_step_mean_s": 5.97,
+    "per_step_definition": "wall time mỗi bước = observe (wait+dump+detect) + gate + hành động driver + chờ ổn định; observe_* chỉ tính observe",
+    "observe_p50_s": 4.12,
+    "observe_p95_s": 16.69,
+    "observe_mean_s": 5.77,
+    "sync_retries": 4,
+    "vision_latency_mean_s": 8.5,
+    "ocr_skipped_frames": 0
+  },
+  "verdict": "NEEDS_FIX",
+  "video": "full_qa_tour.mp4",
+  "guard_dismissed": [],
+  "video_speed_factor": 4.0,
+  "video_recorded_seconds": 874.8,
+  "video_coverage": {
+    "recorded_seconds": 874.8,
+    "action_seconds": 815.9,
+    "duration_sec": 1011,
+    "coverage": 1.0722,
+    "coverage_vs_duration_sec": 0.8653,
+    "text": "107.2% (ghi 874.8s / 815.9s hành động; thô 86.5% theo 1011s cả finalize)"
+  },
+  "video_screenrecord_exited": true,
+  "video_graceful_stop": true,
+  "vision_checks": [
+    {
+      "kind": "player_title",
+      "frame": "step_019_player_s.jpg",
+      "t": 161.0,
+      "crop": [
+        0,
+        0,
+        1920,
+        280
+      ],
+      "question": "Trong vùng tiêu đề player này, có đúng 2 DÒNG TIÊU ĐỀ khác nhau cùng hiển thị tên phim/tập không (TRÙNG LẶP — VD dòng trên chỉ 'Tuyệt Thế Chiến Hồn' còn dòng dưới 'Tuyệt Thế Chiến Hồn (2024) · Tập 01', cùng 1 tên phim/tập)? Kiểm cả 2 dạng: (a) 2 dòng ĐÈ LÊN NHAU (CHỒNG LÊN NHAU, chữ chen nhau không đọc được), (b) 2 dòng nằm riêng trên 2 hàng vẫn tính là trùng lặp. Đọc nguyên văn cả 2 dòng + vị trí (dòng trên/dưới, trái/phải) nếu có.",
+      "result": "not_found",
+      "detail": "Không có tiêu đề trùng lặp tên phim/tập. Chỉ thấy 'Persib Bandung...' và 'Live'.",
+      "quote": "Persib Bandung 2 - 0 Shan United · [Giờ Vàng] BLV TY | Live"
+    }
+  ],
+  "defect_reel": null,
+  "defect_reel_entries": [],
+  "defect_reel_coverage": {
+    "covered": 0,
+    "content_verified": 0,
+    "total": 0,
+    "clamped": 0,
+    "text": "0/0 finding · timebase: chunk_map"
+  },
+  "video_timebase": "chunk_map",
+  "video_chunk_map": [
+    {
+      "qa_start_s": 0.0,
+      "qa_end_s": 175.6,
+      "raw_start_s": 0.0,
+      "raw_end_s": 174.6,
+      "dur_s": 174.6
+    },
+    {
+      "qa_start_s": 175.6,
+      "qa_end_s": 351.3,
+      "raw_start_s": 174.6,
+      "raw_end_s": 349.5,
+      "dur_s": 174.9
+    },
+    {
+      "qa_start_s": 351.3,
+      "qa_end_s": 526.9,
+      "raw_start_s": 349.5,
+      "raw_end_s": 525.6,
+      "dur_s": 176.1
+    },
+    {
+      "qa_start_s": 526.9,
+      "qa_end_s": 702.5,
+      "raw_start_s": 525.6,
+      "raw_end_s": 699.4,
+      "dur_s": 173.9
+    },
+    {
+      "qa_start_s": 702.5,
+      "qa_end_s": 878.2,
+      "raw_start_s": 699.4,
+      "raw_end_s": 874.8,
+      "dur_s": 175.3
+    }
+  ],
+  "vision_provider": "OPENAI",
+  "vision_endpoint_host": "integrate.api.nvidia.com",
+  "schedule_live_seen": false,
+  "schedule_live_with_score": false,
+  "keyboard_seen": true,
+  "nim_usage": {
+    "requests_used": 5,
+    "retries": 0,
+    "limit_per_min": 30,
+    "effective_limit_per_min": 30,
+    "hit_429": false,
+    "hits_429": 0,
+    "degraded_after_429": false,
+    "throttled_waits": 0,
+    "throttled_wait_s": 0.0,
+    "provider": "OPENAI",
+    "endpoint_host": "integrate.api.nvidia.com",
+    "fallback_provider": null,
+    "fallback_used": 0
+  },
+  "screenshots": [
+    [
+      "MISSION_COLD_START",
+      "shots/step_006_cold_sta.jpg"
+    ],
+    [
+      "MISSION_SPORTS_ROOM_PICKER",
+      "shots/step_011_sports_r.jpg"
+    ],
+    [
+      "MISSION_SPORTS_ROOM_PICKER",
+      "shots/step_015_sports_r.jpg"
+    ],
+    [
+      "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+      "shots/step_016_player_s.jpg"
+    ],
+    [
+      "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+      "shots/step_017_player_s.jpg"
+    ],
+    [
+      "MISSION_PLAYER_STREAMING_AND_CONTROLS",
+      "shots/step_019_player_s.jpg"
+    ],
+    [
+      "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
+      "shots/step_021_iptv_cat.jpg"
+    ],
+    [
+      "MISSION_IPTV_EPG_AND_ZAPPING_PLAYER",
+      "shots/step_026_iptv_epg.jpg"
+    ],
+    [
+      "MISSION_PHIM_NGUONC_AND_CATEGORIES",
+      "shots/step_031_phim_ngu.jpg"
+    ],
+    [
+      "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
+      "shots/step_036_phim_epi.jpg"
+    ],
+    [
+      "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+      "shots/step_038_vod_play.jpg"
+    ],
+    [
+      "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
+      "shots/step_037_phim_epi.jpg"
+    ],
+    [
+      "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+      "shots/step_038_vod_play.jpg"
+    ],
+    [
+      "MISSION_WEBPLAYER_DIRECTED_REAL_FILM",
+      "shots/step_047_vod_play.jpg"
+    ],
+    [
+      "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+      "shots/step_038_vod_play.jpg"
+    ],
+    [
+      "MISSION_VOD_WEBPLAYER_REAL_PLAYBACK",
+      "shots/step_061_vod_webp.jpg"
+    ],
+    [
+      "MISSION_PLAYER_SETTINGS_DIALOG",
+      "shots/step_059_webplaye.jpg"
+    ],
+    [
+      "MISSION_MULTIVIEW_DIRECTED",
+      "shots/step_076_multivie.jpg"
+    ],
+    [
+      "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+      "shots/step_081_search_a.jpg"
+    ],
+    [
+      "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
+      "shots/step_086_search_a.jpg"
+    ],
+    [
+      "MISSION_DPAD_CHAOS_STRESS_AND_RECOVERY",
+      "shots/step_091_dpad_cha.jpg"
+    ]
+  ]
+}
