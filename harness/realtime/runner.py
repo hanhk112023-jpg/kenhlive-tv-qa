@@ -988,6 +988,16 @@ class RealtimeRunner:
         for _ in range(3):
             ui_state = self.device.dump_ui_state()
             if not ui_state.get("has_dialog"):
+                # Drawer quản lý nguồn: uiautomator --compressed có thể bỏ node
+                # gốc của drawer (container không text) nên has_dialog=False dù
+                # panel đang mở (chạy 47678131939) -> nhận diện bằng tiêu đề.
+                blob = " ".join(
+                    str(t).lower() for _, t in ui_state.get("all_visible_texts", [])
+                )
+                if "quản lý nguồn iptv" in blob:
+                    self.device.send_key("BACK")
+                    time.sleep(0.8)
+                    continue
                 return True
             ids = ui_state.get("dialog_ids") or []
             if "btnCloseFeedback" in ids:
