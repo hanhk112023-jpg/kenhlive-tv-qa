@@ -975,22 +975,30 @@ class RealtimeRunner:
                 time.sleep(0.05)
 
     def _settle_blocking_dialog(self, spec):
-        """Đầu mỗi mission: đóng dialog chào mừng lần đầu nếu đang mở, TRƯỚC
-        khi gate nhìn thấy nó. Nếu không, dialog đích của mission cần dialog
-        sẽ bị tính pass giả trên dialog chào mừng (CI-T1: dialog mở suốt run,
-        16/17 mission kẹt). Chỉ đóng dialog welcome (btnCloseFeedback); dialog
-        khác để driver xử lý trong vòng lặp. Trả False nếu đóng không được."""
+        """Đầu mỗi mission: đóng dialog chặn TRƯỚC khi gate nhìn thấy nó.
+
+        1) Dialog chào mừng lần đầu (btnCloseFeedback): không đóng được thì
+           mission kẹt ngay từ đầu + dialog đích dễ PASS giả (CI-T1).
+        2) Dialog SÓT từ mission trước (VD drawer quản lý nguồn IPTV còn mở
+           khi mission thêm nguồn kết thúc PASS): đóng bằng BACK — nếu không,
+           D-pad bị nhốt trong dialog, bước chuyển tab của mission sau FAIL
+           oan (chạy 47665573328: drawer sót làm FAIL 3 mission Thể thao
+           "Không chuyển được sang tab 0").
+        Trả False CHỈ khi dialog chào mừng vẫn mở sau 3 lần thử."""
         for _ in range(3):
             ui_state = self.device.dump_ui_state()
             if not ui_state.get("has_dialog"):
                 return True
-            if "btnCloseFeedback" not in (ui_state.get("dialog_ids") or []):
-                return True
-            ft = (ui_state.get("focused_text") or "").lower()
-            fs = ui_state.get("focused_sig") or ""
-            if "close" in fs.lower() or any(k in ft for k in ("đã hiểu", "đóng", "ok")):
-                self.device.send_key("OK")
+            ids = ui_state.get("dialog_ids") or []
+            if "btnCloseFeedback" in ids:
+                ft = (ui_state.get("focused_text") or "").lower()
+                fs = ui_state.get("focused_sig") or ""
+                if "close" in fs.lower() or any(k in ft for k in ("đã hiểu", "đóng", "ok")):
+                    self.device.send_key("OK")
+                else:
+                    self.device.send_key("BACK")
             else:
+                # Dialog sót (drawer quản lý nguồn / picker): BACK đóng.
                 self.device.send_key("BACK")
             time.sleep(0.8)
         ui_state = self.device.dump_ui_state()
@@ -1033,6 +1041,12 @@ class RealtimeRunner:
                 self.findings.append(finding)
                 gate.force_fail(issue, None)
                 return self._finish_mission(spec, gate, [])
+
+        # Dọn dialog sót (VD drawer quản lý nguồn còn mở) TRƯỚC khi chuyển tab:
+        # dialog modal nhốt D-pad khiến switch_tab FAIL oan (47665573328).
+        # Kết quả của lần gọi này không dùng để FAIL mission — lần gọi sau
+        # reset (dưới đây) mới quyết định dialog chào mừng.
+        self._settle_blocking_dialog(spec)
 
         # Về MainActivity + đúng tab trước khi bắt đầu (mission trước có thể
         # để lại app trong player — CI-T2). Reset TRƯỚC settle: dialog chào
