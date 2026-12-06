@@ -112,6 +112,10 @@ class Driver:
         # thêm nguồn nữa (vòng lặp vô hạn, chạy 47587483019 mission 2 kẹt
         # ở thanh nhóm 14 bước không mở được dialog).
         self._iptv_source_saved = False
+        # Số bước dialog THÊM còn mở sau khi đã lưu (dismiss lag ~1 bước):
+        # quá 3 bước mà vẫn mở = long-press bị tính thành click (mở nhầm
+        # dialog thêm lần nữa) -> BACK đóng để quay về pha săn bằng chứng.
+        self._iptv_saved_dialog_steps = 0
 
     def _state_sig(self, ui_state, activity):
         return (ui_state.get("focused_sig", "NONE"),
@@ -656,7 +660,16 @@ class Driver:
         # AlertDialog thêm nguồn có thể không được device.py gắn has_dialog;
         # nhận diện bằng chính ô link trong dialog.
         dialog_open = bool(ui_state.get("has_dialog")) or ("addChannelUrl" in nodes)
+        if self._iptv_source_saved and dialog_open and "addChannelUrl" in nodes:
+            # Dialog THÊM còn mở sau khi đã lưu: bước đầu là dismiss lag (bỏ qua),
+            # quá 3 bước = long-press bị tính thành click, mở nhầm dialog thêm.
+            self._iptv_saved_dialog_steps += 1
+            if self._iptv_saved_dialog_steps >= 3:
+                self._iptv_saved_dialog_steps = 0
+                return Action("KEY", "BACK", rule="iptv_add:close_add_dialog",
+                              thought="Đóng dialog thêm nguồn thừa — nguồn đã lưu, mở quản lý nguồn để xác nhận")
         if self._iptv_source_saved and not dialog_open:
+            self._iptv_saved_dialog_steps = 0
             # ĐÃ thêm nguồn xong (dialog đã đóng sau khi lưu): nhiệm vụ còn lại
             # là lộ bằng chứng nguồn mới trong UI dump. Thanh nhóm nằm ngang ở
             # header và nhóm của nguồn mới nằm cuối thanh (index ~27) — cuộn

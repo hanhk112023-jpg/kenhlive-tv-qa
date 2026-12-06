@@ -59,11 +59,11 @@ ALL_MISSIONS = [
         "kiểm chứng luồng tải playlist với UA media player.",
         max_steps=16, min_steps=5,
         required_activity="MainActivity",
-        # Bằng chứng qua hộp thoại QUẢN LÝ NGUỒN (long-press nút "+"): nó liệt
-        # kê từng nguồn kèm URL rút gọn — "tinyurl.com/Khanhj" chỉ xuất hiện
-        # khi nguồn thứ 2 đã lưu thật. Không cần cuộn thanh nhóm (nhóm của
-        # nguồn này nằm cuối thanh, tốn hàng chục bước D-pad).
-        required_texts=["tinyurl.com/khanhj"],
+        # Bằng chứng qua hộp thoại QUẢN LÝ NGUỒN (long-press nút "+"): tiêu đề
+        # của nó chỉ xuất hiện khi dialog quản lý mở thật. KHÔNG dùng URL
+        # "tinyurl.com/Khanhj" làm required_text — chuỗi đó có sẵn trong ô URL
+        # của dialog thêm nguồn ngay khi gõ (chạy 47618057240 PASS giả).
+        required_texts=["quản lý nguồn iptv (2)"],
         target_desc="hộp thoại quản lý nguồn IPTV liệt kê nguồn tinyurl.com/Khanhj sau khi thêm",
         tab=2, input_text="https://tinyurl.com/Khanhj",
     ),
