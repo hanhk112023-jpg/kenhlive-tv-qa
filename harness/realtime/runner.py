@@ -955,12 +955,24 @@ class RealtimeRunner:
 
     def _scroll_to_top(self, spec):
         """Đầu mission list (CI-T5 mục 4): gửi UP ×N để header ('Hôm nay',
-        'tv360') hiện trong viewport trước khi gate đọc text."""
+        'tv360') hiện trong viewport trước khi gate đọc text.
+
+        Tab Truyền hình: thanh nhóm kênh NGANG (iptvGroupList) giữ nguyên vị
+        trí cuộn từ mission trước (mission thêm nguồn cuộn hết sang phải tìm
+        nhóm mới) — UP ×N không kéo nó về đầu, nên text ở đầu thanh ('Thiết
+        yếu', 'Tất cả kênh') nằm ngoài viewport và gate FAIL oan (chạy
+        47594396138 mission Danh mục). Sau UP x8, gửi LEFT x24 để thanh nhóm
+        về đầu khi focus đang ở hàng header; vô hại với tab khác (focus đã ở
+        mép trái thì LEFT không làm gì)."""
         if spec.directed_launch or not spec.needs_scroll_top:
             return
         for _ in range(8):
             self.device.send_key("UP")
             time.sleep(0.18)
+        if spec.tab == 2:
+            for _ in range(24):
+                self.device.send_key("LEFT")
+                time.sleep(0.05)
 
     def _settle_blocking_dialog(self, spec):
         """Đầu mỗi mission: đóng dialog chào mừng lần đầu nếu đang mở, TRƯỚC

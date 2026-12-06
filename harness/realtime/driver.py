@@ -659,13 +659,17 @@ class Driver:
         if self._iptv_source_saved and not dialog_open:
             # ĐÃ thêm nguồn xong (dialog đã đóng sau khi lưu): nhiệm vụ còn lại
             # là lộ nhóm/kênh đặc trưng của nguồn mới trong UI dump. Thanh nhóm
-            # nằm ngang ở header: focus đang ở chip -> DPAD_RIGHT cuộn tiếp;
-            # đang ở lưới -> DPAD_UP về thanh nhóm; đang ở nút + -> DPAD_LEFT
-            # vào thanh nhóm. Không mở lại dialog.
+            # nằm ngang ở header: lên thanh nhóm bằng đúng hướng tới chip gần
+            # nhất (_goto_view_action), rồi DPAD_RIGHT cuộn tiếp. Bấm UP mò từ
+            # thẻ kênh tốn bước vô ích (chạy 47594396138: 8 bước UP trên thẻ).
+            # Không mở lại dialog.
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
             if focused == "groupTitle":
                 return Action("KEY", "DPAD_RIGHT", rule="iptv_add:scroll_groups",
                               thought="Cuộn thanh nhóm sang phải tìm nhóm của nguồn mới")
+            a = self._goto_view_action(ui_state, ["groupTitle"])
+            if a:
+                return a
             if focused == "btnIptvAddCustom":
                 return Action("KEY", "DPAD_LEFT", rule="iptv_add:scroll_groups",
                               thought="Rời nút + về thanh nhóm để tìm nhóm của nguồn mới")
