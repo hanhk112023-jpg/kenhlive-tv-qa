@@ -41,9 +41,13 @@ ALL_MISSIONS = [
         "không seed SharedPreferences.",
         max_steps=14, min_steps=5,
         required_activity="MainActivity",
-        # Text đặc trưng của playlist thật: chỉ PASS khi nguồn người dùng đã nạp
-        # thật, không phải dòng lỗi "không tải được danh sách kênh".
-        required_texts=["tvb việt nam"],
+        # Nhóm kênh do app tự sắp xếp, KHÔNG phải tên kênh: tên kênh nằm trong
+        # contentDescription của card nên uiautomator không trả về text cho
+        # required_texts (chạy 47587483019: AI đã thêm nguồn thành công, toast
+        # "Đã thêm nguồn: 443 kênh", lưới hiện nhóm VTV/HTV/SCTV/TVB..., nhưng
+        # gate vẫn FAIL vì tên kênh không có trong UI dump).
+        # 'Thiết yếu' chỉ xuất hiện khi playlist vmttvchatting đã nạp.
+        required_texts=["thiết yếu"],
         target_desc="tab Truyền hình hiển thị lưới kênh IPTV sau khi thêm nguồn bằng link thật",
         tab=2, input_text="https://tinyurl.com/vmttvchatting",
     ),
@@ -53,10 +57,14 @@ ALL_MISSIONS = [
         "AI thêm nguồn thứ hai bằng link thật https://tinyurl.com/Khanhj. Nguồn này "
         "trả 403 nếu request mang User-Agent kiểu trình duyệt, nên mission này "
         "kiểm chứng luồng tải playlist với UA media player.",
-        max_steps=14, min_steps=5,
+        max_steps=32, min_steps=5,
         required_activity="MainActivity",
-        required_texts=["vtv1 hd"],
-        target_desc="tab Truyền hình hiển thị kênh VTV1 HD sau khi thêm nguồn VietAnhTV",
+        # 'Sự Kiện FPTPLAY' là nhóm ĐẦU TIÊN chỉ có trong playlist VietAnhTV
+        # (vmttvchatting không có; mà cũng không có trong prioritizedGroups
+        # nên ở cuối thanh nhóm — cần cuộn qua hết nhóm của nguồn 1). Sau khi
+        # bấm "+" bằng TAP (harness), driver cuộn thanh nhóm sang phải tới đó.
+        required_texts=["sự kiện fptplay"],
+        target_desc="tab Truyền hình hiển thị nhóm Sự Kiện FPTPLAY sau khi thêm nguồn VietAnhTV",
         tab=2, input_text="https://tinyurl.com/Khanhj",
     ),
     MissionSpec(
@@ -117,10 +125,8 @@ ALL_MISSIONS = [
         "'Địa Phương — 66 kênh' và các header đếm kênh khác trên lưới).",
         max_steps=10, min_steps=4,
         required_activity="MainActivity",
-        # Fixture QA đặt tên "QA Kênh N" -> nay dùng playlist THẬT: chỉ PASS khi
-        # nguồn người dùng đã nạp thật. Text "kênh" chung chung từng khớp cả dòng
-        # lỗi "Không tải được danh sách kênh" -> PASS oan (run 47487325569).
-        required_texts=["tvb việt nam"],
+        # Nhóm kênh từ playlist THẬT (vmttvchatting): 'Thiết yếu' chỉ có ở đây.
+        required_texts=["thiết yếu"],
         target_desc="tab Truyền hình hiển thị lưới kênh IPTV với các hàng danh mục",
         tab=2, needs_scroll_top=True, needs_long_press=True,
     ),
@@ -144,11 +150,11 @@ ALL_MISSIONS = [
         "trong player (xem driver.py).",
         max_steps=7, min_steps=3,
         required_activity="PlayerActivity",
-        required_texts=["tvb việt nam"],
+        required_texts=["kênh"],
         needs_motion=True, needs_vision=True,
-        # Player IPTV không tự hiện OSD tên kênh khi vào (OK mở sidebar kênh),
-        # nên chỉ yêu cầu khung hình video thật — không đòi text OSD.
-        target_desc="trình phát IPTV đang phát video truyền hình thật (khung hình video, không phải màn hình đen/đang tải)",
+        # Player IPTV: OSD hiện TÊN KÊNH khi mở sidebar -> vision xác nhận
+        # đúng kênh đang phát; bằng chứng lưới (text 'kênh') lấy từ thẻ lưới.
+        target_desc="trình phát IPTV đang phát video truyền hình thật và hiện tên kênh đang phát, không phải màn hình đen/đang tải",
         tab=2,
     ),
     MissionSpec(

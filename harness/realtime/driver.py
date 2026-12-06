@@ -107,6 +107,11 @@ class Driver:
         self._iptv_nav1 = False
         self._iptv_nav2 = False
         self._iptv_saved = False
+        # Cờ sống qua nhiều bước: nguồn ĐÃ được thêm trong mission này.
+        # Không reset khi dialog đóng — nếu không driver quay lại mở dialog
+        # thêm nguồn nữa (vòng lặp vô hạn, chạy 47587483019 mission 2 kẹt
+        # ở thanh nhóm 14 bước không mở được dialog).
+        self._iptv_source_saved = False
 
     def _state_sig(self, ui_state, activity):
         return (ui_state.get("focused_sig", "NONE"),
@@ -651,12 +656,39 @@ class Driver:
         # AlertDialog thêm nguồn có thể không được device.py gắn has_dialog;
         # nhận diện bằng chính ô link trong dialog.
         dialog_open = bool(ui_state.get("has_dialog")) or ("addChannelUrl" in nodes)
+        if self._iptv_source_saved and not dialog_open:
+            # ĐÃ thêm nguồn xong (dialog đã đóng sau khi lưu): nhiệm vụ còn lại
+            # là lộ nhóm/kênh đặc trưng của nguồn mới trong UI dump. Thanh nhóm
+            # nằm ngang ở header: focus đang ở chip -> DPAD_RIGHT cuộn tiếp;
+            # đang ở lưới -> DPAD_UP về thanh nhóm; đang ở nút + -> DPAD_LEFT
+            # vào thanh nhóm. Không mở lại dialog.
+            focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
+            if focused == "groupTitle":
+                return Action("KEY", "DPAD_RIGHT", rule="iptv_add:scroll_groups",
+                              thought="Cuộn thanh nhóm sang phải tìm nhóm của nguồn mới")
+            if focused == "btnIptvAddCustom":
+                return Action("KEY", "DPAD_LEFT", rule="iptv_add:scroll_groups",
+                              thought="Rời nút + về thanh nhóm để tìm nhóm của nguồn mới")
+            return Action("KEY", "DPAD_UP", rule="iptv_add:scroll_groups",
+                          thought="Lên thanh nhóm để tìm nhóm của nguồn mới")
         if not dialog_open:
             self._iptv_typed = self._iptv_nav1 = self._iptv_nav2 = self._iptv_saved = False
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
             if focused == "btnIptvAddCustom":
                 return Action("KEY", "OK", rule="iptv_add:open_dialog",
                               thought="Bấm nút thêm nguồn để mở dialog dán link")
+            # Thanh nhóm kênh nằm NGANG trong cùng hàng với nút "+": DPAD_RIGHT
+            # chỉ cuộn danh sách nhóm, không bao giờ sang nút (chạy 47587483019:
+            # driver cuộn hết nhóm rồi hết bước). Bấm thẳng theo toạ độ.
+            add = nodes.get("btnIptvAddCustom")
+            if add:
+                b = add.get("bounds") or ""
+                mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+                if mm:
+                    x1, y1, x2, y2 = map(int, mm.groups())
+                    return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
+                                  rule="iptv_add:tap_add_button",
+                                  thought="Bấm nút + (nhóm kênh chiếm hàng ngang, D-pad không sang được)")
             a = self._goto_view_action(ui_state, ["btnIptvAddCustom"])
             if a:
                 return a
@@ -691,6 +723,7 @@ class Driver:
             if mm:
                 x1, y1, x2, y2 = map(int, mm.groups())
                 self._iptv_saved = True
+                self._iptv_source_saved = True
                 return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
                               rule="iptv_add:tap_save",
                               thought="Bấm nút Thêm trong dialog (IME chặn D-pad)")
@@ -711,6 +744,7 @@ class Driver:
                           thought="Xuống nút Thêm")
         if not self._iptv_saved:
             self._iptv_saved = True
+            self._iptv_source_saved = True
             return Action("KEY", "OK", rule="iptv_add:save",
                           thought="Lưu nguồn và chờ tải kênh")
         return Action("WAIT", "2.0", rule="iptv_add:wait_load",
