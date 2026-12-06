@@ -198,6 +198,13 @@ class RealtimeDevice:
         sh("%s shell input tap %d %d" % (self.adb, int(x), int(y)))
         self._note("TAP(%d,%d)" % (int(x), int(y)))
 
+    def long_press_xy(self, x, y, duration_ms=1200):
+        """Giữ chạm tại một điểm (swipe di chuyển 0) để kích hoạt long-press —
+        dùng cho nút chỉ xử lý long-click bằng cảm ứng (VD nút + mở quản lý
+        nguồn IPTV), nơi long-press phím không áp dụng."""
+        sh("%s shell input swipe %d %d %d %d %d" % (self.adb, int(x), int(y), int(x), int(y), int(duration_ms)))
+        self._note("LONG_TAP(%d,%d)" % (int(x), int(y)))
+
     def input_text_raw(self, text):
         """Gõ nguyên URL/text vào field đang focus (giữ : / . ? = &)."""
         safe = str(text).replace("'", "").replace(" ", "%s")

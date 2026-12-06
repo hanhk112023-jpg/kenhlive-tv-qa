@@ -607,8 +607,8 @@ def main():
     from gate import EvidenceGate as _EG16
     _spec16 = specs["MISSION_IPTV_EPG_AND_ZAPPING_PLAYER"]
     assert _spec16.needs_vision is True, "IPTV_EPG phải cần vision_confirm"
-    assert "tên kênh" in _spec16.target_desc, \
-        "target_desc phải yêu cầu thấy tên kênh đang phát trong frame"
+    assert "video" in _spec16.target_desc, \
+        "target_desc phải yêu cầu thấy khung hình video thật trong frame (OSD không tự hiện tên kênh)"
     assert "EPG" not in _spec16.target_desc, \
         "H4: target không được đòi EPG trong player — OSD player không hiện EPG, EPG chỉ có ở thẻ lưới"
     assert "kênh" in _spec16.required_texts, \

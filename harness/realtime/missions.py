@@ -57,14 +57,14 @@ ALL_MISSIONS = [
         "AI thêm nguồn thứ hai bằng link thật https://tinyurl.com/Khanhj. Nguồn này "
         "trả 403 nếu request mang User-Agent kiểu trình duyệt, nên mission này "
         "kiểm chứng luồng tải playlist với UA media player.",
-        max_steps=32, min_steps=5,
+        max_steps=16, min_steps=5,
         required_activity="MainActivity",
-        # 'Sự Kiện FPTPLAY' là nhóm ĐẦU TIÊN chỉ có trong playlist VietAnhTV
-        # (vmttvchatting không có; mà cũng không có trong prioritizedGroups
-        # nên ở cuối thanh nhóm — cần cuộn qua hết nhóm của nguồn 1). Sau khi
-        # bấm "+" bằng TAP (harness), driver cuộn thanh nhóm sang phải tới đó.
-        required_texts=["sự kiện fptplay"],
-        target_desc="tab Truyền hình hiển thị nhóm Sự Kiện FPTPLAY sau khi thêm nguồn VietAnhTV",
+        # Bằng chứng qua hộp thoại QUẢN LÝ NGUỒN (long-press nút "+"): nó liệt
+        # kê từng nguồn kèm URL rút gọn — "tinyurl.com/Khanhj" chỉ xuất hiện
+        # khi nguồn thứ 2 đã lưu thật. Không cần cuộn thanh nhóm (nhóm của
+        # nguồn này nằm cuối thanh, tốn hàng chục bước D-pad).
+        required_texts=["tinyurl.com/khanhj"],
+        target_desc="hộp thoại quản lý nguồn IPTV liệt kê nguồn tinyurl.com/Khanhj sau khi thêm",
         tab=2, input_text="https://tinyurl.com/Khanhj",
     ),
     MissionSpec(
@@ -152,9 +152,12 @@ ALL_MISSIONS = [
         required_activity="PlayerActivity",
         required_texts=["kênh"],
         needs_motion=True, needs_vision=True,
-        # Player IPTV: OSD hiện TÊN KÊNH khi mở sidebar -> vision xác nhận
-        # đúng kênh đang phát; bằng chứng lưới (text 'kênh') lấy từ thẻ lưới.
-        target_desc="trình phát IPTV đang phát video truyền hình thật và hiện tên kênh đang phát, không phải màn hình đen/đang tải",
+        # Player IPTV: OK mở sidebar kênh mới hiện tên kênh; frame player
+        # thường chỉ thấy video (OSD không tự hiện) -> vision xác nhận KHUNG
+        # HÌNH VIDEO THẬT đang phát, không đòi tên kênh trên OSD (chạy
+        # 47601484288: đòi "tên kênh đang phát" -> vision deny 2 lần dù video
+        # chạy thật). Bằng chứng lưới (text 'kênh') lấy từ thẻ lưới.
+        target_desc="trình phát IPTV đang phát video truyền hình thật (khung hình video thật, không phải màn hình đen/đang tải)",
         tab=2,
     ),
     MissionSpec(

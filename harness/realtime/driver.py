@@ -658,11 +658,20 @@ class Driver:
         dialog_open = bool(ui_state.get("has_dialog")) or ("addChannelUrl" in nodes)
         if self._iptv_source_saved and not dialog_open:
             # ĐÃ thêm nguồn xong (dialog đã đóng sau khi lưu): nhiệm vụ còn lại
-            # là lộ nhóm/kênh đặc trưng của nguồn mới trong UI dump. Thanh nhóm
-            # nằm ngang ở header: lên thanh nhóm bằng đúng hướng tới chip gần
-            # nhất (_goto_view_action), rồi DPAD_RIGHT cuộn tiếp. Bấm UP mò từ
-            # thẻ kênh tốn bước vô ích (chạy 47594396138: 8 bước UP trên thẻ).
-            # Không mở lại dialog.
+            # là lộ bằng chứng nguồn mới trong UI dump. Thanh nhóm nằm ngang ở
+            # header và nhóm của nguồn mới nằm cuối thanh (index ~27) — cuộn
+            # D-pad tới đó tốn hàng chục bước và hay lạc vào lưới. Long-press
+            # nút "+" mở hộp thoại QUẢN LÝ NGUỒN: nó liệt kê từng nguồn kèm số
+            # kênh + URL, là bằng chứng không cần cuộn.
+            add = nodes.get("btnIptvAddCustom")
+            if add:
+                b = add.get("bounds") or ""
+                mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+                if mm:
+                    x1, y1, x2, y2 = map(int, mm.groups())
+                    return Action("LONG_TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
+                                  rule="iptv_add:open_manage_sources",
+                                  thought="Long-press nút + để mở quản lý nguồn (bằng chứng nguồn đã nạp)")
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
             if focused == "groupTitle":
                 return Action("KEY", "DPAD_RIGHT", rule="iptv_add:scroll_groups",
@@ -1294,6 +1303,15 @@ class Driver:
             try:
                 xs, ys = str(p).split(",")[:2]
                 d.tap_xy(int(xs), int(ys))
+            except Exception:
+                return False, 0.0
+            import time as _t
+            _t.sleep(0.9)
+            return True, 0.9
+        if t == "LONG_TAP":
+            try:
+                xs, ys = str(p).split(",")[:2]
+                d.long_press_xy(int(xs), int(ys))
             except Exception:
                 return False, 0.0
             import time as _t
