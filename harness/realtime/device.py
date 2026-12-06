@@ -454,6 +454,7 @@ class RealtimeDevice:
         dialog_id_set = ("dialogTitle", "roomList", "ivTelegramQr",
                          "btnOpenTelegram", "alertTitle", "btnCloseFeedback",
                          "dialogBtnClose",
+                         "dialogIptvSourcesRoot", "iptvDrawerTitle", "iptvDrawerList",
                          "dialogFilmBackdrop", "dialogFilmPoster",
                          "dialogFilmTitle", "dialogFilmOrigTitle",
                          "dialogFilmBadgesRow", "dialogFilmMeta",
