@@ -111,6 +111,7 @@ class Driver:
         self._iptv_kb_closed = False
         self._iptv_last_focus = None
         self._iptv_nav_stall = 0
+        self._iptv_post_save_steps = 0
         # Cờ sống qua nhiều bước: nguồn ĐÃ được thêm trong mission này.
         # Không reset khi dialog đóng — nếu không driver quay lại mở dialog
         # thêm nguồn nữa (vòng lặp vô hạn, chạy 47587483019 mission 2 kẹt
@@ -669,8 +670,10 @@ class Driver:
             # (nút Thêm disable, 'Đang kiểm tra…'). Phải WAIT, không được để rule
             # dismiss chung BACK đóng dialog giữa chừng (chạy 47829797967:
             # BACK huỷ ngang lúc đang lưu). Quá 6 bước vẫn mở = dialog kẹt thật.
+            blob_now = _norm(" ".join(t for _, t in (ui_state.get("all_visible_texts") or [])))
+            saving = ("dang kiem tra" in blob_now) or ("dang tai" in blob_now)
             self._iptv_saved_dialog_steps += 1
-            if self._iptv_saved_dialog_steps >= 6:
+            if self._iptv_saved_dialog_steps >= (12 if saving else 3):
                 self._iptv_saved_dialog_steps = 0
                 return Action("KEY", "BACK", rule="iptv_add:close_add_dialog",
                               thought="Đóng dialog thêm nguồn thừa — nguồn đã lưu, mở quản lý nguồn để xác nhận")
@@ -683,6 +686,12 @@ class Driver:
             want = _norm(" ".join(m.required_texts or []))
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
             if "quan ly nguon" in want:
+                # Nguồn mới vào store ngay khi dialog đóng nhưng nạp kênh chạy
+                # async; mở drawer quá sớm thấy thiếu (N-1) rồi bị dismiss đóng.
+                self._iptv_post_save_steps += 1
+                if self._iptv_post_save_steps <= 2:
+                    return Action("WAIT", "2.0", rule="iptv_add:wait_after_save",
+                                  thought="Chờ nguồn mới vào store trước khi mở quản lý nguồn")
                 # Bằng chứng nằm trong drawer QUẢN LÝ NGUỒN (tiêu đề
                 # 'Quản lý nguồn IPTV (N)'): mở bằng nút "Nguồn" (click thường).
                 # Long-press nút "+" không đáng tin trên TV box (đã chạy
@@ -713,6 +722,7 @@ class Driver:
             self._iptv_kb_closed = False
             self._iptv_last_focus = None
             self._iptv_nav_stall = 0
+            self._iptv_post_save_steps = 0
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
             if focused == "btnIptvAddCustom":
                 return Action("KEY", "OK", rule="iptv_add:open_dialog",
