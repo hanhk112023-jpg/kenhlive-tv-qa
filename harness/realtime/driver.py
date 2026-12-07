@@ -108,6 +108,7 @@ class Driver:
         self._iptv_nav2 = False
         self._iptv_saved = False
         # Điều hướng sau khi gõ link: có kiểm chứng theo focus thật trong dump.
+        self._iptv_kb_closed = False
         self._iptv_last_focus = None
         self._iptv_nav_stall = 0
         # Cờ sống qua nhiều bước: nguồn ĐÃ được thêm trong mission này.
@@ -705,6 +706,7 @@ class Driver:
                           thought="Lên thanh nhóm để tìm nhóm của nguồn mới")
         if not dialog_open:
             self._iptv_typed = self._iptv_nav1 = self._iptv_nav2 = self._iptv_saved = False
+            self._iptv_kb_closed = False
             self._iptv_last_focus = None
             self._iptv_nav_stall = 0
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
@@ -747,6 +749,14 @@ class Driver:
         # đổi focus), nên khi kẹt thì dùng TAB (không bị IME nuốt) thay vì
         # tap toạ độ (tap trúng bàn phím ảo).
         if not self._iptv_saved:
+            try:
+                ime_open = bool(self.device.is_ime_shown())
+            except Exception:
+                ime_open = False
+            if ime_open and not self._iptv_kb_closed:
+                self._iptv_kb_closed = True
+                return Action("KEY", "BACK", rule="iptv_add:close_ime",
+                              thought="Đóng bàn phím ảo trước khi điều hướng xuống nút Thêm")
             ftext = (ui_state.get("focused_text") or "").strip().lower()
             if focused in ("addChannelUrl", "addChannelName"):
                 if focused == self._iptv_last_focus:
