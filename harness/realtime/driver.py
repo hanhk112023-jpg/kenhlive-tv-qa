@@ -107,6 +107,10 @@ class Driver:
         self._iptv_nav1 = False
         self._iptv_nav2 = False
         self._iptv_saved = False
+        # Điều hướng sau khi gõ link: có kiểm chứng theo focus thật trong dump.
+        self._iptv_kb_closed = False
+        self._iptv_last_focus = None
+        self._iptv_nav_stall = 0
         # Cờ sống qua nhiều bước: nguồn ĐÃ được thêm trong mission này.
         # Không reset khi dialog đóng — nếu không driver quay lại mở dialog
         # thêm nguồn nữa (vòng lặp vô hạn, chạy 47587483019 mission 2 kẹt
@@ -699,6 +703,9 @@ class Driver:
                           thought="Lên thanh nhóm để tìm nhóm của nguồn mới")
         if not dialog_open:
             self._iptv_typed = self._iptv_nav1 = self._iptv_nav2 = self._iptv_saved = False
+            self._iptv_kb_closed = False
+            self._iptv_last_focus = None
+            self._iptv_nav_stall = 0
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
             if focused == "btnIptvAddCustom":
                 return Action("KEY", "OK", rule="iptv_add:open_dialog",
@@ -735,46 +742,52 @@ class Driver:
             return Action("TEXT_RAW", m.input_text, rule="iptv_add:type_link",
                           thought="Gõ link playlist vào ô link")
         # Bàn phím ảo (nếu bật) nuốt D-pad nên focus không rời ô link.
-        # Bấm thẳng nút "Thêm" theo toạ độ lấy từ UI dump.
+        # Điều hướng CÓ KIỂM CHỨNG theo focused_sig thật:
+        #  1. Đóng IME trước (BACK khi bàn phím đang mở).
+        #  2. Đi xuống từng nấc url -> ô tên -> nút, mỗi nấc dựa vào dump hiện tại.
+        #  3. D-pad bị nuốt 2 bước liên tiếp -> tap nút Thêm theo toạ độ, không thì TAB.
         if not self._iptv_saved:
-            btn = None
-            for n in (ui_state.get("all_visible_nodes") or []):
-                nid = (n.get("id") or "")
-                txt = (n.get("text") or "").strip().lower()
-                if nid in ("android:id/button1", "button1") or txt in ("thêm", "them"):
-                    btn = n
-                    break
-            b = (btn or {}).get("bounds") or ""
-            mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
-            if mm:
-                x1, y1, x2, y2 = map(int, mm.groups())
-                self._iptv_saved = True
-                self._iptv_source_saved = True
-                return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
-                              rule="iptv_add:tap_save",
-                              thought="Bấm nút Thêm trong dialog (IME chặn D-pad)")
-        try:
-            kb_open = bool(self.device.is_keyboard_shown())
-        except Exception:
-            kb_open = False
-        if kb_open:
-            return Action("KEY", "BACK", rule="iptv_add:close_keyboard",
-                          thought="Đóng bàn phím ảo trước khi điều hướng")
-        if not self._iptv_nav1:
-            self._iptv_nav1 = True
-            return Action("KEY", "DPAD_DOWN", rule="iptv_add:to_name",
-                          thought="Xuống ô tên nguồn (để trống tự lấy host)")
-        if not self._iptv_nav2:
-            self._iptv_nav2 = True
-            return Action("KEY", "DPAD_DOWN", rule="iptv_add:to_save",
-                          thought="Xuống nút Thêm")
-        if not self._iptv_saved:
+            try:
+                kb_open = bool(self.device.is_keyboard_shown())
+            except Exception:
+                kb_open = False
+            if kb_open and not self._iptv_kb_closed:
+                self._iptv_kb_closed = True
+                return Action("KEY", "BACK", rule="iptv_add:close_keyboard",
+                              thought="Đóng bàn phím ảo trước khi điều hướng xuống nút Thêm")
+            if focused == "NONE":
+                return Action("KEY", "TAB", rule="iptv_add:tab_to_button",
+                              thought="Dialog không có focus — TAB để tìm nút Thêm")
+            if focused in ("addChannelUrl", "addChannelName"):
+                if focused == self._iptv_last_focus:
+                    self._iptv_nav_stall += 1
+                else:
+                    self._iptv_nav_stall = 0
+                self._iptv_last_focus = focused
+                if self._iptv_nav_stall >= 2:
+                    # D-pad bị IME/dialog nuốt: tap thẳng nút Thêm nếu dump có toạ độ.
+                    for n in (ui_state.get("all_visible_nodes") or []):
+                        nid = (n.get("id") or "")
+                        txt = (n.get("text") or "").strip().lower()
+                        if nid in ("android:id/button1", "button1") or txt in ("thêm", "them"):
+                            b = n.get("bounds") or ""
+                            mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+                            if mm:
+                                x1, y1, x2, y2 = map(int, mm.groups())
+                                self._iptv_saved = True
+                                self._iptv_source_saved = True
+                                return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
+                                              rule="iptv_add:tap_save",
+                                              thought="D-pad bị nuốt 2 bước — tap thẳng nút Thêm")
+                    return Action("KEY", "TAB", rule="iptv_add:tab_fallback",
+                                  thought="D-pad bị nuốt — TAB để thoát khỏi ô nhập")
+                return Action("KEY", "DPAD_DOWN", rule="iptv_add:nav_down",
+                              thought="Xuống nấc tiếp theo: ô link → ô tên → nút Thêm")
+            # Focus không còn ở ô nhập → đang ở nút trong dialog: bấm lưu.
             self._iptv_saved = True
             self._iptv_source_saved = True
             return Action("KEY", "OK", rule="iptv_add:save",
-                          thought="Lưu nguồn và chờ tải kênh")
-        return Action("WAIT", "2.0", rule="iptv_add:wait_load",
-                      thought="Chờ app parse playlist và hiện lưới kênh")
+                          thought="Bấm Thêm để lưu nguồn và chờ tải kênh")
 
     def next_action(self, ui_state, activity, frame_png, t_offset):
         """Trả Action hoặc ('FAIL', reason) khi driver quyết định dừng mission."""
