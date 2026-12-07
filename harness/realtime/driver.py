@@ -108,7 +108,6 @@ class Driver:
         self._iptv_nav2 = False
         self._iptv_saved = False
         # Điều hướng sau khi gõ link: có kiểm chứng theo focus thật trong dump.
-        self._iptv_kb_closed = False
         self._iptv_last_focus = None
         self._iptv_nav_stall = 0
         # Cờ sống qua nhiều bước: nguồn ĐÃ được thêm trong mission này.
@@ -675,21 +674,24 @@ class Driver:
         if self._iptv_source_saved and not dialog_open:
             self._iptv_saved_dialog_steps = 0
             # ĐÃ thêm nguồn xong (dialog đã đóng sau khi lưu): nhiệm vụ còn lại
-            # là lộ bằng chứng nguồn mới trong UI dump. Thanh nhóm nằm ngang ở
-            # header và nhóm của nguồn mới nằm cuối thanh (index ~27) — cuộn
-            # D-pad tới đó tốn hàng chục bước và hay lạc vào lưới. Long-press
-            # nút "+" mở hộp thoại QUẢN LÝ NGUỒN: nó liệt kê từng nguồn kèm số
-            # kênh + URL, là bằng chứng không cần cuộn.
-            add = nodes.get("btnIptvAddCustom")
-            if add:
-                b = add.get("bounds") or ""
-                mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
-                if mm:
-                    x1, y1, x2, y2 = map(int, mm.groups())
-                    return Action("LONG_TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
-                                  rule="iptv_add:open_manage_sources",
-                                  thought="Long-press nút + để mở quản lý nguồn (bằng chứng nguồn đã nạp)")
+            # là lộ bằng chứng trong UI dump.
+            want = _norm(" ".join(m.required_texts or []))
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
+            if "quan ly nguon" in want:
+                # Bằng chứng nằm trong drawer QUẢN LÝ NGUỒN (tiêu đề
+                # 'Quản lý nguồn IPTV (N)'): mở bằng nút "Nguồn" (click thường).
+                # Long-press nút "+" không đáng tin trên TV box (đã chạy
+                # 47816356269: 6 lần long-press không mở được drawer).
+                manage = nodes.get("btnIptvManageSources")
+                if manage:
+                    b = manage.get("bounds") or ""
+                    mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
+                    if mm:
+                        x1, y1, x2, y2 = map(int, mm.groups())
+                        return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
+                                      rule="iptv_add:open_manage_sources",
+                                      thought="Mở quản lý nguồn bằng nút Nguồn để lộ bằng chứng")
+            # Bằng chứng là NHÓM KÊNH trên thanh nhóm ngang: cuộn tới khi thấy.
             if focused == "groupTitle":
                 return Action("KEY", "DPAD_RIGHT", rule="iptv_add:scroll_groups",
                               thought="Cuộn thanh nhóm sang phải tìm nhóm của nguồn mới")
@@ -703,7 +705,6 @@ class Driver:
                           thought="Lên thanh nhóm để tìm nhóm của nguồn mới")
         if not dialog_open:
             self._iptv_typed = self._iptv_nav1 = self._iptv_nav2 = self._iptv_saved = False
-            self._iptv_kb_closed = False
             self._iptv_last_focus = None
             self._iptv_nav_stall = 0
             focused = (ui_state.get("focused_sig") or "NONE").split("#")[0]
@@ -741,23 +742,12 @@ class Driver:
             self._iptv_typed = True
             return Action("TEXT_RAW", m.input_text, rule="iptv_add:type_link",
                           thought="Gõ link playlist vào ô link")
-        # Bàn phím ảo (nếu bật) nuốt D-pad nên focus không rời ô link.
-        # Điều hướng CÓ KIỂM CHỨNG theo focused_sig thật:
-        #  1. Đóng IME trước (BACK khi bàn phím đang mở).
-        #  2. Đi xuống từng nấc url -> ô tên -> nút, mỗi nấc dựa vào dump hiện tại.
-        #  3. D-pad bị nuốt 2 bước liên tiếp -> tap nút Thêm theo toạ độ, không thì TAB.
+        # Sau khi gõ link: điều hướng CÓ KIỂM CHỨNG theo focused_sig thật.
+        # IME giữ D-pad ở ô link (đã chạy 47816356269: 2 lần DPAD_DOWN không
+        # đổi focus), nên khi kẹt thì dùng TAB (không bị IME nuốt) thay vì
+        # tap toạ độ (tap trúng bàn phím ảo).
         if not self._iptv_saved:
-            try:
-                kb_open = bool(self.device.is_keyboard_shown())
-            except Exception:
-                kb_open = False
-            if kb_open and not self._iptv_kb_closed:
-                self._iptv_kb_closed = True
-                return Action("KEY", "BACK", rule="iptv_add:close_keyboard",
-                              thought="Đóng bàn phím ảo trước khi điều hướng xuống nút Thêm")
-            if focused == "NONE":
-                return Action("KEY", "TAB", rule="iptv_add:tab_to_button",
-                              thought="Dialog không có focus — TAB để tìm nút Thêm")
+            ftext = (ui_state.get("focused_text") or "").strip().lower()
             if focused in ("addChannelUrl", "addChannelName"):
                 if focused == self._iptv_last_focus:
                     self._iptv_nav_stall += 1
@@ -765,29 +755,20 @@ class Driver:
                     self._iptv_nav_stall = 0
                 self._iptv_last_focus = focused
                 if self._iptv_nav_stall >= 2:
-                    # D-pad bị IME/dialog nuốt: tap thẳng nút Thêm nếu dump có toạ độ.
-                    for n in (ui_state.get("all_visible_nodes") or []):
-                        nid = (n.get("id") or "")
-                        txt = (n.get("text") or "").strip().lower()
-                        if nid in ("android:id/button1", "button1") or txt in ("thêm", "them"):
-                            b = n.get("bounds") or ""
-                            mm = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", b)
-                            if mm:
-                                x1, y1, x2, y2 = map(int, mm.groups())
-                                self._iptv_saved = True
-                                self._iptv_source_saved = True
-                                return Action("TAP", "%d,%d" % ((x1 + x2) // 2, (y1 + y2) // 2),
-                                              rule="iptv_add:tap_save",
-                                              thought="D-pad bị nuốt 2 bước — tap thẳng nút Thêm")
                     return Action("KEY", "TAB", rule="iptv_add:tab_fallback",
-                                  thought="D-pad bị nuốt — TAB để thoát khỏi ô nhập")
+                                  thought="D-pad bị IME nuốt — TAB để thoát khỏi ô nhập")
                 return Action("KEY", "DPAD_DOWN", rule="iptv_add:nav_down",
                               thought="Xuống nấc tiếp theo: ô link → ô tên → nút Thêm")
-            # Focus không còn ở ô nhập → đang ở nút trong dialog: bấm lưu.
-            self._iptv_saved = True
-            self._iptv_source_saved = True
-            return Action("KEY", "OK", rule="iptv_add:save",
-                          thought="Bấm Thêm để lưu nguồn và chờ tải kênh")
+            # Focus không còn ở ô nhập: chỉ bấm OK khi đúng nút của dialog.
+            is_button = focused in ("button1", "button2", "android:id/button1", "android:id/button2") \
+                or ftext in ("thêm", "them", "huỷ", "huy", "hủy", "cancel")
+            if is_button:
+                self._iptv_saved = True
+                self._iptv_source_saved = True
+                return Action("KEY", "OK", rule="iptv_add:save",
+                              thought="Bấm Thêm để lưu nguồn và chờ tải kênh")
+            return Action("KEY", "TAB", rule="iptv_add:tab_to_button",
+                          thought="Focus chưa ở nút Thêm — TAB để tìm nút")
 
     def next_action(self, ui_state, activity, frame_png, t_offset):
         """Trả Action hoặc ('FAIL', reason) khi driver quyết định dừng mission."""
