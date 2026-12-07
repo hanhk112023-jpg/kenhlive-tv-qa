@@ -39,7 +39,7 @@ ALL_MISSIONS = [
         "playlist THẬT (short link tinyurl, không có đuôi .m3u) vào ô link, lưu và "
         "xác nhận lưới kênh thật xuất hiện. Đây là kiểm chứng luồng người dùng thật, "
         "không seed SharedPreferences.",
-        max_steps=14, min_steps=5,
+        max_steps=20, min_steps=5,
         required_activity="MainActivity",
         # Nhóm kênh do app tự sắp xếp, KHÔNG phải tên kênh: tên kênh nằm trong
         # contentDescription của card nên uiautomator không trả về text cho
@@ -57,7 +57,7 @@ ALL_MISSIONS = [
         "AI thêm nguồn thứ hai bằng link thật https://tinyurl.com/Khanhj. Nguồn này "
         "trả 403 nếu request mang User-Agent kiểu trình duyệt, nên mission này "
         "kiểm chứng luồng tải playlist với UA media player.",
-        max_steps=16, min_steps=5,
+        max_steps=22, min_steps=5,
         required_activity="MainActivity",
         # Bằng chứng qua hộp thoại QUẢN LÝ NGUỒN (long-press nút "+"): tiêu đề
         # của nó chỉ xuất hiện khi dialog quản lý mở thật. KHÔNG dùng URL

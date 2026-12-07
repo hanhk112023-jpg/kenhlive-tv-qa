@@ -665,13 +665,17 @@ class Driver:
         # nhận diện bằng chính ô link trong dialog.
         dialog_open = bool(ui_state.get("has_dialog")) or ("addChannelUrl" in nodes)
         if self._iptv_source_saved and dialog_open and "addChannelUrl" in nodes:
-            # Dialog THÊM còn mở sau khi đã lưu: bước đầu là dismiss lag (bỏ qua),
-            # quá 3 bước = long-press bị tính thành click, mở nhầm dialog thêm.
+            # Dialog THÊM còn mở sau khi đã bấm lưu: app có thể đang dò playlist
+            # (nút Thêm disable, 'Đang kiểm tra…'). Phải WAIT, không được để rule
+            # dismiss chung BACK đóng dialog giữa chừng (chạy 47829797967:
+            # BACK huỷ ngang lúc đang lưu). Quá 6 bước vẫn mở = dialog kẹt thật.
             self._iptv_saved_dialog_steps += 1
-            if self._iptv_saved_dialog_steps >= 3:
+            if self._iptv_saved_dialog_steps >= 6:
                 self._iptv_saved_dialog_steps = 0
                 return Action("KEY", "BACK", rule="iptv_add:close_add_dialog",
                               thought="Đóng dialog thêm nguồn thừa — nguồn đã lưu, mở quản lý nguồn để xác nhận")
+            return Action("WAIT", "2.0", rule="iptv_add:wait_save",
+                          thought="Chờ app dò playlist và tự đóng dialog sau khi lưu")
         if self._iptv_source_saved and not dialog_open:
             self._iptv_saved_dialog_steps = 0
             # ĐÃ thêm nguồn xong (dialog đã đóng sau khi lưu): nhiệm vụ còn lại
