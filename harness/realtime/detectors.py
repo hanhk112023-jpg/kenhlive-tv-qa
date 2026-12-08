@@ -116,17 +116,28 @@ def detect_blank(frame_png, ui_state, activity, ctx, frame_ref, t_offset):
 
 
 def detect_focus_loss(ui_state, activity, ctx, frame_ref, t_offset):
-    """Mất focus: focused NONE ngoài player, đã settle (không phải OSD tự ẩn)."""
+    """Mất focus: focused NONE ngoài player, đã settle (không phải OSD tự ẩn).
+
+    CI-T10 (run 48058823045): chuyển tab tạo 1 bước NONE thoáng qua (fragment
+    mới chưa kịp nhận focus — log app: contentFirst SPORTS cur=null rồi
+    heroPlay ngay sau) — dump chụp đúng lúc đó → tố oan. focus NGAY ở bước
+    kế tiếp là chuyển tab hợp lệ. Sửa: phải thấy NONE ở 2 quan sát LIÊN TIẾP
+    mới tố (mất focus THẬT thì kéo dài, không tự lành)."""
     if ui_state.get("focused_sig") != "NONE":
+        ctx["focus_loss_streak"] = 0
         return []
     if "PlayerActivity" in (activity or "") or "WebPlayerActivity" in (activity or ""):
         return []
+    streak = ctx.get("focus_loss_streak", 0) + 1
+    ctx["focus_loss_streak"] = streak
+    if streak < 2:
+        return []  # NONE thoáng qua 1 bước (vd chuyển tab) → chờ quan sát sau
     key = "FOCUSLOSS:%s" % activity
     if key in ctx.setdefault("reported", set()):
         return []
     ctx["reported"].add(key)
     return [_mk("HIGH", "Điều hướng D-pad", "Mất dấu focus (Focus Loss) trên màn hình",
-                "Không có view nào giữ focus tại %s (focused=NONE, không phải player)" % activity,
+                "Không có view nào giữ focus tại %s (focused=NONE trong %d quan sát liên tiếp, không phải player)" % (activity, streak),
                 "Đảm bảo requestFocus() hoặc focusable=true cho view chính",
                 frame_ref, t_offset, "NONE")]
 
@@ -246,16 +257,30 @@ def detect_focus_trap(ui_state, activity, ctx, frame_ref, t_offset, frame_png=No
         return []  # bàn phím thấy trên ảnh: focus đứng yên là đúng
     hist = ctx.setdefault("focus_hist", [])
     focused_sig = ui_state.get("focused_sig", "NONE")
+    # CI-T10 (run 48058823045): focused_sig chỉ gồm id+bounds, mà khi focus
+    # xuống 1 hàng mới (RecyclerView cuộn để card focus ở đúng vị trí cũ trên
+    # màn hình) thì sig GIỐNG HỆT dù đã sang thẻ phim khác — bằng chứng: log
+    # app FOCUSDBG cho thấy got=true mỗi lần và focused_text đổi liên tục
+    # ("Khoảng Cách Xã Hội" → "Thanh Gươm Diệt Quỷ" → ...) trong khi sig vẫn
+    # "phimCardRoot#[122,282][422,866]". Detector cũ chỉ so sig nên tố kẹt oan.
+    # Sửa: đưa focused_text vào lịch sử; khác text = đã sang nội dung khác =
+    # không phải kẹt. Kẹt thật (cùng sig + cùng text qua 3 lần bấm) vẫn bị tố.
+    focused_text = (ui_state.get("focused_text") or "").strip()
     focused_bounds = ui_state.get("focused_bounds")
     last_key = ctx.get("last_key", "")
-    hist.append((activity, focused_sig, last_key))
+    hist.append((activity, focused_sig, last_key, focused_text))
     if len(hist) > 10:
         hist.pop(0)
     if len(hist) < 3 or focused_sig == "NONE":
         return []
     s1, s2, s3 = hist[-3], hist[-2], hist[-1]
     dpad_dirs = ("DPAD_UP", "DPAD_DOWN", "DPAD_LEFT", "DPAD_RIGHT", "UP", "DOWN", "LEFT", "RIGHT")
+    # Khác focused_text = đã sang nội dung khác → không phải kẹt (xem CI-T10).
+    _t1 = s1[3] if len(s1) > 3 else ""
+    _t2 = s2[3] if len(s2) > 3 else ""
+    _t3 = s3[3] if len(s3) > 3 else ""
     if not (s1[0] == s2[0] == s3[0] and s1[1] == s2[1] == s3[1]
+            and _t1 == _t2 == _t3
             and s2[2] in dpad_dirs and s3[2] in dpad_dirs and s2[2] == s3[2]):
         return []
     if "PlayerActivity" in (activity or "") or "WebPlayerActivity" in (activity or ""):
