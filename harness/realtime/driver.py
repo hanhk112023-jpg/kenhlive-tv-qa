@@ -90,6 +90,7 @@ class Driver:
         self._keyboard_typed = False  # CI-T9 mục 7: đã gõ từ khóa khi bàn phím mở chưa
         self._keyboard_submitted = False  # Đã gửi ENTER sau khi gõ từ khóa chưa
         self._seek_idx = 0  # H3: đếm bước quét tìm text mục tiêu (goto_texts)
+        self._goto_scroll_idx = 0  # CI-T10: đếm lần fallback cuộn tìm đích dialog
         # Wave 6: đếm số lần SWITCH_TAB liên tiếp tới cùng tab đích mà tab không đổi
         self._switch_tab_target = None
         self._switch_tab_from_tab = None
@@ -561,6 +562,31 @@ class Driver:
                           thought="Đi tới nút '%s' (%s, lệch %d,%d)"
                                   % (n.get("text", "")[:20], key, dx, dy))
         return None
+
+    def _goto_scroll_action(self, m, reason):
+        """Hành động cuộn tìm đích dialog khi text đích CHƯA có trong dump.
+
+        CI-T10 (run 48058823045): fallback cũ luôn DPAD_DOWN — đúng khi đích
+        ở dưới fold, nhưng NÚT 'CHỌN TẬP' nằm trong HERO (trên cùng danh
+        sách). Driver bắt đầu mission ở vị trí mission trước để lại (thường
+        sâu trong lưới) và cuộn xuống mãi không bao giờ thấy đích — mission
+        #EPISODE_PICKER hết 9 bước với 8 lần DOWN.
+
+        Sửa: vài lần đầu bấm LÊN (về đầu danh sách — hero), vẫn không thấy mới
+        quét xuống. Đích ở dưới fold chỉ tốn thêm vài bước đầu.
+        """
+        self._goto_scroll_idx += 1
+        # 3 lần đầu bấm LÊN: hero nằm ở đầu danh sách, driver có thể đang ở
+        # sâu trong lưới (vị trí của mission trước để lại) — cần vài nhịp lên
+        # mới thấy nút. Vẫn không thấy mới quét xuống.
+        if self._goto_scroll_idx <= 3:
+            return Action("KEY", "DPAD_UP", rule="goto_target_scroll",
+                          thought="%s '%s' — chưa thấy trong dump, cuộn LÊN "
+                                  "về hero trước, CẤM OK mù"
+                                  % (reason, m.goto_texts[0]))
+        return Action("KEY", "DPAD_DOWN", rule="goto_target_scroll",
+                      thought="%s '%s' — cuộn xuống tiếp tìm đích, CẤM OK mù"
+                              % (reason, m.goto_texts[0]))
 
     def _focus_on_text(self, ui_state, texts):
         """Focus đang đứng TRÊN hàng/nút mang text đích chưa — nhận diện qua
@@ -1083,11 +1109,8 @@ class Driver:
                 goto = self._goto_text_action(ui_state, m.goto_texts)
                 if goto is not None:
                     return goto
-                return Action("KEY", "DPAD_DOWN", rule="goto_target_scroll",
-                              thought="Chưa xác nhận focus trên hàng đích "
-                                      "'%s' (text rỗng/không khớp hoặc hàng "
-                                      "đích dưới fold) — cuộn xuống tiếp, "
-                                      "CẤM OK mù" % m.goto_texts[0])
+                return self._goto_scroll_action(
+                    m, "Chưa xác nhận focus trên hàng đích")
 
         # -- 1c. Mission cần long-press yêu thích (CI-T5 mục 10, nợ cũ):
         # IPTV favorites chưa từng kiểm tra thật vì driver không bao giờ phát
@@ -1112,9 +1135,7 @@ class Driver:
                 goto = self._goto_text_action(ui_state, m.goto_texts)
                 if goto is not None:
                     return goto
-                return Action("KEY", "DPAD_DOWN", rule="goto_target_scroll",
-                              thought="Mất dấu hàng đích '%s' — cuộn xuống "
-                                      "tiếp, CẤM OK mù" % m.goto_texts[0])
+                return self._goto_scroll_action(m, "Mất dấu hàng đích")
             if focused_sig != "NONE":
                 return Action("KEY", "OK", rule="open_dialog",
                               thought="Mở dialog đích từ '%s'" % focused_text[:30])
