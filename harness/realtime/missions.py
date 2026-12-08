@@ -46,8 +46,9 @@ ALL_MISSIONS = [
         # required_texts (chạy 47587483019: AI đã thêm nguồn thành công, toast
         # "Đã thêm nguồn: 443 kênh", lưới hiện nhóm VTV/HTV/SCTV/TVB..., nhưng
         # gate vẫn FAIL vì tên kênh không có trong UI dump).
-        # 'Thiết yếu' chỉ xuất hiện khi playlist vmttvchatting đã nạp.
-        required_texts=["thiết yếu"],
+        # CI-T14: chip nhóm kênh đã bỏ khỏi UI nên 'thiết yếu' không còn.
+        # Bằng chứng: tiêu đề drawer quản lý nguồn chỉ hiện khi nguồn đã vào store.
+        required_texts=["quản lý nguồn iptv (1)"],
         target_desc="tab Truyền hình hiển thị lưới kênh IPTV sau khi thêm nguồn bằng link thật",
         tab=2, input_text="https://tinyurl.com/vmttvchatting",
     ),
@@ -125,8 +126,9 @@ ALL_MISSIONS = [
         "'Địa Phương — 66 kênh' và các header đếm kênh khác trên lưới).",
         max_steps=10, min_steps=4,
         required_activity="MainActivity",
-        # Nhóm kênh từ playlist THẬT (vmttvchatting): 'Thiết yếu' chỉ có ở đây.
-        required_texts=["thiết yếu"],
+        # CI-T14: chip nhóm đã bỏ; 'kênh' là tín hiệu docstring này đã chốt
+        # (header hàng 'Địa Phương — 66 kênh' và các header đếm kênh trên lưới).
+        required_texts=["kênh"],
         target_desc="tab Truyền hình hiển thị lưới kênh IPTV với các hàng danh mục",
         tab=2, needs_scroll_top=True, needs_long_press=True,
     ),

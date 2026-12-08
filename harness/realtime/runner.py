@@ -1102,6 +1102,7 @@ class RealtimeRunner:
         # Cuộn lên đầu danh sách để header hiện trước khi gate đọc (CI-T5 §4).
         self._scroll_to_top(spec)
 
+        _tab_fix = 0  # CI-T14: số lần đã kéo app về tab đích trong mission này
         while gate.steps < spec.max_steps:
             self._global_step += 1
             step_t0 = time.time()
@@ -1109,6 +1110,28 @@ class RealtimeRunner:
             last_frame_ref = obs["frame_ref"]
             last_obs = obs
             ui_state = obs["ui_state"]
+            # CI-T14 (run 48182699992): app trôi khỏi tab đích (BACK trên tab
+            # Truyền hình về Cổng Hub, hoặc switch_tab đầu mission không ăn) →
+            # driver bấm UP vô hạn trong app bar và chết hết bước. Kéo về tab
+            # đích, tối đa 2 lần/mission để không lặp vô hạn nếu detect sai.
+            if (spec.tab is not None and _tab_fix < 2
+                    and not ui_state.get("has_dialog")
+                    and "PlayerActivity" not in (obs["activity"] or "")
+                    and "WebPlayerActivity" not in (obs["activity"] or "")):
+                try:
+                    _cur_tab = self.device.detect_tab_index(ui_state)
+                except Exception:
+                    _cur_tab = None
+                if _cur_tab is not None and _cur_tab != spec.tab:
+                    _tab_fix += 1
+                    print("      ↩️ [Tab drift] đang ở tab %s, cần tab %s — switch lại (%d)"
+                          % (_cur_tab, spec.tab, _tab_fix), flush=True)
+                    self.device.switch_tab(spec.tab)
+                    time.sleep(0.6)
+                    obs = self._observe(spec.name)
+                    last_frame_ref = obs["frame_ref"]
+                    last_obs = obs
+                    ui_state = obs["ui_state"]
             self._note_vision_frames(spec, obs, last_frame_ref)
             # CI-T9 mục 7: bàn phím mở thật (dump hoặc ảnh) ở bất kỳ bước nào.
             if obs.get("keyboard_open") or obs.get("keyboard_open_image"):
