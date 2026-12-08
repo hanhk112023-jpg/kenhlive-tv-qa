@@ -821,3 +821,17 @@ class RealtimeDevice:
                 if mm and int(mm.group(1)) >= 45:
                     alerts.append("UI_JANK: Bỏ lỡ %s frames" % mm.group(1))
         return alerts[:5]
+
+    def get_focus_debug_log(self):
+        """Thu dòng log FOCUSDBG do app ghi (điều tra focus loss/trap).
+
+        App log ở tag KenhLiveIptv / KenhLivePhim với tiền tố 'FOCUSDBG'.
+        Cơ chế này giúp xác minh bằng chứng runtime thay vì đoán theo ảnh.
+        """
+        cur = sh("%s logcat -d -v threadtime" % self.adb, timeout=25).splitlines()
+        out = []
+        for line in cur:
+            if "FOCUSDBG" not in line:
+                continue
+            out.append(line.split("FOCUSDBG", 1)[1].strip()[:200])
+        return out[-120:]

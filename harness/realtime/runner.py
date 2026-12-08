@@ -1732,6 +1732,16 @@ class RealtimeRunner:
         report["nim_usage"] = self.vision.nim_stats()
         report["screenshots"] = [(e.get("mission", {}).get("id", ""), e.get("screenshot"))
                                  for e in self.timeline if e.get("screenshot")]
+        # Log FOCUSDBG từ app: bằng chứng runtime về điều hướng focus
+        # (focus loss / focus trap). Giúp điều tra bằng chứng thay vì suy đoán.
+        try:
+            _fdbg = self.device.get_focus_debug_log()
+        except Exception:
+            _fdbg = []
+        if _fdbg:
+            report["focus_debug_log"] = _fdbg
+            with open(os.path.join(self.out_dir, "focus_debug.log"), "w", encoding="utf-8") as f:
+                f.write("\n".join(_fdbg))
         with open(os.path.join(self.out_dir, "qa_report.json"), "w", encoding="utf-8") as f:
             json.dump(report, f, ensure_ascii=False, indent=2)
         self.judge.render_html(report, os.path.join(self.out_dir, "qa_report.html"))
