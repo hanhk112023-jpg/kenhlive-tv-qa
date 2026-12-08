@@ -844,6 +844,23 @@ class RealtimeRunner:
                     if _act_ok and not _is_loading_screen(_ui_now):
                         gate.motion_seen = True
                         obs["motion"] = True
+                        # CI-T11 (run 48089728503): motion vừa được xác nhận
+                        # trên khung MỚI nhưng obs["png"] vẫn là khung CŨ
+                        # ("Đang tải luồng...") — vision được cho xem đúng
+                        # cái ảnh tải và chối oan 2 lần dù video đang chạy
+                        # thật (video tour 85s: Man Utd 2-0 RB Leipzig).
+                        # Chụp lại ngay tại đây để vision soi đúng khung
+                        # đang phát.
+                        try:
+                            _fresh_png = self.device.screencap_bytes()
+                            if _fresh_png:
+                                obs["png"] = _fresh_png
+                                _lbl = (obs.get("frame_ref") or "frame").rsplit(".", 1)[0]
+                                _saved = self._save_frame(_fresh_png, _lbl + "_live")
+                                if _saved:
+                                    obs["frame_ref"] = os.path.basename(_saved)
+                        except Exception:
+                            pass
                         break
                     # Vẫn là màn tải / đã rời player: chờ tiếp, không tính motion.
                 time.sleep(0.5)

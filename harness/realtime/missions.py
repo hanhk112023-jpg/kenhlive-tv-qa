@@ -148,7 +148,11 @@ ALL_MISSIONS = [
         "EPG lấy từ thẻ lưới qua required_texts=['kênh'] — bằng chứng lưới "
         "đã thấy trong mission. Driver giữ kênh đang phát + không SWITCH_TAB "
         "trong player (xem driver.py).",
-        max_steps=7, min_steps=3,
+        # CI-T11 (run 48089728503): 7 bước là quá ngắn cho kênh IPTV công
+        # cộng — kênh '360 Golf' còn 'Đang tải luồng...' khi hết bước nên
+        # mission FAIL vì 'video chưa từng chuyển động', dù lần chạy trước
+        # (cùng APK) PASS. Nới lên 10 để kênh chậm có thời gian lên hình.
+        max_steps=10, min_steps=3,
         required_activity="PlayerActivity",
         required_texts=["kênh"],
         needs_motion=True, needs_vision=True,
