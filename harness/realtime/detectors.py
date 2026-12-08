@@ -746,8 +746,16 @@ def detect_text_overlap(frame_png, ui_state, activity, ctx, frame_ref, t_offset,
             continue
         # Band dưới trên frame player khi OSD ẨN chỉ có nội dung video
         # (phụ đề phim, credit) — OCR đọc nhầm thành chữ app (CI-T2: finding
-        # 7-10). osd=None (không rõ, vd replay dữ liệu cũ) thì vẫn chạy.
-        if name == "seekbar/hàng nút" and is_player and osd is False:
+        # 7-10).
+        #
+        # CI-T9 (run 48009398332): guard cũ chỉ bỏ qua khi osd is False, còn
+        # osd=None (WebPlayer dump mù với uiautomator → không xác nhận được
+        # OSD) thì vẫn chạy → OCR đọc phụ đề video ("TÂN ÁCH MÀN THUỶ") làm
+        # chữ app, rồi báo "FHD đè lên phụ đề" (chồng 42%) — FALSE POSITIVE:
+        # OSD thực tế đang ẩn, không có hàng nút nào trong ảnh.
+        # Sửa: trong player, band dưới chỉ soi khi OSD được xác nhận là ĐANG
+        # hiện (osd is True). osd None = không chắc → bỏ qua cho an toàn.
+        if name == "seekbar/hàng nút" and is_player and osd is not True:
             continue
         boxes = _ocr_boxes_cached(ctx, frame_ref, frame_png, ocr, band)
         if len(boxes) < 2:
@@ -853,8 +861,10 @@ def detect_subtitle_seekbar_overlap(frame_png, ui_state, activity, ctx, frame_re
         ctx["ocr_skipped"] = ctx.get("ocr_skipped", 0) + 1
         return []
     # Seekbar chỉ tồn tại khi OSD hiện; OSD ẩn thì không có gì để phụ đề đè.
-    # osd=None (không rõ, vd replay dữ liệu cũ) thì vẫn chạy.
-    if ui_state.get("osd_visible") is False:
+    # osd=None (không rõ) → không xác nhận được seekbar đang hiện → bỏ qua cho
+    # an toàn (CI-T9: cùng lý do với detect_text_overlap — phụ đề video bị
+    # OCR đọc nhầm là chữ app).
+    if ui_state.get("osd_visible") is not True:
         return []
     boxes = _ocr_boxes_cached(ctx, frame_ref, frame_png, ocr, BOTTOM_BAR_BAND)
     if not boxes:
