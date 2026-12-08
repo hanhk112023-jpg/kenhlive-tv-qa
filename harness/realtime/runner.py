@@ -902,6 +902,17 @@ class RealtimeRunner:
                 "reason": "vision call lỗi/không parse được: %s" % (err or "?"),
                 "frame": obs["frame_ref"]})
             return False
+        # CI-T12 (run 48098386545): vision đọc được "Đang tải lại..." trong
+        # ảnh nhưng dump không có text đó (spinner nằm ngoài accessibility
+        # tree) nên _is_loading_screen bỏ sót → 2 denial oan và mission kết
+        # thúc khi kênh IPTV còn đang tải. Khung còn chữ "đang tải" thì đây
+        # là "chưa lên hình", không phải "không đúng mục tiêu".
+        _q_low = str(res.get("quote") or "").lower()
+        if not res.get("confirmed") and any(
+                k in _q_low for k in ("đang tải", "đang tải lại", "loading", "vui lòng chờ")):
+            print("      ⏳ [Vision Confirm] khung còn '%s' — chưa tính denial, "
+                  "chờ thêm" % str(res.get("quote"))[:40], flush=True)
+            return False
         gate.record_vision(res.get("confirmed"), obs["frame_ref"],
                            obs["t_offset"], res.get("quote", ""))
         # CI-T7 mục 4: quote vision có thể chứa đồng hồ 'elapsed / total'
@@ -1045,6 +1056,7 @@ class RealtimeRunner:
         kb_seen = False  # CI-T9 mục 7: bàn phím ảo đã mở thật lần nào trong mission chưa
         pending_vision_confirm = False
         last_action_rule = None  # rule của action vừa thực thi (CI-T5 mục 9)
+        last_action_from_activity = None  # activity TRƯỚC khi action chạy (CI-T12)
         # H2(a): focus lúc bấm action vừa rồi (để biết OK bấm trên chip tập
         # hay trên thẻ trận khi check open_dialog -> player ở dưới).
         last_action_focused_sig = None
@@ -1248,8 +1260,15 @@ class RealtimeRunner:
             # ghi nhận dialog theo suy luận rồi để gate đánh giá bình
             # thường. Thông báo FAIL cho các mission khác cũng ghi theo
             # đúng mission (title + target_desc) thay vì mẫu cứng thể thao.
+            # CI-T12 (run 48098386545): guard này bắn oan cho mission
+            # PLAYER_SETTINGS_DIALOG — mission LAUNCH_VOD_PLAYER đã ở sẵn
+            # PlayerActivity, bấm OK trên qualityBtn (chưa mở được dialog)
+            # bị đọc thành "OK mở player thay vì dialog" dù activity KHÔNG
+            # đổi. Chỉ FAIL khi activity ĐỔI sang PlayerActivity bởi chính
+            # action vừa rồi.
             if (last_action_rule == "open_dialog" and spec.needs_dialog
                     and "PlayerActivity" in (obs["activity"] or "")
+                    and "PlayerActivity" not in (last_action_from_activity or "")
                     and not ui_state.get("has_dialog") and not gate.dialog_seen):
                 if spec.name == "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE" \
                         and _is_episode_chip_focus(last_action_focused_sig,
@@ -1309,6 +1328,7 @@ class RealtimeRunner:
                 gate.force_fail(action.thought, last_frame_ref)
                 print("   ❌ [Mission FAIL] %s" % action.thought, flush=True)
                 break
+            last_action_from_activity = obs["activity"]
             driver.execute(action)
             self.watcher.mark_action()
             self._note_seek_if_needed(gate, action, obs["activity"])
