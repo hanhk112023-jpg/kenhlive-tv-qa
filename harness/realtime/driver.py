@@ -1137,6 +1137,14 @@ class Driver:
                     return goto
                 return self._goto_scroll_action(m, "Mất dấu hàng đích")
             if focused_sig != "NONE":
+                # CI-T13 (run 48173528565): hero CTA 'Xem trực tiếp' KHÔNG bao
+                # giờ mở dialog — bấm OK ở đó mở thẳng PlayerActivity, và guard
+                # 'OK mở PLAYER thay vì dialog' FAIL oan cho ROOM_PICKER. Xuống
+                # thẻ trận trước rồi mới OK.
+                if focused_sig.startswith("heroPlay"):
+                    return Action("KEY", "DPAD_DOWN", rule="skip_hero_cta",
+                                  thought="Focus đang ở nút 'Xem trực tiếp' của hero — "
+                                          "OK ở đây mở player, không mở dialog; xuống thẻ trận")
                 return Action("KEY", "OK", rule="open_dialog",
                               thought="Mở dialog đích từ '%s'" % focused_text[:30])
 
