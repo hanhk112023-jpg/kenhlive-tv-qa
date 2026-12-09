@@ -57,6 +57,10 @@ TAB_KEYWORDS = [
     (2, ["truyền hình ·", "xem được", "iptv", "kênh tv", "channel", "vtv", "htv"]),
     (3, ["tìm kiếm"]),
     (0, ["đang trực tiếp ngay", "livelist", "cardroot", "socolive", "colatv", "gà vàng", "khán đài"]),
+    # CI-T14: nhận diện Cổng Hub (tab 6) để guard "tab drift" kéo app về tab
+    # đích khi BACK trên tab con đưa về Hub (run 48187878381: app về Hub,
+    # detect trả None nên guard không chạy, driver bấm UP vô hạn).
+    (6, ["sân cỏ trực tuyến", "đài quốc gia", "mở ngay", "cổng hub"]),
 ]
 NAV_ID_TO_TAB = {
     # v7.7.9 7-tab (Truc tiep 0, Lich 1, Truyen hinh 2, Tim kiem 3, Cai dat 4, Phim 5, Hub 6).
