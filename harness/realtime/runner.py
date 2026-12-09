@@ -1022,7 +1022,12 @@ class RealtimeRunner:
                 blob = " ".join(
                     str(t).lower() for _, t in ui_state.get("all_visible_texts", [])
                 )
-                if "quản lý nguồn iptv" in blob:
+                # CI-T15 (run 48192878262): phải khớp TIÊU ĐỀ drawer
+                # "Quản lý nguồn IPTV (N)" — khớp chuỗi trần thì nút header
+                # mới (contentDescription "Quản lý nguồn IPTV") cũng dính,
+                # harness tưởng drawer sót → BACK → app nhảy về Cổng Hub và
+                # driver bấm UP vô hạn (5 mission IPTV FAIL).
+                if re.search(r"quản lý nguồn iptv\s*\(\d+\)", blob):
                     self.device.send_key("BACK")
                     time.sleep(0.8)
                     continue
