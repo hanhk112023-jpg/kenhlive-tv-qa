@@ -1145,6 +1145,14 @@ class Driver:
                     return Action("KEY", "DPAD_DOWN", rule="skip_hero_cta",
                                   thought="Focus đang ở nút 'Xem trực tiếp' của hero — "
                                           "OK ở đây mở player, không mở dialog; xuống thẻ trận")
+                # CI-T16 (run 48200056246): focus ở DẢI TRÊN (app bar / hàng chip
+                # lọc, y < 200) không bao giờ mở dialog — bấm OK chỉ chọn lại
+                # filter đang chọn (3 bước phí, mission ROOM_PICKER hết bước).
+                _mb = re.search(r"\[(\d+),(\d+)\]", focused_sig)
+                if _mb and int(_mb.group(2)) < 200:
+                    return Action("KEY", "DPAD_DOWN", rule="skip_top_band",
+                                  thought="Focus ở dải trên ('%s') — OK không mở dialog; "
+                                          "xuống vùng nội dung trước" % (focused_text or "")[:24])
                 return Action("KEY", "OK", rule="open_dialog",
                               thought="Mở dialog đích từ '%s'" % focused_text[:30])
 
