@@ -1175,6 +1175,18 @@ class Driver:
             retry = self._webplayer_retry_action(ui_state)
             if retry is not None:
                 return retry
+            # Mission drawer chọn kênh: trong trình phát IPTV, LEFT mở drawer
+            # (PlayerActivity: isIptvMode && DPAD_LEFT -> openChannelSidebar).
+            # Chỉ bấm một lần mỗi mission, sau đó để luật khác chờ/đọc text.
+            if "PlayerActivity" in act and any("danh sách kênh" in t for t in m.required_texts):
+                vis = " ".join(t for _, t in (ui_state.get("all_visible_texts") or [])).lower()
+                if "danh sách kênh" not in vis:
+                    opened = getattr(self, "_drawer_missions", set())
+                    if m.name not in opened:
+                        opened.add(m.name)
+                        self._drawer_missions = opened
+                        return Action("KEY", "DPAD_LEFT", rule="open_channel_drawer",
+                                      thought="Mở drawer chọn kênh bằng DPAD_LEFT")
             # F63 (§15.27): mission kiểm lại WebPlayer phát thật — TUYỆT
             # ĐỐI không bấm phím trong WebPlayerActivity: DPAD_LEFT/RIGHT
             # = webSeekBy(+-10) (WebPlayerActivity.dispatchKeyEvent),

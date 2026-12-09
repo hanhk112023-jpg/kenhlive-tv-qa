@@ -17,6 +17,7 @@ from gate import MissionSpec
 QUICK_KEEP = {
     "MISSION_COLD_START",
     "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
+    "MISSION_IPTV_PLAYER_CHANNEL_DRAWER",
     "MISSION_PHIM_NGUONC_AND_CATEGORIES",
     "MISSION_PLAYER_SETTINGS_DIALOG",
 }
@@ -164,6 +165,20 @@ ALL_MISSIONS = [
         # 47601484288: đòi "tên kênh đang phát" -> vision deny 2 lần dù video
         # chạy thật). Bằng chứng lưới (text 'kênh') lấy từ thẻ lưới.
         target_desc="trình phát IPTV đang phát video truyền hình thật (khung hình video thật, không phải màn hình đen/đang tải)",
+        tab=2,
+    ),
+    MissionSpec(
+        "MISSION_IPTV_PLAYER_CHANNEL_DRAWER",
+        "Drawer Chọn Kênh Trong Trình Phát IPTV",
+        "Vào trình phát IPTV rồi bấm LEFT để mở drawer chọn kênh bên trái: "
+        "kiểm chứng drawer mở được, có tiêu đề 'Danh sách kênh' và danh sách "
+        "kênh cuộn được. Không có mission nào từng mở drawer này nên giao diện "
+        "drawer chưa từng được chụp khung hình để đánh giá.",
+        max_steps=12, min_steps=3,
+        required_activity="PlayerActivity",
+        required_texts=["danh sách kênh"],
+        target_desc="drawer chọn kênh bên trái của trình phát IPTV đang mở, "
+                    "có tiêu đề Danh sách kênh và danh sách kênh",
         tab=2,
     ),
     MissionSpec(
