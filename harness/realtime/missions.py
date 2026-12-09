@@ -202,8 +202,11 @@ ALL_MISSIONS = [
         max_steps=12, min_steps=3,
         required_activity="PlayerActivity",
         # View id của lưới tập không có trong dump (node 'view#' chung), nên
-        # chốt bằng text chỉ xuất hiện khi panel mở.
-        required_texts=["sắp xếp tập"],
+        # chốt bằng text chỉ xuất hiện khi panel mở. 'Sắp xếp tập' KHÔNG dùng
+        # được: phim chỉ có 1 tập ('Full') thì nút sắp xếp bị ẩn -> mission
+        # FAIL oan (run 48311988329). 'ĐANG PHÁT' chỉ có ở hàng tập đang phát
+        # trong panel (OSD của player VOD không có chuỗi này).
+        required_texts=["đang phát"],
         # Không khai needs_dialog thì driver coi panel là dialog lạ và bấm
         # BACK đóng nó ngay (run 48252059092: panel mở 4 lần, BACK 4 lần).
         needs_dialog=True,
