@@ -176,7 +176,11 @@ ALL_MISSIONS = [
         "drawer chưa từng được chụp khung hình để đánh giá.",
         max_steps=12, min_steps=3,
         required_activity="PlayerActivity",
-        required_texts=["danh sách kênh"],
+        # 'Danh sách kênh' KHÔNG dùng được làm bằng chứng: OSD của player
+        # cũng có nút cùng nhãn, nên gate PASS dù drawer chưa mở (run
+        # 48237068339 PASS oan ở bước 60 với focus qualityBtn). Chốt bằng
+        # id chỉ tồn tại trong drawer.
+        required_views=["sidebarCloseBtn"],
         target_desc="drawer chọn kênh bên trái của trình phát IPTV đang mở, "
                     "có tiêu đề Danh sách kênh và danh sách kênh",
         tab=2,

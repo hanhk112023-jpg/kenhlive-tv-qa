@@ -1083,6 +1083,15 @@ class Driver:
                 and not m.directed_launch \
                 and "PlayerActivity" not in act and "WebPlayerActivity" not in act:
             if focused_sig != "NONE":
+                # Focus ở dải trên (app bar / hàng chip lọc, y < 200) thì OK
+                # chỉ chọn lại bộ lọc, KHÔNG mở player — run 48237068339 đốt
+                # 6 bước OK lên chip 'Tất cả' rồi hết bước, mission FAIL oan.
+                _mb = re.search(r"\[(\d+),(\d+)\]", focused_sig)
+                if _mb and int(_mb.group(2)) < 200:
+                    return Action("KEY", "DPAD_DOWN", rule="skip_top_band_player",
+                                  thought="Focus ở dải trên ('%s') — OK không mở "
+                                          "player; xuống vùng nội dung trước"
+                                          % (focused_text or "")[:24])
                 self._last_opened_live_sig = focused_sig
                 return Action("KEY", "OK", rule="open_player",
                               thought="Mở player từ '%s'" % focused_text[:30])
@@ -1177,10 +1186,11 @@ class Driver:
                 return retry
             # Mission drawer chọn kênh: trong trình phát IPTV, LEFT mở drawer
             # (PlayerActivity: isIptvMode && DPAD_LEFT -> openChannelSidebar).
-            # Chỉ bấm một lần mỗi mission, sau đó để luật khác chờ/đọc text.
-            if "PlayerActivity" in act and any("danh sách kênh" in t for t in m.required_texts):
-                vis = " ".join(t for _, t in (ui_state.get("all_visible_texts") or [])).lower()
-                if "danh sách kênh" not in vis:
+            # Điều kiện phải là VIEW của drawer chứ không phải text 'Danh sách
+            # kênh' — OSD cũng có nút cùng nhãn nên text luôn thấy, rule cũ
+            # không bao giờ bấm LEFT (run 48237068339).
+            if "PlayerActivity" in act and "sidebarCloseBtn" in (m.required_views or []):
+                if "sidebarCloseBtn" not in gate.views_seen:
                     opened = getattr(self, "_drawer_missions", set())
                     if m.name not in opened:
                         opened.add(m.name)
