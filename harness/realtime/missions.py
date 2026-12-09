@@ -196,6 +196,9 @@ ALL_MISSIONS = [
         max_steps=12, min_steps=3,
         required_activity="PlayerActivity",
         required_views=["dialogEpisodesGrid"],
+        # Không khai needs_dialog thì driver coi panel là dialog lạ và bấm
+        # BACK đóng nó ngay (run 48252059092: panel mở 4 lần, BACK 4 lần).
+        needs_dialog=True,
         directed_launch="LAUNCH_VOD_PLAYER",
         target_desc="panel chọn tập bên phải đang mở trong trình phát VOD",
         goto_texts=["Chọn tập"],
