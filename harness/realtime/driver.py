@@ -1167,6 +1167,19 @@ class Driver:
 
         # -- 2. Mục tiêu là một view đích (VD railPanel): di chuyển tới nó.
         if m.required_views and not (set(m.required_views) & gate.views_seen):
+            # Panel chọn kênh của player KHÔNG mở bằng cách đi hướng tới nó —
+            # phải bấm LEFT (PlayerActivity: isIptvMode && DPAD_LEFT ->
+            # openChannelSidebar). Nếu OSD đang hiện thì cú LEFT đầu chỉ di
+            # chuyển focus trong OSD, nên bấm lại (tối đa 4 lần) — run
+            # 48245386104 driver đi DPAD_DOWN 10 bước vì rơi vào seek_view.
+            if "sidebarCloseBtn" in (m.required_views or []) and "PlayerActivity" in act:
+                tries = getattr(self, "_drawer_tries", {})
+                n = tries.get(m.name, 0)
+                if n < 4:
+                    tries[m.name] = n + 1
+                    self._drawer_tries = tries
+                    return Action("KEY", "DPAD_LEFT", rule="open_channel_drawer",
+                                  thought="Mở panel chọn kênh bằng DPAD_LEFT (lần %d)" % (n + 1))
             if "rail" in m.name.lower():
                 return Action("KEY", "DPAD_LEFT", rule="open_rail",
                               thought="Mở sidebar rail bằng DPAD_LEFT")
