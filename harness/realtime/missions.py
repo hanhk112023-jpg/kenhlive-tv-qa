@@ -18,6 +18,7 @@ QUICK_KEEP = {
     "MISSION_COLD_START",
     "MISSION_IPTV_CATEGORIES_AND_FAVORITES",
     "MISSION_IPTV_PLAYER_CHANNEL_DRAWER",
+    "MISSION_VOD_PLAYER_EPISODE_PANEL",
     "MISSION_PHIM_NGUONC_AND_CATEGORIES",
     "MISSION_PLAYER_SETTINGS_DIALOG",
 }
@@ -184,6 +185,20 @@ ALL_MISSIONS = [
         target_desc="drawer chọn kênh bên trái của trình phát IPTV đang mở, "
                     "có tiêu đề Danh sách kênh và danh sách kênh",
         tab=2,
+    ),
+    MissionSpec(
+        "MISSION_VOD_PLAYER_EPISODE_PANEL",
+        "Panel Chọn Tập Trong Trình Phát VOD",
+        "Từ trình phát VOD mở OSD và bấm 'Chọn tập': panel chọn tập phải mở "
+        "bên PHẢI (không phải dialog giữa màn hình) với danh sách tập. "
+        "Người dùng yêu cầu rõ: giao diện chọn tập kiểu panel chỉ dành cho "
+        "TRONG trình phát; mở từ tab Kho Phim vẫn là dialog giữa màn hình.",
+        max_steps=12, min_steps=3,
+        required_activity="PlayerActivity",
+        required_views=["dialogEpisodesGrid"],
+        directed_launch="LAUNCH_VOD_PLAYER",
+        target_desc="panel chọn tập bên phải đang mở trong trình phát VOD",
+        goto_texts=["Chọn tập"],
     ),
     MissionSpec(
         "MISSION_PHIM_NGUONC_AND_CATEGORIES",
