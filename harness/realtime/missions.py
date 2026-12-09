@@ -181,7 +181,11 @@ ALL_MISSIONS = [
         # trong panel; 'Danh sách kênh' thì trùng với nút OSD nên từng PASS
         # oan (run 48237068339). View id không dùng được: uiautomator trả về
         # node 'view#' chung cho panel (run 48259961914).
-        required_texts=["chọn kênh truyền hình"],
+        # Người dùng yêu cầu BỎ tiêu đề 'CHỌN KÊNH TRUYỀN HÌNH' khỏi panel
+        # (run 48295276147 FAIL vì gate vẫn đòi chuỗi đó). Bằng chứng mới:
+        # hàng chip lọc nhóm kênh chỉ tồn tại trong panel này — tab Truyền
+        # hình đã bỏ hết chip lọc nên 'tất cả' không xuất hiện ở lưới.
+        required_texts=["tất cả"],
         # Đi tới nút OSD 'Danh sách kênh' rồi OK — đó là đường người dùng mở
         # panel; bấm LEFT chỉ di chuyển focus trong OSD.
         goto_texts=["Danh sách kênh"],
