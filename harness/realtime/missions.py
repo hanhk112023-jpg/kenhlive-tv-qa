@@ -177,13 +177,15 @@ ALL_MISSIONS = [
         "drawer chưa từng được chụp khung hình để đánh giá.",
         max_steps=12, min_steps=3,
         required_activity="PlayerActivity",
-        # 'Danh sách kênh' KHÔNG dùng được làm bằng chứng: OSD của player
-        # cũng có nút cùng nhãn, nên gate PASS dù drawer chưa mở (run
-        # 48237068339 PASS oan ở bước 60 với focus qualityBtn). Chốt bằng
-        # id chỉ tồn tại trong drawer.
-        required_views=["sidebarCloseBtn"],
-        target_desc="drawer chọn kênh bên trái của trình phát IPTV đang mở, "
-                    "có tiêu đề Danh sách kênh và danh sách kênh",
+        # Chốt bằng TIÊU ĐỀ panel ('CHỌN KÊNH TRUYỀN HÌNH') — nhãn này chỉ có
+        # trong panel; 'Danh sách kênh' thì trùng với nút OSD nên từng PASS
+        # oan (run 48237068339). View id không dùng được: uiautomator trả về
+        # node 'view#' chung cho panel (run 48259961914).
+        required_texts=["chọn kênh truyền hình"],
+        # Đi tới nút OSD 'Danh sách kênh' rồi OK — đó là đường người dùng mở
+        # panel; bấm LEFT chỉ di chuyển focus trong OSD.
+        goto_texts=["Danh sách kênh"],
+        target_desc="panel chọn kênh bên phải của trình phát IPTV đang mở",
         tab=2,
     ),
     MissionSpec(
@@ -195,7 +197,9 @@ ALL_MISSIONS = [
         "TRONG trình phát; mở từ tab Kho Phim vẫn là dialog giữa màn hình.",
         max_steps=12, min_steps=3,
         required_activity="PlayerActivity",
-        required_views=["dialogEpisodesGrid"],
+        # View id của lưới tập không có trong dump (node 'view#' chung), nên
+        # chốt bằng text chỉ xuất hiện khi panel mở.
+        required_texts=["sắp xếp tập"],
         # Không khai needs_dialog thì driver coi panel là dialog lạ và bấm
         # BACK đóng nó ngay (run 48252059092: panel mở 4 lần, BACK 4 lần).
         needs_dialog=True,
