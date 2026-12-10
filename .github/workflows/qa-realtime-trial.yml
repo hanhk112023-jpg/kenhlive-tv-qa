@@ -295,11 +295,18 @@ jobs:
 
       - name: Install deps
         run: |
-          sudo apt-get update -qq -o Acquire::http::Timeout=20 -o Acquire::Retries=3
+          # apt index hong (mang runner chan) tung lam chet run TV 48589468099:
+          # update -qq tra loi trong im lang roi install bao 'Unable to locate
+          # package ffmpeg'. Thu lai update, va bao loi RO RANG neu van thieu.
+          for i in 1 2 3; do
+            sudo apt-get update -qq -o Acquire::http::Timeout=20 -o Acquire::Retries=3 && break
+            echo "apt-get update lan $i loi, thu lai sau 10s"; sleep 10
+          done
           # ffmpeg BẮT BUỘC: CI-T2 chứng minh runner không có ffmpeg/ffprobe
           # (concat rc=127 'ffmpeg: not found' -> video chỉ còn 1 chunk 175s
           # dù 13 chunk đã giữ được nhờ fix _dur). ffprobe đi kèm gói ffmpeg.
-          sudo apt-get install -y -qq --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-vie
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-vie || {
+            echo "::error::Khong cai duoc ffmpeg/tesseract — apt index hong hoac runner khong ra duoc Internet"; exit 1; }
           pip install --quiet pillow pytesseract
 
       # Nâng cấp 2026-11-22: preflight API ẢNH cho cả 3 tab. Chạy trên runner
