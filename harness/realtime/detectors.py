@@ -164,6 +164,12 @@ def detect_player_focus_loss(ui_state, activity, ctx, frame_ref, t_offset):
         return []  # OSD ẩn -> focus NONE là bình thường, không báo
     if ui_state.get("image_focus_ring"):
         return []  # ảnh có viền focus (vàng/trắng) quanh 1 nút OSD
+    # Panel/dialog đang mở (CHỌN TẬP, chọn kênh, cài đặt): focus thuộc về cửa sổ
+    # dialog, dump của activity không giữ nó -> focused=NONE là ĐÚNG. Run
+    # 48555825353 báo HIGH giả đúng ở bước có dialog_ids dialogEpisodesGrid và
+    # text 'CHỌN TẬP' đang mở.
+    if ui_state.get("has_dialog") or (ui_state.get("dialog_ids") or []):
+        return []
     key = "PLAYERFOCUSLOSS:%s" % activity
     if key in ctx.setdefault("reported", set()):
         return []
