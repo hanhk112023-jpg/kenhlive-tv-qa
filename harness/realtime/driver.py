@@ -1158,10 +1158,20 @@ class Driver:
                 # lọc, y < 200) không bao giờ mở dialog — bấm OK chỉ chọn lại
                 # filter đang chọn (3 bước phí, mission ROOM_PICKER hết bước).
                 _mb = re.search(r"\[(\d+),(\d+)\]", focused_sig)
-                if _mb and int(_mb.group(2)) < 200:
-                    return Action("KEY", "DPAD_DOWN", rule="skip_top_band",
-                                  thought="Focus ở dải trên ('%s') — OK không mở dialog; "
-                                          "xuống vùng nội dung trước" % (focused_text or "")[:24])
+                if _mb:
+                    # Dải trên = app bar / hàng chip. Ngưỡng phải theo chiều cao
+                    # màn hình: 200px đúng cho TV 1080p, nhưng phone 1080x2400 có
+                    # nút home ở y=241 nên luật cũ không bắt được -> driver bấm OK
+                    # 5 lần vào nút home và mission hết bước (run 48438895115).
+                    try:
+                        _vh = int(self.device.viewport()[1])
+                    except Exception:
+                        _vh = 1080
+                    _top_band = max(200, int(_vh * 0.16))
+                    if int(_mb.group(2)) < _top_band:
+                        return Action("KEY", "DPAD_DOWN", rule="skip_top_band",
+                                      thought="Focus ở dải trên ('%s') — OK không mở dialog; "
+                                              "xuống vùng nội dung trước" % (focused_text or "")[:24])
                 return Action("KEY", "OK", rule="open_dialog",
                               thought="Mở dialog đích từ '%s'" % focused_text[:30])
 
