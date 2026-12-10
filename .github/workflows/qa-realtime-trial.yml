@@ -236,18 +236,31 @@ jobs:
             # Luu y: gh that bai x3 tren runner run 43164647966 ('no assets
             # match the file pattern') du van chay tren may ao — neu fallback
             # nay cung that bai, xem DESIGN.md 15.16.
-            echo "APT that bai — thu fallback gh release download"
+            echo "APT that bai — thu tai truc tiep (curl) roi gh"
             OK_DL=0
+            # curl truoc: gh release download bao 'no assets match the file
+            # pattern' du asset co that (run 48524626506, 48525621912) — release
+            # v1.14.4 co 168 asset nen glob cua gh hay truot. curl theo URL
+            # chinh xac khong phu thuoc glob.
             for try in 1 2 3; do
               rm -f "/tmp/${SB_TGZ}"
-              if gh release download "${SB_VER}" --repo SagerNet/sing-box --pattern "${SB_TGZ}" --dir /tmp --clobber && gzip -t "/tmp/${SB_TGZ}" 2>/dev/null; then OK_DL=1; break; fi
-              echo "gh release download lan $try loi, thu lai sau 15s"; sleep 15
+              if curl -fsSL --retry 2 --max-time 180 -o "/tmp/${SB_TGZ}" \
+                   "https://github.com/SagerNet/sing-box/releases/download/${SB_VER}/${SB_TGZ}" \
+                 && gzip -t "/tmp/${SB_TGZ}" 2>/dev/null; then OK_DL=1; break; fi
+              echo "curl lan $try loi, thu lai sau 15s"; sleep 15
             done
+            if [ "$OK_DL" != "1" ]; then
+              for try in 1 2 3; do
+                rm -f "/tmp/${SB_TGZ}"
+                if gh release download "${SB_VER}" --repo SagerNet/sing-box --pattern "${SB_TGZ}" --dir /tmp --clobber && gzip -t "/tmp/${SB_TGZ}" 2>/dev/null; then OK_DL=1; break; fi
+                echo "gh release download lan $try loi, thu lai sau 15s"; sleep 15
+              done
+            fi
             if [ "$OK_DL" = "1" ]; then
               tar xzf "/tmp/${SB_TGZ}" -C /tmp
               SB="/tmp/sing-box-${SB_VER}-linux-amd64-glibc/sing-box"
             fi
-            [ -n "$SB" ] && [ -x "$SB" ] || { echo "::error::Khong tai/cai duoc sing-box (APT + gh x3 that bai)"; exit 1; }
+            [ -n "$SB" ] && [ -x "$SB" ] || { echo "::error::Khong tai/cai duoc sing-box (APT + curl x3 + gh x3 that bai)"; exit 1; }
             echo "dung sing-box tu gh release download: $SB"
           fi
           "$SB" version | head -1
