@@ -159,6 +159,7 @@ def detect_player_focus_loss(ui_state, activity, ctx, frame_ref, t_offset):
     if not ctx.get("is_tv", True):
         return []
     if ui_state.get("focused_sig") != "NONE":
+        ctx["player_focus_none_streak"] = 0
         return []
     if not ui_state.get("osd_visible"):
         return []  # OSD ẩn -> focus NONE là bình thường, không báo
@@ -169,6 +170,13 @@ def detect_player_focus_loss(ui_state, activity, ctx, frame_ref, t_offset):
     # 48555825353 báo HIGH giả đúng ở bước có dialog_ids dialogEpisodesGrid và
     # text 'CHỌN TẬP' đang mở.
     if ui_state.get("has_dialog") or (ui_state.get("dialog_ids") or []):
+        return []
+    # Mot quan sat don le la chuyen tiep: run 48670527605 bao HIGH ngay sau
+    # DPAD_UP tu hang nut day, buoc ke tiep focus da co lai. Chi bao khi mat
+    # focus giu qua 2 quan sat lien tiep (cung kieu detect_focus_loss).
+    streak = ctx.get("player_focus_none_streak", 0) + 1
+    ctx["player_focus_none_streak"] = streak
+    if streak < 2:
         return []
     key = "PLAYERFOCUSLOSS:%s" % activity
     if key in ctx.setdefault("reported", set()):
