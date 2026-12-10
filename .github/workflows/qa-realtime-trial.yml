@@ -217,6 +217,14 @@ jobs:
           SB_VER=v1.14.4
           SB_TGZ="sing-box-${SB_VER}-linux-amd64-glibc.tar.gz"
           SB=""
+          # Nguon 0: ban da vendor trong repo (harness/bin). Runner co luc
+          # khong ra duoc Internet (APT TLS eof, curl 3 lan fail, gh 'no assets
+          # match' — run 48524626506/48525621912/48526900200) nen khong the
+          # phu thuoc vao tai luc chay. File nay chi la go binary cua
+          # SagerNet/sing-box v1.14.4, giay phep GPL-3.0.
+          if [ -f "harness/bin/${SB_TGZ}" ]; then
+            tar xzf "harness/bin/${SB_TGZ}" -C /tmp && SB="/tmp/sing-box-${SB_VER}-linux-amd64-glibc/sing-box" && echo "dung sing-box vendor trong repo"
+          fi
           # Nguon chinh: APT deb.sagernet.org (host khac han, khong phu thuoc
           # GitHub; da cai thanh cong ngay lan 1 tren runner, run 43164647966,
           # sing-box 1.14.4, exit IP VN 150.95.109.109).
@@ -225,11 +233,11 @@ jobs:
           # CI FAIL on ao thay vi am tham doi version.
           # install -d NAM TRONG khoi if (dau chuoi &&): neu no fail, dieu
           # kien false -> roi xuong fallback gh, thay vi set -e kill step.
-          if sudo install -d -m 0755 /etc/apt/keyrings && sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc && sudo chmod a+r /etc/apt/keyrings/sagernet.asc && printf 'Types: deb\nURIs: https://deb.sagernet.org/\nSuites: *\nComponents: *\nEnabled: yes\nSigned-By: /etc/apt/keyrings/sagernet.asc\n' | sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null && (sudo apt-get update -qq -o Acquire::http::Timeout=30 -o Acquire::Retries=3 || true) && sudo apt-get install -y -qq "sing-box=${SB_VER#v}*"; then
+          if [ -z "$SB" ] && sudo install -d -m 0755 /etc/apt/keyrings && sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc && sudo chmod a+r /etc/apt/keyrings/sagernet.asc && printf 'Types: deb\nURIs: https://deb.sagernet.org/\nSuites: *\nComponents: *\nEnabled: yes\nSigned-By: /etc/apt/keyrings/sagernet.asc\n' | sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null && (sudo apt-get update -qq -o Acquire::http::Timeout=30 -o Acquire::Retries=3 || true) && sudo apt-get install -y -qq "sing-box=${SB_VER#v}*"; then
             SB="$(command -v sing-box || true)"
           fi
           if [ -n "$SB" ] && [ -x "$SB" ]; then
-            echo "dung sing-box tu APT: $SB"
+            echo "dung sing-box: $SB"
           else
             # Fallback: gh release download (qua api.github.com, tranh lop
             # github.com/releases/download da 404 x3, run 43161910696).
