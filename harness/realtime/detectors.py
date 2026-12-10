@@ -987,6 +987,11 @@ def detect_live_vs_no_score(ui_state, activity, ctx, frame_ref, t_offset):
                                         "trực tiếp", "truc tiep", " live"))
     if not live_marker or not re.search(r"\bvs\b", low, re.I):
         return []
+    # Thẻ live nay hiện gạch ngang "–" khi nguồn chưa có tỉ số (badge LIVE đã
+    # nói trạng thái). Khi đó "VS" trong blob là của thẻ CHƯA đá khác trên
+    # cùng màn -> không phải lỗi "live mà thiếu tỉ số".
+    if "–" in blob or "—" in blob:
+        return []
     if re.search(r"\b\d{1,2}\s*:\s*\d{1,2}\b", blob):
         return []  # có tỉ số thật trên màn -> không phải lỗi
     key = "LIVE_VS_NO_SCORE"
