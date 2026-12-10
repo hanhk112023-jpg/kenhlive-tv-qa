@@ -153,6 +153,11 @@ def detect_player_focus_loss(ui_state, activity, ctx, frame_ref, t_offset):
     cả dump lẫn ảnh đều không thấy focus."""
     if "PlayerActivity" not in (activity or "") and "WebPlayerActivity" not in (activity or ""):
         return []
+    # Điện thoại điều khiển bằng chạm: OSD hiện mà không view nào giữ focus là
+    # bình thường (chỉ TV mới có khái niệm focus D-pad). Trước đây luật này báo
+    # HIGH giả trên mọi run phone.
+    if not ctx.get("is_tv", True):
+        return []
     if ui_state.get("focused_sig") != "NONE":
         return []
     if not ui_state.get("osd_visible"):
