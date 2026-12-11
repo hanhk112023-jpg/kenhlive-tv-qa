@@ -171,6 +171,12 @@ def detect_player_focus_loss(ui_state, activity, ctx, frame_ref, t_offset):
     # text 'CHỌN TẬP' đang mở.
     if ui_state.get("has_dialog") or (ui_state.get("dialog_ids") or []):
         return []
+    # Hop loi phat luong ("Loi Phat Luong Video" + The Lai/Quay Lai) la mot
+    # nhom nut rieng, focus nam tren "The Lai" (nen trang dac, khong phai vien
+    # nen image_focus_ring khong bat). Run 48708609197 bao HIGH gia tai day.
+    low = " ".join(t for _, t in (ui_state.get("all_visible_texts") or [])).lower()
+    if "lỗi phát" in low or "thử nguồn khác" in low:
+        return []
     # Mot quan sat don le la chuyen tiep: run 48670527605 bao HIGH ngay sau
     # DPAD_UP tu hang nut day, buoc ke tiep focus da co lai. Chi bao khi mat
     # focus giu qua 2 quan sat lien tiep (cung kieu detect_focus_loss).
