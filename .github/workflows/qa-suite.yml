@@ -257,12 +257,9 @@ jobs:
           target: android-tv
           profile: tv_1080p
           script: |
-            # 'adb root' ngay sau boot co the that bai gian doan; action chay
-            # bash set -e nen phai thu lai thay vi de job chet.
-            for i in 1 2 3; do
-              if adb root; then break; fi
-              echo "adb root lan $i loi, thu lai sau 3s"; sleep 3; adb wait-for-device || true
-            done
+            # 'adb root' ngay sau boot co the that bai ('unable to connect for root: closed');
+            # android-emulator-runner chay TUNG DONG qua /usr/bin/sh nen phai viet 1 dong.
+            for i in 1 2 3; do adb root && break; sleep 3; adb wait-for-device || true; done || true
             if [ "${{ env.HAS_PROXY }}" = "1" ]; then adb shell settings put global http_proxy 10.0.2.2:7891; fi
             adb shell wm size 1920x1080
             adb shell wm density 320
