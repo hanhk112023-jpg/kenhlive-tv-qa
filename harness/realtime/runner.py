@@ -754,7 +754,8 @@ class RealtimeRunner:
                 "activity": fr.get("activity", ""),
             }
             res, err = self.vision.check_visual(fr["png"], question, crop=crop, context=_vctx)
-            if res is None and err and any(c in str(err) for c in ("500", "502", "503", "504")) and self.vision.remaining() > 0:
+            if (res is None and err and self.vision.remaining() > 0
+                    and (err == "invalid_json" or any(c in str(err) for c in ("500", "502", "503", "504")))):
                 print("      ⏳ [VISION-CHECK %s] tạm lỗi (%s), thử lại sau 5s..." % (kind, err), flush=True)
                 time.sleep(5.0)
                 res, err = self.vision.check_visual(fr["png"], question, crop=crop, context=_vctx)

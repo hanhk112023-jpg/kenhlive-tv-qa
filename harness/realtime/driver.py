@@ -1145,6 +1145,24 @@ class Driver:
                 if goto is not None:
                     return goto
                 return self._goto_scroll_action(m, "Mất dấu hàng đích")
+            # An explicit action takes priority over the top-band heuristic.
+            # On portrait phones the real episode button can sit in the top 16%.
+            focus_id = focused_sig.partition("#")[0]
+            if m.name == "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE" and focus_id == "btnHeroEpisodes":
+                return Action("KEY", "OK", rule="open_episode_picker",
+                              thought="Mở Chọn tập từ nút của phim đang giới thiệu")
+            if m.name == "MISSION_PLAYER_SETTINGS_DIALOG" and act.endswith(".PlayerActivity"):
+                if focus_id == "qualityBtn":
+                    return Action("KEY", "OK", rule="open_player_settings",
+                                  thought="Mở Cài đặt trình phát từ nút bánh răng")
+                if focus_id in ("backBtn", "floatingSkipIntroBtn", "phoneSeekBar"):
+                    return Action("KEY", "DPAD_DOWN", rule="to_control_deck",
+                                  thought="Xuống dải điều khiển để tới nút Cài đặt")
+                goto = self._goto_view_action(ui_state, ["qualityBtn"])
+                if goto is not None:
+                    return goto
+                return Action("KEY", "OK", rule="wake_osd",
+                              thought="Gọi bảng điều khiển để tìm nút Cài đặt")
             if focused_sig != "NONE":
                 # CI-T13 (run 48173528565): hero CTA 'Xem trực tiếp' KHÔNG bao
                 # giờ mở dialog — bấm OK ở đó mở thẳng PlayerActivity, và guard

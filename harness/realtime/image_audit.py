@@ -27,7 +27,7 @@ from urllib.parse import urlparse
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 KenhLiveQA/1.0"
 PHIM_API = "https://phimapi.com/danh-sach/phim-moi-cap-nhat?page=1"
-SPORTS_API = "https://json.vnres.co/all_live_rooms.json?callback=rooms&v=1&_=1"
+SPORTS_API = "https://json.vnres.co/all_live_rooms.json"
 # App không còn nguồn IPTV nhúng sẵn: audit logo trên playlist fixture
 # do QA tự host (xem harness/fixtures/iptv_test.m3u).
 IPTV_M3U = os.path.join(os.path.dirname(__file__), "..", "fixtures", "iptv_test.m3u")
@@ -123,7 +123,7 @@ def audit_phim(checks, limit):
     return len(items), rows
 
 
-def audit_sports(checks, limit):
+def audit_sports(checks, limit, api_url):
     # Trial ef60699: Socolive API trả 403 cho IP GitHub runner (local 200).
     # Không được im lặng bỏ qua tab Thể thao — ghi 1 check FAIL rõ ràng và
     # fallback tới ESPN CDN (cùng nguồn TeamLogoRegistry app dùng) để vẫn
@@ -132,12 +132,12 @@ def audit_sports(checks, limit):
     espn = ["https://a.espncdn.com/i/teamlogos/soccer/500/%s.png" % i
             for i in fallback_ids]
     try:
-        txt = fetch(SPORTS_API).decode("utf-8", "replace")
+        txt = fetch(api_url).decode("utf-8", "replace")
         m = re.search(r"\{.*\}", txt, re.DOTALL)
         data = json.loads(m.group(0)) if m else {}
         note = "Socolive live rooms"
     except Exception as e:
-        checks.append({"source": "sports", "kind": "api", "url": SPORTS_API,
+        checks.append({"source": "sports", "kind": "api", "url": api_url,
                        "ok": False, "expect": None,
                        "error": "%s: %s — fallback ESPN CDN" % (type(e).__name__, str(e)[:100])})
         data, note = {}, "ESPN fallback (Socolive API bị chặn trên runner)"
@@ -157,7 +157,7 @@ def audit_sports(checks, limit):
     walk(data.get("data") or data)
     if not urls:
         urls = list(espn)
-        checks.append({"source": "sports", "kind": "api_fallback", "url": SPORTS_API,
+        checks.append({"source": "sports", "kind": "api_fallback", "url": api_url,
                        "ok": True, "expect": None,
                        "note": "dùng %d logo ESPN từ TeamLogoRegistry" % len(espn)})
     for url in urls[:limit]:
@@ -193,10 +193,13 @@ def main():
     ap.add_argument("--limit", type=int, default=5)
     args = ap.parse_args()
 
+    # Keep both query values and the reported URL in sync with SocoliveRepository.stamp().
+    stamp = int(time.time())
+    sports_url = f"{SPORTS_API}?callback=rooms&v={stamp}&_={stamp}"
     checks = []
     meta = {}
     for name, fn in (("phim", lambda: audit_phim(checks, args.limit)),
-                     ("sports", lambda: audit_sports(checks, args.limit)),
+                     ("sports", lambda: audit_sports(checks, args.limit, sports_url)),
                      ("iptv", lambda: audit_iptv(checks, args.app_dir, args.limit))):
         t0 = time.time()
         try:
@@ -218,7 +221,7 @@ def main():
         s["ok" if c.get("ok") else "failed"] += 1
     report = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "api": {"phim": PHIM_API, "sports": SPORTS_API, "iptv_m3u": IPTV_M3U},
+        "api": {"phim": PHIM_API, "sports": sports_url, "iptv_m3u": IPTV_M3U},
         "fetched": meta,
         "summary": summary,
         "checks": checks,

@@ -388,6 +388,31 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(len(brain.action_ledger), 1)
 
     # 6. Regression fixes from video analysis (Gboard TV qqq spam, Phone Search stall, Upcoming 00:45 card)
+    def test_dialog_targets_on_phone_and_tv(self):
+        from gate import EvidenceGate
+        specs = {m.name: m for m in get_missions()}
+        dev = device_mod.RealtimeDevice()
+        dev.viewport = lambda: (1080, 2400)
+        dev.detect_tab_index = lambda state: 5
+
+        def key(name, activity, focus, text):
+            spec = specs[name]
+            driver = driver_mod.Driver(dev, EvidenceGate(spec), spec)
+            return driver.next_action({
+                "focused_sig": focus + "#[360,287][677,409]",
+                "focused_bounds": "[360,287][677,409]",
+                "all_visible_nodes": [{"id": focus, "text": text, "bounds": "[360,287][677,409]"}],
+                "focused_text": text, "has_dialog": False,
+                "all_visible_texts": [(focus, text)],
+            }, "com.kenhlive.tv/." + activity, None, 0.0).param
+
+        picker = "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE"
+        self.assertEqual(key(picker, "MainActivity", "btnHeroEpisodes", "Chọn tập"), "OK")
+        self.assertEqual(key(picker, "MainActivity", "filterChip", "Chọn tập"), "DPAD_DOWN")
+        settings = "MISSION_PLAYER_SETTINGS_DIALOG"
+        self.assertEqual(key(settings, "PlayerActivity", "phoneSeekBar", "Tua phim"), "DPAD_DOWN")
+        self.assertEqual(key(settings, "PlayerActivity", "qualityBtn", "Cài đặt"), "OK")
+
     def test_driver_keyboard_guards_and_upcoming_kickoff_detection(self):
         from gate import EvidenceGate
         specs = {s.name: s for s in get_missions()}
@@ -708,7 +733,9 @@ class UpgradeTests(unittest.TestCase):
 
         def _make_gate(readings, diff=14.9):
             g = EvidenceGate(spec)
-            for _i in range(4):
+            # The gate reports a missing playback signal as FAIL only after
+            # the full mission budget. Earlier samples may still recover.
+            for _i in range(spec.max_steps):
                 g.observe(act, [], [], False, True, 30.0 + _i * 10.0)
             g.note_webplayer_probe_read()
             for pos_ms, t_s in readings:
