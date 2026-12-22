@@ -1,0 +1,112 @@
+name: Remote UI E2E
+
+# Kiểm thử E2E thật trên emulator Android TV (1080p) & Phone (1080x2400):
+# chụp màn hình giao diện Obsidian Glass mới (Hub, Cài đặt, Hộp thoại QR,
+# Thể thao, Phim, IPTV, Tìm kiếm), kiểm chứng trực tiếp HTTP RemoteControlServer
+# chạy trong APK thật qua adb forward tcp:8899 và chụp giao diện remote mobile thật.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app_ref:
+        description: 'Ref của kenhlive-tv cần test (mặc định main)'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: hanhk112023-jpg/kenhlive-tv
+          ref: ${{ inputs.app_ref || 'main' }}
+          ssh-key: ${{ secrets.APP_CHECKOUT_KEY }}
+          path: app
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build debug APK
+        working-directory: app
+        run: |
+          chmod +x gradlew
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          OK=0
+          for i in 1 2 3; do
+            if ./gradlew assembleDebug --no-daemon; then OK=1; break; else echo "retry $i"; sleep 30; fi
+          done
+          [ "$OK" = "1" ]
+          APK=$(ls app/build/outputs/apk/debug/*-universal-debug.apk 2>/dev/null || ls app/build/outputs/apk/debug/*-debug.apk | head -1)
+          cp "$APK" app/build/outputs/apk/debug/e2e-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-debug-apk
+          path: app/app/build/outputs/apk/debug/e2e-debug.apk
+          retention-days: 3
+
+  tv-e2e:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-debug-apk
+          path: apk
+      - name: Install Playwright Chromium (optional live web remote shots)
+        run: |
+          python3 -m pip install --quiet playwright || true
+          python3 -m playwright install chromium || true
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run TV E2E on Android TV emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86
+          target: android-tv
+          profile: tv_1080p
+          script: python3 tour/remote_ui_e2e.py --mode tv --apk apk/e2e-debug.apk --out e2e_out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-ui-e2e-tv
+          path: e2e_out/
+          retention-days: 14
+
+  phone-e2e:
+    needs: build-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: e2e-debug-apk
+          path: apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Run Phone E2E on Android Phone emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          profile: pixel_5
+          script: python3 tour/remote_ui_e2e.py --mode phone --apk apk/e2e-debug.apk --out e2e_out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: remote-ui-e2e-phone
+          path: e2e_out/
+          retention-days: 14
