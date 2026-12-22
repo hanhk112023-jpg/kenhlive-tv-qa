@@ -172,8 +172,9 @@ def main():
         adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
         adb("shell", "settings", "put", "system", "user_rotation", "0")
     else:
+        # tv_1080p Android TV emulator is natively landscape at user_rotation 0
         adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
-        adb("shell", "settings", "put", "system", "user_rotation", "1")
+        adb("shell", "settings", "put", "system", "user_rotation", "0")
 
     res = adb("install", "-r", "-g", args.apk, timeout=90)
     check(report, "apk_install", res.returncode == 0, res.stdout.strip() or res.stderr.strip())
