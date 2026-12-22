@@ -820,6 +820,45 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(detect_fake_score(nbl_state, "com.kenhlive.tv/.MainActivity", ctx2, "f1.jpg", 1.0), [])
         self.assertEqual(detect_fake_score(nbl_state, "com.kenhlive.tv/.MainActivity", ctx2, "f2.jpg", 2.0), [])
 
+        # IPTV cardIptvRoot must classify as tab 2 (never collide with Hub tab 6)
+        iptv_state = {
+            "selected_ids": [],
+            "all_visible_texts": [("cardIptvRoot", "01, Cần Thơ 1 HD")],
+            "focused_sig": "cardIptvRoot#[53,569][408,952]",
+            "ui_summary": "Quản lý nguồn (2)",
+        }
+        self.assertEqual(dev.detect_tab_index(iptv_state), 2)
+
+        # Settings mission with goto_texts must NOT trigger goto_live_card on "trực tiếp" description
+        from driver import Driver
+        settings_spec = get_missions(only=["MISSION_SETTINGS_AND_REMOTE_CONTROL"])[0]
+        class _DummyDev:
+            def detect_tab_index(self, _ui): return 4
+        class _DummyGate:
+            def evaluate(self, _fr): return ("FAIL", "pending", [])
+        drv = Driver(_DummyDev(), _DummyGate(), settings_spec)
+        act_res = drv.next_action(
+            {
+                "focused_sig": "view#[140,351][1780,477]",
+                "focused_text": "Điều khiển bằng điện thoại, Tắt",
+                "focused_bounds": "[140,351][1780,477]",
+                "has_dialog": False,
+                "all_visible_texts": [
+                    ("sectionTitle", "Kết nối từ xa"),
+                    ("rowTitle", "Điều khiển bằng điện thoại"),
+                    ("rowDesc", "Tối ưu dải âm thanh khi phát trực tiếp hoặc phim"),
+                ],
+                "focusable_nodes": [
+                    {"id": "", "text": "Điều khiển bằng điện thoại", "bounds": "[140,351][1780,477]"},
+                    {"id": "", "text": "Tối ưu dải âm thanh khi phát trực tiếp hoặc phim", "bounds": "[140,575][1780,701]"},
+                ],
+            },
+            "com.kenhlive.tv/.MainActivity",
+            b"",
+            1.0,
+        )
+        self.assertNotEqual(act_res.rule, "goto_live_card")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

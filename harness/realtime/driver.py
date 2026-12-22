@@ -1041,6 +1041,7 @@ class Driver:
         if (m.required_activity in ("PlayerActivity", "WebPlayerActivity")
                 or m.needs_dialog) \
                 and not m.directed_launch \
+                and not m.goto_texts \
                 and "PlayerActivity" not in act \
                 and "WebPlayerActivity" not in act \
                 and not ui_state.get("has_dialog"):

@@ -53,7 +53,7 @@ TAB_KEYWORDS = [
     # - HomeHubFragment có resource-id cardIptv (trùng "iptv").
     (3, ["searchinput", "searchleftpane", "tvsearchempty", "resultlist"]),
     (4, ["settingslist", "settingsheader", "kết nối từ xa", "điều khiển bằng điện thoại", "hình ảnh & âm thanh", "dọn bộ nhớ đệm"]),
-    (6, ["cardsports", "cardphim", "cardiptv", "btnhubsearch", "btnhubsettings", "hubheaderbar", "xem thể thao", "khám phá phim", "sân cỏ trực tuyến", "đài quốc gia", "mở ngay", "cổng hub"]),
+    (6, ["cardsports", "cardphim", "btnhubsearch", "btnhubsettings", "hubheaderbar", "xem thể thao", "khám phá phim", "sân cỏ trực tuyến", "đài quốc gia", "mở ngay", "cổng hub"]),
     # v7.7.9 7-tab (Truc tiep 0, Lich 1, Truyen hinh 2, Tim kiem 3, Cai dat 4, Phim 5, Hub 6).
     # "phim" chung chung bi loai: ten kenh IPTV cung chua "phim" (vd: kenh phim),
     # lam detect nham IPTV thanh Kho Phim (tab 5) roi bo qua SWITCH_TAB dau mission.
