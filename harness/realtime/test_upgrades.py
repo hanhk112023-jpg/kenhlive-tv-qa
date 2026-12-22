@@ -808,6 +808,18 @@ class UpgradeTests(unittest.TestCase):
         self.assertIn("MISSION_SETTINGS_AND_REMOTE_CONTROL", names)
         self.assertEqual(len(get_missions(only=["MISSION_SETTINGS_AND_REMOTE_CONTROL"])), 1)
 
+        # NBL teams in Search cards must be classified as basketball (no false 53:49 finding)
+        from detectors import detect_fake_score
+        nbl_state = {
+            "all_visible_texts": [
+                ("srTitle", "New Zealand Breakers vs Brisbane Bullets"),
+                ("srScorePill", "53 : 49"),
+            ]
+        }
+        ctx2 = {}
+        self.assertEqual(detect_fake_score(nbl_state, "com.kenhlive.tv/.MainActivity", ctx2, "f1.jpg", 1.0), [])
+        self.assertEqual(detect_fake_score(nbl_state, "com.kenhlive.tv/.MainActivity", ctx2, "f2.jpg", 2.0), [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

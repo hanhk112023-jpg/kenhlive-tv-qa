@@ -56,6 +56,11 @@ NBA_TEAMS = (
     "grizzlies", "timberwolves", "pelicans", "thunder", "magic",
     "pacers", "pistons", "raptors", "rockets", "spurs",
     "trail blazers", "wizards",
+    # Australian NBL teams (e.g. Search cards show only team names without league label)
+    "new zealand breakers", "brisbane bullets", "sydney kings",
+    "melbourne united", "perth wildcats", "cairns taipans",
+    "tasmania jackjumpers", "adelaide 36ers", "illawarra hawks",
+    "south east melbourne phoenix",
 )
 _NBA_TEAM_RES = [re.compile(r"\b" + re.escape(t) + r"\b") for t in NBA_TEAMS]
 
