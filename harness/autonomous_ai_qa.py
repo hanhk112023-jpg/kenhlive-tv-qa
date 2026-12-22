@@ -211,16 +211,15 @@ class AIBrain:
         return """Bạn là Senior AI QA Engineer chuyên nghiệp kiểm thử ứng dụng Android TV 10-foot 'KênhLive'.
 Bạn đang trực tiếp cầm remote điều khiển app trên TV để kiểm thử tính năng và đào sâu săn lỗi (Deep Bug Hunting) trong một phiên kiểm thử liên tục (Continuous Test Session).
 
-BẢN ĐỒ TOÀN BỘ 6 TAB VÀ CÁC MÀN HÌNH CỦA APP KENHLIVE TV:
-- [Tab 0 - Trực tiếp (Live)]: Trận đấu bóng đá live. Hàng lọc đài phát riêng biệt: "Tất cả", "ColaTV", "Gà Vàng", "Khán Đài", "Socolive". Hero Banner gọn gàng. Tên giải đấu chuẩn tiếng Việt, tỷ số X : Y, nhãn XEM và countdown. Hộp thoại RoomPickerDialog chọn phòng BLV.
-- [Tab 1 - Lịch đấu (Schedule)]: Lịch thi đấu theo ngày (Hôm nay, Ngày mai, Giải đấu). Trận > 180p có badge KẾT THÚC. Chạm trận đấu (onFixtureTap) mở RoomPicker hoặc thông báo nếu chưa có phòng.
+BẢN ĐỒ TOÀN BỘ 6 PHÂN HỆ VÀ CÁC MÀN HÌNH CỦA APP KENHLIVE TV:
+- [Tab 0 - Thể thao (Live & Lịch đấu)]: Trận đấu bóng đá live và lịch thi đấu theo ngày (Tab 1 cũ đã hợp nhất vào Tab 0: MainActivity.NavSection.fromIndex(1) -> SPORTS). Hàng lọc đài phát riêng biệt: "Tất cả", "ColaTV", "Gà Vàng", "Khán Đài", "Socolive". Hero Banner gọn gàng. Tên giải đấu chuẩn tiếng Việt, tỷ số X : Y, nhãn XEM và countdown. Trận > 180p có badge KẾT THÚC. Hộp thoại RoomPickerDialog chọn phòng BLV.
 - [Tab 2 - Truyền hình (IPTV)]: Danh mục Kênh Yêu Thích (bấm giữ OK để lưu), TV360, VTV, HTV. Hero Preview góc trên. Lưới kênh. OSD gõ số trực tiếp từ remote (0-9). Phím tắt đổi kênh CHANNEL_UP/DOWN, PAGE_UP/DOWN. Phím tắt Aspect Ratio (A/Đỏ) & Audio Boost (B/Vàng).
 - [Tab 3 - Tìm kiếm (Search)]: Ô nhập tìm kiếm (searchInput), gõ từ khóa không dấu, chuyển D-pad xuống danh sách kết quả (resultList), nút xóa nhanh clearBtn.
 - [Tab 4 - Cài đặt (Settings)]: Thông tin phiên bản, kiểm tra cập nhật, liên hệ & báo lỗi Telegram (@kenhlivetv) có mã QR ngoại tuyến, cài đặt video và audio.
 - [Tab 5 - Kho Phim (KKPhim & NguonC)]: Apple Pills thể loại & quốc gia, nút XEM NGAY (btnHeroPlay), nút CHỌN TẬP (btnHeroEpisodes), nút LƯU PHIM (btnHeroFavorite), hộp thoại EpisodePickerDialog hỗ trợ chọn Server (Vietsub/Thuyết Minh) và phân nhóm 30 tập. Trình phát phim hỗ trợ HLS 4K native ExoPlayer, tua D-pad Trái/Phải (-15s / +15s) và tự động lưu/tiếp tục xem (Resume Playback).
-- [Sidebar Rail]: Mở bằng DPAD_LEFT từ mép trái, duyệt dọc qua 6 tab, đóng bằng DPAD_RIGHT hoặc BACK.
+- [Sidebar Rail]: Mở bằng DPAD_LEFT từ mép trái (hoặc MENU ở các cổng 0/2/5/6), duyệt dọc các mục, đóng bằng DPAD_RIGHT hoặc BACK.
 - [PlayerActivity]: Trình phát video Live & VOD, phím MENU mở Server Picker, phím A/Đỏ xoay vòng tỉ lệ khung hình (Fit/Fill/Zoom/Fixed), phím B/Vàng tăng âm lượng, gõ số kênh hiện OSD nhảy kênh ngay khi bấm OK. Khung báo lỗi có nút Báo Lỗi Telegram @kenhlivetv.
-- [Trang Chủ (Tab 6)]: Màn hình chính KL8 — billboard hero chiếm ~60% chiều cao + 6 hàng nội dung (ĐANG PHÁT, TIẾP TỤC XEM, TRẬN SẮP DIỄN RA, MỚI CẬP NHẬT, KÊNH, GIẢI ĐẤU). Cổng Chọn 3 Card cũ (THỂ THAO / TRUYỀN HÌNH / PHIM TRUYỆN) đã bị xóa ở Task 4 — KHÔNG tìm card portal nữa. Đây cũng là tab mặc định khi mở app trên TV.
+- [Trang Chủ / Hub (Tab 6)]: Cổng Hub 3 mục (cardSports - Thể thao, cardPhim - Rạp phim, cardIptv - Truyền hình) cùng btnHubSearch ("Tìm nhanh") và btnHubSettings ("Cài đặt"). Đây là tab mặc định khi mở app.
 - [Thoát mục về Trang Chủ]: Khi đang ở bất kỳ mục nào (current != TAB_HUB), nhấn BACK 2 lần liên tiếp trong 2 giây sẽ thoát mục quay lại Trang Chủ (Tab 6). Nhấn BACK tại Trang Chủ sẽ hiện dialog xác nhận thoát app.
 
 NGUYÊN TẮC BỘ NHỚ PHIÊN & SĂN LỖI SÂU (Deep Bug Hunting & Session Memory):
@@ -693,8 +692,8 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
         elif m_id == "MISSION_SPORTS_DATA_ACCURACY":
             if step == 0:
                 action_type = "SWITCH_TAB"
-                action_param = "1"
-                thought = "Chuyển sang Tab Lịch đấu để kiểm tra tỷ số X : Y, giờ GMT+7 và nhãn KẾT THÚC"
+                action_param = "0"
+                thought = "Chuyển sang Cổng Thể thao (Tab 0 — đã hợp nhất Lịch đấu) để kiểm tra tỷ số X : Y, giờ GMT+7 và nhãn KẾT THÚC"
             elif step == 1:
                 action_type = "KEY"
                 action_param = "DPAD_DOWN"
@@ -759,40 +758,41 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
             elif step == 1:
                 action_type = "KEY"
                 action_param = "DPAD_DOWN"
-                thought = "Bấm DPAD_DOWN mở OSD để hiện hàng dưới (liveProgressBar / tvSeekTotal)"
+                thought = "Bấm DPAD_DOWN mở OSD để hiện thanh điều khiển TV Live (qualityBtn / sportsSourceBtn / playerSub)"
             elif step == 2:
                 action_type = "VERIFY_STREAM"
                 action_param = ""
-                thought = "Chứng minh video live chuyển động thật trước khi soi hàng dưới"
+                thought = "Chứng minh video live chuyển động thật trước khi soi thanh điều khiển TV Live"
             elif step in (3, 4):
                 action_type = "KEY"
                 action_param = "DPAD_RIGHT"
-                thought = f"Di chuyển sang phải dọc hàng điều khiển dưới (bước {step}) để OSD hiện đủ"
+                thought = f"Di chuyển sang phải dọc thanh điều khiển TV Live (bước {step}) để OSD hiện đủ"
             elif step == 5:
                 action_type = "WAIT"
                 action_param = "1.0"
-                thought = "Giữ OSD mở để lần dump sau ghi nhận hàng dưới"
+                thought = "Giữ OSD mở để lần dump sau ghi nhận các marker TV Live"
             elif step == 6:
                 action_type = "KEY"
                 action_param = "DPAD_DOWN"
-                thought = "Mở lại OSD nếu đã tự ẩn sau 3.5s, giữ hàng dưới trên màn hình"
+                thought = "Mở lại OSD nếu đã tự ẩn, giữ thanh điều khiển TV Live trên màn hình"
             elif step == 7:
                 action_type = "WAIT"
                 action_param = "1.5"
-                thought = "Giữ hàng dưới trên màn hình để screenshot bắt được trọn hàng"
+                thought = "Giữ thanh điều khiển TV Live trên màn hình để screenshot bắt được trọn hàng"
             elif step == 8:
-                if "liveprogressbar" in mission.markers_seen or "tvseektotal" in mission.markers_seen:
+                if (all(m in mission.markers_seen for m in mission.required_ui_markers)
+                        and mission.evidence.get("sport_live_label_seen")):
                     action_type = "KEY"
                     action_param = "DPAD_LEFT"
-                    thought = "Hàng dưới đã ghi nhận trong dump — di chuyển trái kiểm tra focus trên hàng seek"
+                    thought = "Marker TV Live đã ghi nhận đủ trong dump — di chuyển trái kiểm tra focus trên thanh điều khiển"
                 else:
                     action_type = "KEY"
                     action_param = "DPAD_DOWN"
-                    thought = "Chưa thấy hàng dưới trong dump — mở lại OSD một lần nữa trước khi kết thúc"
+                    thought = "Chưa thấy đủ marker TV Live trong dump — mở lại OSD một lần nữa trước khi kết thúc"
             else:
                 action_type = "COMPLETE_MISSION"
                 action_param = ""
-                thought = "Đã giữ OSD + hàng dưới trên màn hình đủ lâu để chụp; cửa cứng sẽ FAIL nếu hàng dưới chưa từng vào dump"
+                thought = "Đã giữ OSD + thanh điều khiển TV Live trên màn hình; cửa cứng sẽ FAIL nếu thiếu marker TV Live"
 
         elif m_id == "MISSION_HOME_BILLBOARD_6_ROWS":
             # KL8 fix loop 1 (P0-2) — Tab 6 giờ là Trang Chủ (billboard 60% +
@@ -838,8 +838,8 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
         elif m_id in ("MISSION_SCHEDULE_AND_SIDEBAR_NAVIGATION", "MISSION_SCHEDULE_EPG_AND_FIXTURE_TAP"):
             if step == 0:
                 action_type = "SWITCH_TAB"
-                action_param = "1"
-                thought = "Chuyển sang Tab Lịch đấu (Tab 1)"
+                action_param = "0"
+                thought = "Chuyển sang Cổng Thể thao (Tab 0 — Tab 1 Lịch đấu đã hợp nhất vào Thể thao)"
             elif step == 1:
                 action_type = "WAIT"
                 action_param = "1.0"
@@ -1216,7 +1216,7 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
             if step == 0:
                 action_type = "WAIT"
                 action_param = "2.0"
-                thought = "Chờ danh sách lịch (tab 1) nạp xong dữ liệu trận đấu"
+                thought = "Chờ danh sách Thể thao & Lịch đấu (Tab 0) nạp xong dữ liệu trận đấu"
             elif step in (1, 2, 3):
                 action_type = "KEY"
                 action_param = "DPAD_DOWN"
@@ -1261,6 +1261,16 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
         elif m_id in ("MISSION_PHIM_PLAYER_SEEK_AND_RESUME", "MISSION_VOD_PLAYER_SEEK_AND_RESUME"):
             # KL8 fix loop 1 (P0-1): LAUNCH_WEB_PLAYER đã chạy TRƯỚC vòng AI
             # (directed_launch); bước 0 ở đây là chờ embed tải, không launch lại.
+            # Vì mission gắn requires_speed_probe=True, từ bước 6 trở đi chủ
+            # động điều hướng tới nút tốc độ thật (btnSpeed) và bấm OK để ghi
+            # bằng chứng đổi nhãn (vd 1x -> 1.25x) trước khi thoát về Kho Phim.
+            ev = mission.evidence
+            focused_sig_l = (state.get("focused_sig") or "").lower()
+            bottom_ids = (
+                "btnwebplaypause", "btnrewind10", "btnforward10",
+                "btnskipintro", "btnepisodes", "btnnextepisode",
+                "btnserverswitch", "btnspeed", "btnwebsettings",
+            )
             if step == 0:
                 action_type = "WAIT"
                 action_param = "8.0"
@@ -1289,29 +1299,61 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
                 action_type = "KEY"
                 action_param = "OK"
                 thought = "Bấm OK toggle Play/Pause trên WebPlayer"
-            elif step == 6:
-                # KL8 fix loop 2 (F63): OSD chưa thấy trong dump thì thử
-                # DPAD_DOWN thêm một lần thay vì thoát ngay (OSD là cửa fail).
-                if mission.evidence.get("web_osd_seen"):
-                    action_type = "KEY"
-                    action_param = "BACK"
-                    thought = "Bấm BACK để thoát WebPlayer và tự động lưu tiến độ vào Lịch sử xem"
+            elif ev.get("vod_exited"):
+                if not ev.get("vod_returned_phim"):
+                    ev["vod_returned_phim"] = True
+                    action_type = "SWITCH_TAB"
+                    action_param = "5"
+                    thought = "Về lại Kho Phim (Tab 5) để kiểm tra hàng Tiếp Tục Xem (Resume Playback)"
+                elif not ev.get("vod_resumed_checked"):
+                    ev["vod_resumed_checked"] = True
+                    action_type = "WAIT"
+                    action_param = "1.5"
+                    thought = "Xác nhận hàng Tiếp Tục Xem đã nạp thẻ phim vừa xem dở"
                 else:
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "Đã kiểm tra hoàn tất Trình Phát Web (WebPlayerActivity), tốc độ phát (btnSpeed) và Tiếp Tục Xem"
+            elif ev.get("speed_set_attempted"):
+                if ev.get("speed_readback_pending") and not ev.get("vod_speed_waited"):
+                    ev["vod_speed_waited"] = True
+                    action_type = "WAIT"
+                    action_param = "1.5"
+                    thought = "Chờ read-back nhãn tốc độ trên btnSpeed sau khi bấm OK (F47)"
+                elif not ev.get("web_osd_seen") and not ev.get("vod_osd_retried"):
+                    ev["vod_osd_retried"] = True
                     action_type = "KEY"
                     action_param = "DPAD_DOWN"
                     thought = "OSD WebPlayer chưa thấy trong dump — thử mở lại OSD một lần nữa trước khi thoát"
-            elif step == 7:
-                action_type = "SWITCH_TAB"
-                action_param = "5"
-                thought = "Về lại Kho Phim (Tab 5) để kiểm tra hàng Tiếp Tục Xem (Resume Playback)"
-            elif step == 8:
-                action_type = "WAIT"
-                action_param = "1.5"
-                thought = "Xác nhận hàng Tiếp Tục Xem đã nạp thẻ phim vừa xem dở"
+                else:
+                    ev["vod_exited"] = True
+                    action_type = "KEY"
+                    action_param = "BACK"
+                    thought = "Bấm BACK để thoát WebPlayer và tự động lưu tiến độ vào Lịch sử xem"
+            elif "tốc độ" in focused_text or re.search(r"\bbtnspeed\b", focused_sig_l):
+                action_type = "KEY"
+                action_param = "OK"
+                thought = "Bấm nút Tốc độ (btnSpeed) trên OSD web để đổi tốc độ phát (F47: read-back nhãn 1x -> 1.25x)"
+            elif not any(k in focused_sig_l for k in bottom_ids) and ev.get("vod_down_tries", 0) < 2:
+                ev["vod_down_tries"] = ev.get("vod_down_tries", 0) + 1
+                action_type = "KEY"
+                action_param = "DPAD_DOWN"
+                thought = "Đưa focus xuống hàng điều khiển dưới của WebPlayer trước khi đi tới btnSpeed"
+            elif ev.get("vod_speed_moves", 0) < 6:
+                ev["vod_speed_moves"] = ev.get("vod_speed_moves", 0) + 1
+                action_type = "KEY"
+                action_param = "DPAD_RIGHT"
+                thought = "Di chuyển sang phải trên thanh điều khiển OSD web để tìm nút tốc độ (btnSpeed)"
+            elif not ev.get("web_osd_seen") and not ev.get("vod_osd_retried"):
+                ev["vod_osd_retried"] = True
+                action_type = "KEY"
+                action_param = "DPAD_DOWN"
+                thought = "OSD WebPlayer chưa thấy trong dump — thử mở lại OSD một lần nữa trước khi thoát"
             else:
-                action_type = "COMPLETE_MISSION"
-                action_param = ""
-                thought = "Đã kiểm tra hoàn tất Trình Phát Web (WebPlayerActivity) và tính năng Tiếp Tục Xem"
+                ev["vod_exited"] = True
+                action_type = "KEY"
+                action_param = "BACK"
+                thought = "Thoát WebPlayer sau khi đã thử tìm btnSpeed (cửa cứng F47 sẽ FAIL nếu không thấy nút)"
 
         elif m_id == "MISSION_WEBPLAYER_DIRECTED_REAL_FILM":
             # KL8 fix loop 1 (P0-1) — launch có định hướng (LAUNCH_WEB_PLAYER)
@@ -1371,10 +1413,10 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
                     action_type = "WAIT"
                     action_param = "1.0"
                     thought = "Đã bấm OK set tốc độ — chờ nhãn ổn định để đọc lại (read-back F47)"
-                elif "tốc độ" in focused_text or "btnwebspeed" in (state.get("ui_summary") or "").lower():
+                elif "tốc độ" in focused_text or re.search(r"\bbtnspeed\b", (state.get("focused_sig") or "").lower()):
                     action_type = "KEY"
                     action_param = "OK"
-                    thought = "Bấm nút Tốc độ trên OSD web để đổi tốc độ phát (F47: set-and-read-back — nhãn phải đổi sang tốc độ mới)"
+                    thought = "Bấm nút Tốc độ (btnSpeed) trên OSD web để đổi tốc độ phát (F47: set-and-read-back — nhãn phải đổi sang tốc độ mới)"
                 else:
                     action_type = "KEY"
                     action_param = "DPAD_RIGHT"
@@ -1600,12 +1642,20 @@ class AndroidTVDevice:
         m = re.search(r"([A-Za-z0-9_.]+)/([.A-Za-z0-9_]+)", out)
         return f"{m.group(1)}/{m.group(2)}" if m else "?"
 
+    def _record_action(self, label):
+        self.action_history.append(label)
+        if len(self.action_history) > 20:
+            self.action_history.pop(0)
+
+    def record_action(self, label):
+        """Ghi nhận hành động không phải phím đơn (WAIT, VERIFY_STREAM,
+        COMPLETE_MISSION...) để focus-trap detector không đếm trùng phím D-pad cũ."""
+        self._record_action(label)
+
     def send_key(self, key_name):
         code = KEY_MAP.get(key_name.upper(), 20)
         sh(f"{self.adb} shell input keyevent {code}")
-        self.action_history.append(key_name)
-        if len(self.action_history) > 20:
-            self.action_history.pop(0)
+        self._record_action(key_name)
 
     def send_long_press(self, key_name="OK", duration_ms=1500):
         code = KEY_MAP.get(key_name.upper(), 23)
@@ -1623,9 +1673,7 @@ class AndroidTVDevice:
                     sh(f"{self.adb} shell input swipe 960 540 960 540 {duration_ms}")
             else:
                 sh(f"{self.adb} shell input swipe 960 540 960 540 {duration_ms}")
-        self.action_history.append(f"LONG_PRESS({key_name})")
-        if len(self.action_history) > 20:
-            self.action_history.pop(0)
+        self._record_action(f"LONG_PRESS({key_name})")
 
     def send_keypad_digits(self, digits_str):
         for ch in str(digits_str):
@@ -1633,24 +1681,22 @@ class AndroidTVDevice:
                 code = KEY_MAP[ch]
                 sh(f"{self.adb} shell input keyevent {code}")
                 time.sleep(0.18)
-        self.action_history.append(f"KEYPAD({digits_str})")
-        if len(self.action_history) > 20:
-            self.action_history.pop(0)
+        self._record_action(f"KEYPAD({digits_str})")
 
     def input_text(self, text):
         safe_text = re.sub(r"[^a-zA-Z0-9_-]", "%s", text)
         sh(f"{self.adb} shell input text \"{safe_text}\"")
-        self.action_history.append(f"TEXT({text})")
+        self._record_action(f"TEXT({text})")
 
     def switch_tab(self, tab_index):
-        """Chuyển đổi trực tiếp giữa 6 tab: 0:Live, 1:Lịch, 2:IPTV, 3:Tìm kiếm, 4:Cài đặt, 5:Kho Phim."""
+        """Chuyển đổi giữa các tab hiện hành: 0:Thể thao (gồm Lịch đấu), 2:IPTV, 3:Tìm kiếm, 4:Cài đặt, 5:Kho Phim, 6:Hub."""
         sh(f"{self.adb} shell am start -n {self.pkg}/.MainActivity --ei tab {int(tab_index)} -f 0x04000000")
-        self.action_history.append(f"SWITCH_TAB({tab_index})")
+        self._record_action(f"SWITCH_TAB({tab_index})")
 
     def open_multiview(self):
-        """Mở Trang Chủ (Tab 6 — trước đây là Home Hub Portal, Task 4 đã đổi thành màn hình chính)."""
+        """Mở Trang Chủ / Hub (Tab 6)."""
         sh(f"{self.adb} shell am start -n {self.pkg}/.MainActivity --ei tab 6 -f 0x04000000")
-        self.action_history.append("OPEN_HOME_HUB")
+        self._record_action("OPEN_HOME_HUB")
 
     def launch_web_player(self):
         """Khởi chạy WebPlayerActivity với một tập embed THẬT qua deep-link debug
@@ -1658,7 +1704,7 @@ class AndroidTVDevice:
         URL giả cũ (player.phimapi.com/player/?url=https://test.m3u8) không phát
         được phim thật nên đã bỏ — xem KL8 Task 12 / F44."""
         sh(f"{self.adb} shell am start -n {self.pkg}/.MainActivity --es open webplayer")
-        self.action_history.append("LAUNCH_WEB_PLAYER")
+        self._record_action("LAUNCH_WEB_PLAYER")
 
     def launch_vod_player(self):
         """Khởi chạy PlayerActivity mặt VOD (FILM) với một tập m3u8 THẬT qua
@@ -1666,7 +1712,7 @@ class AndroidTVDevice:
         Dùng để mở mặt VOD native một cách xác định cho mission settings dialog
         (KL8 Task 12 — mặt VOD trước đây không có lối vào xác định)."""
         sh(f"{self.adb} shell am start -n {self.pkg}/.MainActivity --es open vodplayer")
-        self.action_history.append("LAUNCH_VOD_PLAYER")
+        self._record_action("LAUNCH_VOD_PLAYER")
 
     def launch_sport_player(self):
         """Khởi chạy PlayerActivity mặt SPORTS với trận live THẬT đầu tiên qua
@@ -1675,21 +1721,34 @@ class AndroidTVDevice:
         mission F66a (P0-4): mặt SPORTS trước đây chỉ tới được khi AI tự bấm
         vào card trận — run 42963719447 chỉ mở được 1 bước rồi rời ngay."""
         sh(f"{self.adb} shell am start -n {self.pkg}/.MainActivity --es open player")
-        self.action_history.append("LAUNCH_SPORT_PLAYER")
+        self._record_action("LAUNCH_SPORT_PLAYER")
 
     def launch_iptv_player(self):
-        """Mở PlayerActivity IPTV bằng UI (không có deep-link mở thẳng player
-        IPTV): sang tab Truyền hình, DOWN vào lưới kênh, ENTER mở phát kênh
-        đầu tiên (kênh hero hoặc card đầu lưới đều mở PlayerActivity IPTV).
-        Dùng cho mission F66b/F66c (fix loop 2) — trước đây player IPTV chỉ
-        tới được khi AI tự bấm vào kênh trên lưới."""
+        """Mở PlayerActivity IPTV bằng UI sau khi nguồn M3U test đã được seed
+        (qa-suite.yml: http.server 8765 + adb reverse + iptv_sources.xml).
+        Chờ lưới kênh (cardIptvRoot) nạp xong, đưa focus vào thẻ kênh đầu tiên
+        rồi mới bấm ENTER — tránh bấm nhầm vào nút Thêm nguồn / empty retry."""
         self.switch_tab(2)
-        time.sleep(3.0)
-        self.send_key("DPAD_DOWN")
-        time.sleep(0.5)
-        self.send_key("ENTER")
-        time.sleep(4.0)
-        self.action_history.append("LAUNCH_IPTV_PLAYER")
+        deadline = time.time() + 18.0
+        state = {}
+        while time.time() < deadline:
+            time.sleep(1.5)
+            state = self.dump_ui_state()
+            ids = {(n.get("id") or "").lower() for n in (state.get("focusable_nodes") or [])}
+            if "cardiptvroot" in ids:
+                break
+        focused = (state.get("focused_sig") or "").lower()
+        for _ in range(4):
+            if "cardiptvroot" in focused:
+                break
+            self.send_key("DPAD_DOWN")
+            time.sleep(0.6)
+            state = self.dump_ui_state()
+            focused = (state.get("focused_sig") or "").lower()
+        if "cardiptvroot" in focused:
+            self.send_key("ENTER")
+            time.sleep(4.0)
+        self._record_action("LAUNCH_IPTV_PLAYER")
 
     def get_pss_memory_mb(self):
         """Đo tổng lượng bộ nhớ RAM PSS (MB) của ứng dụng."""
@@ -1791,6 +1850,7 @@ class AndroidTVDevice:
             # phải render trang <video> tối thiểu, không phải loadUrl trần).
             "has_webview": "WebView" in xml_text,
             "focusable_count": len(focusable_nodes),
+            "focusable_nodes": focusable_nodes,
             "all_visible_texts": all_visible_texts,
             "has_dialog": has_dialog,
             "selected_ids": selected_ids,
@@ -1846,8 +1906,38 @@ class AndroidTVDevice:
                         x1, y1, x2, y2 = map(int, m_b[:4])
                         if s3[2] in ("DPAD_LEFT", "LEFT") and x1 < 350:
                             is_edge_bump = True
-                        elif s3[2] in ("DPAD_RIGHT", "RIGHT") and x2 > 1350:
-                            is_edge_bump = True
+                        elif s3[2] in ("DPAD_RIGHT", "RIGHT"):
+                            if x2 > 1350:
+                                is_edge_bump = True
+                            elif (1920 - x2) >= max(160, (x2 - x1) // 2):
+                                # Hàng ngang chỉ có 1 thẻ (hoặc thẻ cuối bên trái):
+                                # miễn trừ CHỈ KHI không còn node focusable nào khác
+                                # nằm bên phải trong cùng dải Y. Nếu vẫn có sibling
+                                # bên phải mà bấm DPAD_RIGHT >=2 lần không đổi focus
+                                # thì vẫn bắt Focus Trap như thường.
+                                has_right_sibling = False
+                                cur_h = max(1, y2 - y1)
+                                for fn in (ui_state.get("focusable_nodes") or []):
+                                    if fn.get("focused"):
+                                        continue
+                                    fb = fn.get("bounds") or ""
+                                    mf = re.findall(r"-?\d+", fb)
+                                    if len(mf) < 4:
+                                        continue
+                                    nx1, ny1, nx2, ny2 = map(int, mf[:4])
+                                    if (nx2 - nx1) <= 2 or (ny2 - ny1) <= 2:
+                                        continue
+                                    if (nx1, ny1, nx2, ny2) == (x1, y1, x2, y2):
+                                        continue
+                                    if nx1 <= x1 and ny1 <= y1 and nx2 >= x2 and ny2 >= y2:
+                                        continue
+                                    overlap_y = min(y2, ny2) - max(y1, ny1)
+                                    min_h = max(1, min(cur_h, ny2 - ny1))
+                                    if nx1 >= x2 - 20 and overlap_y > 0.3 * min_h:
+                                        has_right_sibling = True
+                                        break
+                                if not has_right_sibling:
+                                    is_edge_bump = True
                         elif s3[2] in ("DPAD_UP", "UP") and y1 < 200:
                             is_edge_bump = True
                         elif s3[2] in ("DPAD_DOWN", "DOWN") and y2 > 880:
@@ -2158,11 +2248,11 @@ class QAMission:
         #   rơi vào một nút điều khiển sau DPAD_DOWN. KHÔNG gate trên
         #   btnWebSpeed — nút đó chỉ hiện khi probe pass, thuộc F47.
         # - requires_speed_probe (F47, review webplayer vòng 2): probe tốc độ
-        #   phải pass — chứng minh bằng btnWebSpeed VISIBLE (nút GONE by
-        #   design khi probe fail) + set-and-read-back NẾU mission đã bấm OK
-        #   trên nút Tốc độ (nhãn sau set phải đổi sang tốc độ mới). Hai gate
-        #   F63/F47 RIÊNG: probe fail không bao giờ báo thành "OSD không mở",
-        #   OSD hỏng không bao giờ trông như đã sửa.
+        #   phải pass — chứng minh bằng btnSpeed VISIBLE + set-and-read-back
+        #   NẾU mission đã bấm OK trên nút Tốc độ (nhãn sau set phải đổi
+        #   sang tốc độ mới). Hai gate F63/F47 RIÊNG: probe fail không bao
+        #   giờ báo thành "OSD không mở", OSD hỏng không bao giờ trông như
+        #   đã sửa.
         # - allow_not_testable: mission được kết thúc NOT TESTABLE (không pass,
         #   không fail) khi dữ liệu live không có trạng thái cần kiểm.
         # - evidence: cờ/bằng chứng do runner + reflex ghi trong lúc chạy
@@ -2209,13 +2299,12 @@ class AutonomousQASuite:
         self.action_history = self.device.action_history
 
         self.ALL_TABS = {
-            0: "Tab 0: Trực tiếp (Live - ColaTV/Gà Vàng/Khán Đài/Socolive)",
-            1: "Tab 1: Lịch đấu (Schedule - Lịch phát sóng các ngày)",
-            2: "Tab 2: Truyền hình (IPTV - TV360 HLS, VTV, HTV, Hero Preview, Lưới 5 cột)",
+            0: "Tab 0: Thể thao (Live & Lịch đấu — đã hợp nhất Tab 1)",
+            2: "Tab 2: Truyền hình (IPTV - Nguồn M3U, Hero Preview, Lưới kênh)",
             3: "Tab 3: Tìm kiếm (Search - Ô nhập từ khóa & Danh sách kết quả)",
             4: "Tab 4: Cài đặt (Settings - Cập nhật & cấu hình server)",
-            5: "Tab 5: Kho Phim (NguonC - Phim mới, Phim bộ, Phim lẻ, Anime)",
-            6: "Tab 6: Trang Chủ (Home - Billboard 60% + 6 hàng)"
+            5: "Tab 5: Kho Phim (KKPhim/NguonC - Phim mới, Phim bộ, Phim lẻ, Anime)",
+            6: "Tab 6: Trang Chủ / Hub (3 cổng: Thể thao, Rạp phim, Truyền hình)"
         }
         self.tested_tabs = set()
 
@@ -2257,13 +2346,13 @@ class AutonomousQASuite:
             ),
             QAMission(
                 "MISSION_SPORT_PLAYER_BOTTOM_ROW",
-                "Player Thể Thao: Hàng Dưới \"Về trực tiếp\" / \"TRỰC TIẾP\" (P0-4, F66a)",
-                "Mission CÓ ĐỊNH HƯỚNG (F66a): harness mở PlayerActivity mặt SPORTS bằng deep-link open=player TRƯỚC vòng AI (trận live Socolive thật đầu tiên — mặt SPORTS trước đây chỉ tới được khi AI tự bấm vào card trận, run 42963719447 chỉ mở được 1 bước rồi rời ngay, step_043 lại mất screenshot). Từ trong player: chờ tải, mở OSD bằng DPAD_DOWN, VERIFY_STREAM chứng minh video chuyển động, di chuyển dọc hàng dưới để OSD + hàng seek hiện đủ trên screenshot. CỬA CỨNG: mission FAIL nếu hàng dưới (liveProgressBar/tvSeekTotal) không bao giờ vào UI dump.",
-                "Hàng dưới của player thể thao hiện đủ trên màn hình (seek bar live + nhãn TRỰC TIẾP hoặc nút Về trực tiếp), có screenshot bắt được trọn hàng, video live chuyển động. Hàng dưới đã vào được UI dump (bắt buộc — không vào được là FAIL, không phải pass).",
+                "Player Thể Thao: Thanh Điều Khiển TV Live (P0-4, F66a)",
+                "Mission CÓ ĐỊNH HƯỚNG (F66a): harness mở PlayerActivity mặt SPORTS bằng deep-link open=player TRƯỚC vòng AI (trận live Socolive thật đầu tiên). Từ trong player: chờ tải, mở OSD bằng DPAD_DOWN, VERIFY_STREAM chứng minh video chuyển động, di chuyển dọc thanh điều khiển để OSD hiện đủ trên screenshot. CỬA CỨNG: mission FAIL nếu thiếu qualityBtn, sportsSourceBtn hoặc playerSub chứa 'Trực tiếp' trong UI dump khi đang ở PlayerActivity.",
+                "Thanh điều khiển PlayerActivity TV Live hiện đủ trên màn hình (qualityBtn, sportsSourceBtn, và playerSub chứa 'Trực tiếp'), có screenshot bắt được trọn thanh, video live chuyển động.",
                 max_steps=10,
                 directed_launch="LAUNCH_SPORT_PLAYER_DIRECTED",
                 required_activity="PlayerActivity",
-                required_ui_markers=["liveprogressbar", "tvseektotal"]
+                required_ui_markers=["qualitybtn", "sportssourcebtn"]
             ),
             QAMission(
                 "MISSION_HOME_BILLBOARD_6_ROWS",
@@ -2274,9 +2363,9 @@ class AutonomousQASuite:
             ),
             QAMission(
                 "MISSION_SCHEDULE_EPG_AND_FIXTURE_TAP",
-                "Lịch Thi Đấu EPG Đa Ngày & Chạm Trận Đấu (Schedule Tap & Detail)",
-                "Chuyển sang Tab Lịch đấu (Tab 1), duyệt lịch theo ngày, click trận kiểm tra onFixtureTap và xử lý trạng thái trận.",
-                "Lịch đấu phân chia theo ngày rõ ràng, sự kiện bấm trận phản hồi đúng.",
+                "Thể Thao & Lịch Thi Đấu (Tab 0 — đã hợp nhất Tab 1)",
+                "Chuyển sang Cổng Thể thao (Tab 0 — MainActivity hợp nhất Tab 1 vào SPORTS), duyệt trận/lịch theo ngày, click trận kiểm tra xử lý trạng thái trận.",
+                "Điều hướng đúng về Tab 0 Thể thao, danh sách trận/lịch hiển thị và bấm trận phản hồi đúng.",
                 max_steps=6
             ),
             QAMission(
@@ -2343,7 +2432,7 @@ class AutonomousQASuite:
             QAMission(
                 "MISSION_FINISHED_MATCH_SCORES",
                 "Trận Đã Kết Thúc: Tỉ Số Ảo Hiện VS, Tỉ Số 2:8 Ghi Nhận (F66 item 7)",
-                "Mission CÓ ĐỊNH HƯỚNG (F66 item 7 — negative controls): harness sang tab Lịch đấu (LAUNCH_FINISHED_MATCH_TAB) TRƯỚC vòng AI — tìm trong dữ liệu live một trận ĐÃ KẾT THÚC (badge KẾT THÚC ở dòng lịch / KT ở thẻ trận, không phải trận live hay sắp đá). Từ danh sách: duyệt các dòng lịch tìm trận kết thúc, bấm OK vào dòng trận đã xong (app phải báo 'Trận đấu đã kết thúc', không mở picker phòng), sang tab Thể thao soi thẻ trận/hero của trận đã xong và ghi lại mọi chuỗi tỉ số hiện trên màn hình. CỬA CỨNG: (1) không thấy trận kết thúc nào suốt mission → NOT TESTABLE (không pass, không fail); (2) tỉ số phi thực tế (một bên > 9 hoặc tổng > 12, vd 13 : 8) KHÔNG BAO GIỜ được hiện số thô — phải hiện 'VS' — thấy số thô là FAIL. Bằng chứng thêm (KHÔNG phải cửa fail): tỉ số 2:8 nếu có trong dữ liệu thì ghi nhận '2 : 8' (score_2_8_seen) — thẻ trận đã xong luôn hiện VS, hero mới hiện tỉ số nên không bắt được thì chỉ là bằng chứng thiếu, không FAIL mission. Bóng rổ (NBA) miễn trừ luật bóng đá (điểm thật 90:99/35:53 hiện hợp lệ trên thẻ/hero). Đây là nửa on-screen của hai gate đã chứng minh ở unit level (ScorePlumbingTest).",
+                "Mission CÓ ĐỊNH HƯỚNG (F66 item 7 — negative controls): harness sang Cổng Thể thao (Tab 0, nơi đã hợp nhất Lịch đấu) TRƯỚC vòng AI — tìm trong dữ liệu live một trận ĐÃ KẾT THÚC (badge KẾT THÚC ở dòng lịch / KT ở thẻ trận, không phải trận live hay sắp đá). Từ danh sách: duyệt các dòng lịch/thẻ trận tìm trận kết thúc, bấm OK vào dòng trận đã xong (app phải báo 'Trận đấu đã kết thúc', không mở picker phòng), soi thẻ trận/hero của trận đã xong và ghi lại mọi chuỗi tỉ số hiện trên màn hình. CỬA CỨNG: (1) không thấy trận kết thúc nào suốt mission → NOT TESTABLE (không pass, không fail); (2) tỉ số phi thực tế (một bên > 9 hoặc tổng > 12, vd 13 : 8) KHÔNG BAO GIỜ được hiện số thô — phải hiện 'VS' — thấy số thô là FAIL. Bằng chứng thêm (KHÔNG phải cửa fail): tỉ số 2:8 nếu có trong dữ liệu thì ghi nhận '2 : 8' (score_2_8_seen) — thẻ trận đã xong luôn hiện VS, hero mới hiện tỉ số nên không bắt được thì chỉ là bằng chứng thiếu, không FAIL mission. Bóng rổ (NBA) miễn trừ luật bóng đá (điểm thật 90:99/35:53 hiện hợp lệ trên thẻ/hero). Đây là nửa on-screen của hai gate đã chứng minh ở unit level (ScorePlumbingTest).",
                 "Tìm được trận đã kết thúc trong dữ liệu live; không có tỉ số phi thực tế nào hiện số thô trên màn hình (đều hiện VS); tỉ số 2:8 nếu có thì ghi nhận '2 : 8' (bằng chứng, không phải cửa fail). Không có trận kết thúc → NOT TESTABLE (không pass, không fail).",
                 max_steps=10,
                 directed_launch="LAUNCH_FINISHED_MATCH_TAB",
@@ -2352,9 +2441,9 @@ class AutonomousQASuite:
             QAMission(
                 "MISSION_VOD_PLAYER_SEEK_AND_RESUME",
                 "Trình Phát Web (WebPlayerActivity), Tua D-pad JS & Hàng Tiếp Tục Xem",
-                "Khởi chạy WebPlayerActivity bằng deep-link open=webplayer (phim embed THẬT từ API, KHÔNG dùng URL giả), kiểm tra WebView tải trang embed, test tua thời gian D-pad Trái/Phải qua JS, toggle Play/Pause, thoát player và kiểm tra vị trí xem dở được lưu vào hàng Tiếp Tục Xem của Kho Phim. CỬA CỨNG: harness mở WebPlayer bằng deep-link TRƯỚC vòng AI; mission FAIL nếu activity không bao giờ thành WebPlayerActivity. Gate F63/F47 TÁCH RIÊNG (review webplayer vòng 2): F63 — OSD phải mở (nút điều khiển OSD + focus vào nút sau DPAD_DOWN); F47 — probe tốc độ phải pass (nút Tốc độ hiện; mission này không bấm set nên chỉ xét nút hiện). Quan sát thêm: dwell ~10s sau DPAD_DOWN, màn hình lúc vào player dưới force_web.",
-                "Tua WebPlayer mượt mà qua JS, lưu tiến độ chuẩn xác vào hàng Tiếp Tục Xem. WebPlayerActivity đã vào được (bắt buộc — không vào được là FAIL, không phải pass).",
-                max_steps=10,
+                "Khởi chạy WebPlayerActivity bằng deep-link open=webplayer (phim embed THẬT từ API, KHÔNG dùng URL giả), kiểm tra WebView tải trang embed, test tua thời gian D-pad Trái/Phải qua JS, toggle Play/Pause, điều hướng tới nút tốc độ thật (btnSpeed) và bấm OK kiểm tra đổi nhãn (vd 1x → 1.25x), thoát player và kiểm tra vị trí xem dở được lưu vào hàng Tiếp Tục Xem của Kho Phim. CỬA CỨNG: harness mở WebPlayer bằng deep-link TRƯỚC vòng AI; mission FAIL nếu activity không bao giờ thành WebPlayerActivity. Gate F63/F47 TÁCH RIÊNG: F63 — OSD phải mở (nút điều khiển OSD + focus vào nút sau DPAD_DOWN); F47 — nút btnSpeed phải hiện VÀ nếu đã bấm OK set thì nhãn phải đổi (read-back).",
+                "Tua WebPlayer mượt mà qua JS, nút btnSpeed hiện và đổi nhãn khi bấm OK, lưu tiến độ chuẩn xác vào hàng Tiếp Tục Xem. WebPlayerActivity đã vào được (bắt buộc — không vào được là FAIL, không phải pass).",
+                max_steps=16,
                 directed_launch="LAUNCH_WEB_PLAYER",
                 required_activity="WebPlayerActivity",
                 requires_web_osd=True,
@@ -2416,37 +2505,57 @@ class AutonomousQASuite:
         self.start_time = 0
 
     # KL8 fix loop 1 (P0-2): map nav id -> tab (MainActivity.setupNav).
+    # Tab 1 (Lịch đấu) đã hợp nhất vào Tab 0 (Thể thao).
     NAV_ID_TO_TAB = {
-        "nav_home": 6, "nav_live": 0, "nav_schedule": 1, "nav_iptv": 2,
-        "nav_search": 3, "nav_settings": 4, "nav_phim": 5,
+        "nav_home": 6, "nav_hub": 6, "nav_live": 0, "nav_schedule": 0,
+        "nav_iptv": 2, "nav_search": 3, "nav_settings": 4, "nav_phim": 5,
     }
-    # Từ khóa fallback khi nav không có trong dump. Tab 6 là Trang Chủ
-    # (HomeHubFragment: heroFilmPlay/billboard + 6 hàng) — Cổng Chọn 3 Card
-    # đã bị Task 4 xóa nên từ khóa cũ ("cổng chọn", "cardsports"...) không
-    # còn khớp gì và từng khiến detector rơi nhầm về tab 5.
+    # Từ khóa fallback khi nav-selected không có trong dump.
+    # Đặt ID đặc trưng của Search (3), Settings (4) và Hub (6) lên TRƯỚC
+    # Phim (5) / IPTV (2) / Thể thao (0) vì:
+    # - Hub có cardPhim ("Rạp phim", "Phim lẻ, phim bộ và anime"), cardIptv,
+    #   btnHubSettings ("Cài đặt").
+    # - Search có rvSearchFilms (chứa "phim") và kênh gợi ý VTV/HTV.
+    # Dùng word boundary \b cho ID ngắn (cardiptv, settingslist) để tránh khớp
+    # nhầm cardIptvRoot (lưới IPTV) hay settingsListContainer (dialog player).
     TAB_KEYWORDS = [
-        (6, ["herofilmplay", "herofilmsave", "homebillboard", "heropager"]),
-        (5, ["phim", "nguonc", "btnheroplay", "apple pill", "phim bộ", "phim lẻ", "tiếp tục xem", "rạp phim tại gia"]),
-        (4, ["settingslist", "cài đặt", "chất lượng video", "báo lỗi"]),
-        (3, ["searchinput", "resultlist", "tìm kiếm"]),
-        (2, ["iptv", "kênh tv", "channel", "vtv", "htv"]),
-        (1, ["schedlist", "schedcard", "lịch thi đấu", "hôm nay", "ngày mai"]),
-        (0, ["livelist", "cardroot", "socolive", "colatv", "gà vàng", "khán đài", "trực tiếp"])
+        (3, ["searchinput", "searchleftpane", "searchrightpane", "tvsearchempty", "resultlist", "btnvoicesearch", "tìm kiếm bằng giọng nói"]),
+        (4, ["settingsheader", "settingsroot", "settingslist", "điều khiển bằng điện thoại", "hình ảnh & âm thanh", "dọn bộ nhớ đệm", "liên hệ & báo lỗi", "chất lượng hình"]),
+        (6, ["btnhubsearch", "btnhubsettings", "hubheaderbar", "hubcontentroot", "portalcontainer", "cardsports", "cardphim", "cardiptv", "xem thể thao", "khám phá phim", "chọn kênh"]),
+        (5, ["kho phim", "btnphimquicksearch", "btnphimbackhub", "phimfilterlist", "phimmainlist", "nguonc", "btnheroplay", "apple pill", "phim mới", "chiếu rạp", "phim bộ", "phim lẻ", "tiếp tục xem", "rạp phim tại gia"]),
+        (2, ["btniptvbackhub", "btniptvaddcustom", "btniptvmanagesources", "iptvgrouplist", "iptvgrid", "iptv", "kênh tv", "channel", "vtv", "htv"]),
+        (3, ["tìm kiếm"]),
+        (0, ["liveportalroot", "livelist", "cardroot", "schedlist", "schedcard", "socolive", "colatv", "gà vàng", "khán đài", "trực tiếp", "lịch thi đấu"]),
     ]
 
-    def _detect_tab_index(self, ui_state):
+    def _detect_tab_index(self, ui_state, cur_act=""):
         """Xác định tab đang hiển thị từ UI dump: ưu tiên trạng thái selected
         của nav (showTab đặt isSelected — chính xác), fallback về từ khóa nội
-        dung. Trả về None khi không xác định được (VD đang ở player)."""
+        dung. Trả về None khi đang ở ngoài MainActivity (VD player) hoặc
+        không xác định được."""
+        if cur_act and "MainActivity" not in cur_act:
+            return None
         for r_id in (ui_state.get("selected_ids") or []):
             if r_id in self.NAV_ID_TO_TAB:
                 return self.NAV_ID_TO_TAB[r_id]
         visible_ids = " ".join(r_id for r_id, _ in (ui_state.get("all_visible_texts") or []))
+        focusable_ids = " ".join((n.get("id") or "") for n in (ui_state.get("focusable_nodes") or []))
         summary_text = (ui_state.get("ui_summary", "") + " " + ui_state.get("focused_sig", "")
-                        + " " + ui_state.get("focused_text", "") + " " + visible_ids).lower()
+                        + " " + ui_state.get("focused_text", "") + " " + visible_ids
+                        + " " + focusable_ids).lower()
+        exact_ids = {
+            r_id.lower() for r_id, _ in (ui_state.get("all_visible_texts") or []) if r_id
+        } | {
+            (n.get("id") or "").lower() for n in (ui_state.get("focusable_nodes") or []) if n.get("id")
+        }
+        boundary_only = {"cardiptv", "settingslist"}
         for t_idx, kws in self.TAB_KEYWORDS:
-            if any(k in summary_text for k in kws):
-                return t_idx
+            for k in kws:
+                if k in boundary_only:
+                    if k in exact_ids or re.search(rf"\b{re.escape(k)}\b", summary_text):
+                        return t_idx
+                elif k in summary_text:
+                    return t_idx
         return None
 
     def _run_directed_launch(self, mission):
@@ -2478,11 +2587,9 @@ class AutonomousQASuite:
             self.device.switch_tab(5)
             time.sleep(2.0)
         elif mission.directed_launch == "LAUNCH_FINISHED_MATCH_TAB":
-            # KL8 fix loop 2 (F66 item 7): sang tab Lịch đấu trước vòng AI —
-            # dòng lịch là nơi chắc chắn nhất thấy trận đã kết thúc (badge
-            # "KẾT THÚC"; thẻ trận ở tab Thể thao chỉ còn "KT" + "VS" vì thẻ
-            # đã xong không ghi tỉ số cuối lên thẻ).
-            self.device.switch_tab(1)
+            # KL8 fix loop 2 (F66 item 7): sang Cổng Thể thao (Tab 0 — Tab 1
+            # Lịch đấu đã hợp nhất vào Thể thao) trước vòng AI.
+            self.device.switch_tab(0)
             time.sleep(2.0)
         else:
             return True
@@ -2499,16 +2606,15 @@ class AutonomousQASuite:
         return False
 
     # KL8 fix loop 2 (F63/F47 tách gate, review webplayer vòng 2): các nút
-    # chrome OSD của WebPlayer (activity_web_player.xml, lowercase để so
-    # với blob). Thanh dưới webControlBar: PrevEp/SeekBack/PlayPause/
-    # SeekFwd/NextEp/Episodes/Speed; OSD trên playerTopOsd: btnBack.
-    # Container webControlBar/playerTopOsd KHÔNG focusable, không có text
-    # nên không bao giờ xuất hiện trong dump — gate F63 trên nút, không
-    # gate trên container. DPAD_DOWN khi focus kẹt ở WebView thì showOsd()
-    # + focus về btnWebPlayPause (WebPlayerActivity.dispatchKeyEvent).
+    # chrome OSD thật của WebPlayer (activity_web_player.xml, lowercase).
+    # Thanh dưới webOsdBottomBar: PlayPause/Rewind10/Forward10/SkipIntro/
+    # Episodes/NextEpisode/ServerSwitch/Speed/WebSettings; trên: btnBack.
+    # Container không focusable, không có text nên không bao giờ xuất hiện
+    # trong dump — gate F63 trên nút điều khiển thật, không gate container.
     _WEB_OSD_CONTROLS = frozenset({
-        "btnwebplaypause", "btnwebseekback", "btnwebseekfwd",
-        "btnwebprevep", "btnwebnextep", "btnwebepisodes", "btnwebspeed",
+        "btnwebplaypause", "btnrewind10", "btnforward10",
+        "btnskipintro", "btnepisodes", "btnnextepisode",
+        "btnserverswitch", "btnspeed", "btnwebsettings",
         "btnback",
     })
 
@@ -2524,18 +2630,23 @@ class AutonomousQASuite:
         blob += " " + (ui_state.get("focused_sig") or "").lower()
         newly = set()
         for mk in mission.required_ui_markers:
+            if mission.name == "MISSION_SPORT_PLAYER_BOTTOM_ROW" and "PlayerActivity" not in cur_act:
+                continue
             if mk in blob and mk not in mission.markers_seen:
                 mission.markers_seen.add(mk)
                 newly.add(mk)
         ev = mission.evidence
-        # F66a: nhãn live của hàng dưới sport — ghi nhận để làm rõ bằng
-        # chứng, KHÔNG phải cửa fail (luồng seekable vẫn hiện hàng nhưng
-        # nhãn là thời lượng thay vì "TRỰC TIẾP").
-        if mission.name == "MISSION_SPORT_PLAYER_BOTTOM_ROW":
-            for _r, t in texts:
+        # F66a: chứng minh PlayerActivity TV Live đang mở: playerSub chứa
+        # "Trực tiếp" (PlayerActivity.kt:1401-1413 luôn ghép R.string.sports_live_text
+        # ở mode SPORTS, khác VOD/IPTV).
+        if mission.name == "MISSION_SPORT_PLAYER_BOTTOM_ROW" and "PlayerActivity" in cur_act:
+            for r_id, t in texts:
                 tl = (t or "").strip().lower()
-                if tl == "trực tiếp":
-                    ev["sport_live_label_seen"] = True
+                if (r_id or "").lower() == "playersub" and "trực tiếp" in tl:
+                    if not ev.get("sport_live_label_seen"):
+                        ev["sport_live_label_seen"] = True
+                        ev["sport_live_sub_text"] = (t or "").strip()
+                        newly.add("playersub_live")
                 elif tl == "về trực tiếp":
                     ev["sport_live_label_seen"] = True
                     ev["sport_golive_seen"] = True
@@ -2672,10 +2783,12 @@ class AutonomousQASuite:
                 ev["webplayer_entry_error"] = "btnwebretry" in blob
             osd_controls_here = [c for c in self._WEB_OSD_CONTROLS if c in blob]
             osd_focused = next((c for c in self._WEB_OSD_CONTROLS if c in focused), None)
-            if "btnwebspeed" in blob:
+            if (any((r or "").lower() == "btnspeed" for r, _ in texts)
+                    or re.search(r"\bbtnspeed\b", focused)
+                    or re.search(r"\bbtnspeed\b", (ui_state.get("ui_summary") or "").lower())):
                 ev["web_speed_btn_seen"] = True
             speed_label = next(
-                (t for r, t in texts if (r or "").lower() == "btnwebspeed"), None
+                (t for r, t in texts if (r or "").lower() == "btnspeed"), None
             )
             if speed_label is not None:
                 ev["speed_label_last"] = speed_label
@@ -2710,7 +2823,7 @@ class AutonomousQASuite:
                     newly.add("web_osd")
             if last == ("KEY", "OK") and not ev.get("speed_set_attempted"):
                 prev_focus = (ev.get("prev_focused_sig") or "").lower()
-                if "btnwebspeed" in prev_focus:
+                if re.search(r"\bbtnspeed\b", prev_focus):
                     ev["speed_set_attempted"] = True
                     ev["speed_label_before"] = ev.get("speed_label_last_before_ok") or ev.get("speed_label_last")
                     if speed_label is not None and speed_label != ev.get("speed_label_before"):
@@ -2765,6 +2878,16 @@ class AutonomousQASuite:
                 "suggestion": f"Kiểm tra directed launch {mission.directed_launch} và đường mở trạng thái này."
             })
             return "fail", findings
+        if mission.name == "MISSION_SPORT_PLAYER_BOTTOM_ROW" and not mission.evidence.get("sport_live_label_seen"):
+            findings.append({
+                "area": mission.title,
+                "severity": "HIGH",
+                "issue": ("F66a: không thấy playerSub chứa 'Trực tiếp' trong PlayerActivity TV Live — "
+                          "chưa chứng minh được player thể thao live đang mở. Mission FAIL."),
+                "detail": f"markers_seen={sorted(mission.markers_seen)}, sport_live_sub_text={mission.evidence.get('sport_live_sub_text')!r}.",
+                "suggestion": "Kiểm tra updatePlayerHeaderLabels() trong PlayerActivity và directed launch LAUNCH_SPORT_PLAYER_DIRECTED."
+            })
+            return "fail", findings
         # F66c (review vòng 2): Mini-Guide chỉ pass khi tiêu đề panel
         # "Danh Sách Kênh" đã vào dump — bằng chứng duy nhất chứng minh
         # guide đã mở (panel channelSidebar không focusable, không có text
@@ -2802,11 +2925,10 @@ class AutonomousQASuite:
                 findings.append({
                     "area": mission.title,
                     "severity": "HIGH",
-                    "issue": ("F47: probe tốc độ KHÔNG pass — nút Tốc độ (btnWebSpeed) không bao giờ "
-                              "hiện trong WebPlayer (probe playbackRate fail nên nút GONE by design). "
-                              "OSD đã mở (F63 qua) — đây là lỗi probe, KHÔNG phải lỗi OSD."),
-                    "detail": "Gate trên btnWebSpeed VISIBLE + set-and-read-back; nút chỉ hiện khi probe qua.",
-                    "suggestion": "Kiểm tra probe playbackRate (set 1.25 + đọc lại) trong WebPlayerActivity (webplayer group, F47)."
+                    "issue": ("F47: không thấy nút Tốc độ (btnSpeed) trong WebPlayer UI dump. "
+                              "OSD đã mở (F63 qua) — đây là lỗi điều khiển tốc độ, KHÔNG phải lỗi OSD."),
+                    "detail": "Gate trên btnSpeed VISIBLE + set-and-read-back (nhãn đổi khi bấm OK).",
+                    "suggestion": "Kiểm tra hiển thị và focus của btnSpeed trong activity_web_player.xml / WebPlayerActivity."
                 })
                 return "fail", findings
             if ev.get("speed_set_attempted"):
@@ -2976,9 +3098,9 @@ class AutonomousQASuite:
                 is_playing, motion_delta = self.device.detect_video_motion(duration_sec=0.8, samples=2, is_player_context=is_player)
                 logcat_alerts = self.device.get_new_logcat_alerts()
 
-                # Tự động cập nhật tab đang hiển thị (KL8 fix loop 1, P0-2:
-                # _detect_tab_index ưu tiên nav-selected, fallback từ khóa).
-                current_tab_idx = self._detect_tab_index(ui_state)
+                # Tự động cập nhật tab đang hiển thị (chỉ tính khi ở MainActivity —
+                # tránh nhận nhầm qualityBtn/btnWebSettings="Cài đặt" trong player).
+                current_tab_idx = self._detect_tab_index(ui_state, cur_act)
                 if current_tab_idx is not None:
                     self.tested_tabs.add(current_tab_idx)
 
@@ -3102,9 +3224,9 @@ class AutonomousQASuite:
                     try:
                         t_idx = int(act_param)
                         self.device.switch_tab(t_idx)
-                        self.tested_tabs.add(t_idx)
+                        self.tested_tabs.add(0 if t_idx == 1 else t_idx)
                         time.sleep(1.2)
-                        print(f"      🔀 AI chủ động chuyển sang {self.ALL_TABS.get(t_idx, f'Tab {t_idx}')} để săn lỗi!", flush=True)
+                        print(f"      🔀 AI chủ động chuyển sang {self.ALL_TABS.get(0 if t_idx == 1 else t_idx, f'Tab {t_idx}')} để săn lỗi!", flush=True)
                     except Exception as e:
                         print(f"      ⚠️ Lỗi chuyển tab: {e}", flush=True)
                 elif act_type == "OPEN_MULTIVIEW":
@@ -3123,11 +3245,13 @@ class AutonomousQASuite:
                     self.device.input_text(act_param or "uefa")
                     time.sleep(0.8)
                 elif act_type == "WAIT":
+                    self.device.record_action("WAIT")
                     try:
                         time.sleep(float(act_param or "1.5"))
                     except ValueError:
                         time.sleep(1.0)
                 elif act_type == "VERIFY_STREAM":
+                    self.device.record_action("VERIFY_STREAM")
                     stream_ok, delta = self.device.detect_video_motion(duration_sec=1.5, samples=3, is_player_context=True)
                     if not stream_ok and "player" in self.device.current_activity().lower():
                         # Đệm xác thực 2 nhịp: chờ thêm 2.0s để luồng buffer xong trên CI rồi đo lại
@@ -3151,6 +3275,7 @@ class AutonomousQASuite:
                         self.device.send_key("DPAD_RIGHT")
                         time.sleep(0.7)
                     elif mission.required_activity and not mission.reached_required:
+                        self.device.record_action("COMPLETE_MISSION")
                         # KL8 fix loop 1 (P0-1): không cho tự kết thúc pass giả khi
                         # chưa từng tới activity đích của directed mission.
                         issue = (f"Mission tự kết thúc (COMPLETE_MISSION) khi chưa từng tới "
@@ -3168,6 +3293,7 @@ class AutonomousQASuite:
                         mission.failed = True
                         break
                     else:
+                        self.device.record_action("COMPLETE_MISSION")
                         # KL8 fix loop 2 (F66/F63): cửa cứng cuối mission —
                         # marker trạng thái / OSD chưa từng thấy thì FAIL (hoặc
                         # NOT TESTABLE), không cho tự kết thúc pass giả.
@@ -3244,8 +3370,9 @@ class AutonomousQASuite:
                     except (TypeError, ValueError):
                         target_idx = None
                     if target_idx is not None:
-                        detected_idx = self._detect_tab_index(post_ui)
-                        if detected_idx is not None and detected_idx != target_idx:
+                        expected_idx = 0 if target_idx == 1 else target_idx
+                        detected_idx = self._detect_tab_index(post_ui, self.device.current_activity())
+                        if detected_idx is not None and detected_idx != expected_idx:
                             # KL8 fix loop 1 (F51): máy chậm/lạnh có thể vẫn
                             # thấy tab cũ lúc dump sau 1.2s settle — dump lại
                             # một lần sau thêm 1.5s rồi mới kết luận fail.
@@ -3255,28 +3382,29 @@ class AutonomousQASuite:
                             # None (= không xác định được) thì không kết luận.
                             time.sleep(1.5)
                             post_ui = self.device.dump_ui_state()
-                            detected_idx = self._detect_tab_index(post_ui)
-                        if detected_idx is not None and detected_idx != target_idx:
+                            detected_idx = self._detect_tab_index(post_ui, self.device.current_activity())
+                        if detected_idx is not None and detected_idx != expected_idx:
                             issue = (f"SWITCH_TAB({target_idx}) không tới được tab đích: đang ở "
                                      f"{self.ALL_TABS.get(detected_idx, f'Tab {detected_idx}')} "
-                                     f"(yêu cầu {self.ALL_TABS.get(target_idx, f'Tab {target_idx}')}).")
+                                     f"(yêu cầu {self.ALL_TABS.get(expected_idx, f'Tab {expected_idx}')}).")
                             finding = {
                                 "area": "Điều hướng Tab",
                                 "severity": "HIGH",
                                 "issue": issue,
-                                "detail": f"Sau SWITCH_TAB({target_idx}), tab detector = {detected_idx} (nav-selected/fallback).",
-                                "suggestion": "Kiểm tra tab đích còn tồn tại không (VD Tab 6 Home Hub đã đổi thành Trang Chủ ở Task 4) và sửa mission dùng tab đó."
+                                "detail": f"Sau SWITCH_TAB({target_idx}), tab detector = {detected_idx} (expected {expected_idx}).",
+                                "suggestion": "Kiểm tra tab đích còn tồn tại không (Tab 1 đã hợp nhất vào Tab 0 Thể thao) và sửa mission dùng tab đó."
                             }
                             print(f"      🚨 {issue}", flush=True)
                             self.all_findings.append(finding)
                             mission.findings.append(finding)
                             mission.failed = True
-                            self.tested_tabs.discard(target_idx)
+                            self.tested_tabs.discard(expected_idx)
                             break
                 step_feedback = f"Hành động '{act_type} {act_param}' đã chạy xong. Focus hiện tại: '{post_ui.get('focused_text')}' ({post_ui.get('focused_sig')}), Activity: {self.device.current_activity()}"
                 self.brain.record_step_feedback(step_feedback)
 
-            if not mission.passed and not mission.failed and mission.steps_executed >= min(4, mission.max_steps):
+            if (not mission.passed and not mission.failed and not mission.not_testable
+                    and mission.steps_executed >= min(4, mission.max_steps)):
                 if mission.required_activity and not mission.reached_required:
                     # KL8 fix loop 1 (P0-1): chạy hết số bước mà không tới được
                     # activity đích thì không auto-pass (false pass).
@@ -3314,11 +3442,12 @@ class AutonomousQASuite:
             # mission để bảng checks đọc được (không chỉ "N bước thực thi").
             if mission.name == "MISSION_SPORT_PLAYER_BOTTOM_ROW":
                 shots = mission.evidence.get("marker_shots", {})
+                sub_txt = mission.evidence.get("sport_live_sub_text")
                 mission.result_detail = (
-                    "bottom row: " + (", ".join(sorted(shots.values())) if shots else "KHÔNG vào dump — FAIL")
-                    + ("; nhãn live TRỰC TIẾP/Về trực tiếp đã thấy"
+                    "TV live markers: " + (f"seen {sorted(mission.markers_seen)}, shots {', '.join(sorted(shots.values()))}" if shots else "KHÔNG vào dump — FAIL")
+                    + (f"; playerSub='{sub_txt}'"
                        if mission.evidence.get("sport_live_label_seen")
-                       else "; nhãn live TRỰC TIẾP/Về trực tiếp chưa thấy")
+                       else "; playerSub chứa 'Trực tiếp' chưa thấy")
                 )
             elif mission.name == "MISSION_IPTV_PLAYER_BACK_FOCUS":
                 back = mission.evidence.get("back_in_player") or {}
@@ -3354,7 +3483,7 @@ class AutonomousQASuite:
             elif mission.name == "MISSION_FINISHED_MATCH_SCORES":
                 ev = mission.evidence
                 if not ev.get("finished_found"):
-                    mission.result_detail = "trận đã kết thúc: KHÔNG thấy trong dữ liệu live — NOT TESTABLE"
+                    mission.result_detail = "trận đã kết thúc: KHÔNG thấy trong dữ liệu live"
                 else:
                     mission.result_detail = (
                         f"trận đã kết thúc: {ev.get('finished_label') or '?'}; "
@@ -3553,6 +3682,7 @@ class AutonomousQASuite:
                 "name": m.title,
                 "ok": m.passed,
                 "not_testable": m.not_testable,
+                "status": "NOT_TESTABLE" if m.not_testable else ("PASS" if m.passed else "FAIL"),
                 "detail": detail
             })
 
@@ -3569,8 +3699,9 @@ class AutonomousQASuite:
             "session_turns": self.brain.turn_counter,
             "session_messages_count": len(self.brain.session_messages),
             "checks_passed": passed_missions,
+            "checks_scored": scored_missions,
             "checks_total": total_missions,
-            "missions_passed": f"{passed_missions}/{total_missions}",
+            "missions_passed": f"{passed_missions}/{scored_missions}" + (f" (+{not_testable_count} NOT TESTABLE)" if not_testable_count else ""),
             "missions_not_testable": not_testable_count,
             "checks": checks_data,
             "findings": self.all_findings,

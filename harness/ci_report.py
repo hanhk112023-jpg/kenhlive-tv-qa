@@ -7,7 +7,10 @@ if not os.path.exists(p):
     print('::error::QA không tạo được report (emulator/crash sớm?)')
     sys.exit(1)
 r = json.load(open(p))
-print(f"### KênhLive QA: {r['score']}/100 · {r['checks_passed']}/{r['checks_total']} checks · {len(r['findings'])} findings")
+nt = r.get('missions_not_testable', 0)
+scored = r.get('checks_scored', r['checks_total'] - nt)
+nt_suffix = f" (+{nt} NOT TESTABLE)" if nt else ""
+print(f"### KênhLive QA: {r['score']}/100 · {r['checks_passed']}/{scored} checks{nt_suffix} · {len(r['findings'])} findings")
 
 # Hiển thị tóm tắt Session của AI QA nếu có
 sess = r.get('session')
@@ -51,7 +54,7 @@ for sm_path in ['qa_out/qa_session_summary.md', '/tmp/qa_report/qa_session_summa
             pass
 
 with open(os.environ.get('GITHUB_STEP_SUMMARY', '/dev/null'), 'w', encoding='utf-8') as s:
-    s.write(f"## KênhLive QA — **{r['score']}/100**\n\n{r['checks_passed']}/{r['checks_total']} checks pass · {len(r['findings'])} findings\n\n")
+    s.write(f"## KênhLive QA — **{r['score']}/100**\n\n{r['checks_passed']}/{scored} checks pass{nt_suffix} · {len(r['findings'])} findings\n\n")
     if video_summary_lines:
         s.write("### 🎬 Video Ghi Hình Toàn Bộ Quá Trình\n" + "\n".join(video_summary_lines) + "\n\n")
     order = {'CRITICAL': 0, 'HIGH': 1, 'MEDIUM': 2, 'LOW': 3, 'INFO': 4}

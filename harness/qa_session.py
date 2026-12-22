@@ -21,13 +21,12 @@ import uuid
 
 
 KENHLIVE_TABS = {
-    0: {"name": "Trực Tiếp (Live)", "icon": "⚽", "desc": "Socolive, ColaTV, Gà Vàng, Khán Đài"},
-    1: {"name": "Lịch Thi Đấu (Schedule)", "icon": "📅", "desc": "Lịch phát sóng và tỷ số thể thao"},
-    2: {"name": "Truyền Hình (IPTV)", "icon": "📺", "desc": "TV360 HLS, VTV, HTV, Lưới 5 cột"},
+    0: {"name": "Thể Thao (Live & Lịch)", "icon": "⚽", "desc": "Trực tiếp & Lịch đấu (đã hợp nhất Tab 1)"},
+    2: {"name": "Truyền Hình (IPTV)", "icon": "📺", "desc": "Nguồn M3U, Hero Preview, Lưới kênh"},
     3: {"name": "Tìm Kiếm (Search)", "icon": "🔍", "desc": "Tìm kiếm kênh, trận đấu, phim ảnh"},
     4: {"name": "Cài Đặt (Settings)", "icon": "⚙️", "desc": "Cấu hình ứng dụng, cập nhật OTA"},
-    5: {"name": "Kho Phim (NguonC)", "icon": "🎬", "desc": "Phim mới, Phim bộ, Phim lẻ, Anime"},
-    6: {"name": "Trang Chủ (Home)", "icon": "🏠", "desc": "Billboard 60% + 6 hàng nội dung"}
+    5: {"name": "Kho Phim (KKPhim/NguonC)", "icon": "🎬", "desc": "Phim mới, Phim bộ, Phim lẻ, Anime"},
+    6: {"name": "Trang Chủ / Hub", "icon": "🏠", "desc": "Cổng Hub 3 mục: Thể thao, Rạp phim, Truyền hình"}
 }
 
 REMOTE_KEY_ICONS = {
@@ -76,7 +75,7 @@ class QASession:
         # Trạng thái theo dõi
         self.global_step_counter = 0
         self.steps = []
-        self.tab_visits = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
+        self.tab_visits = {0: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0}
         self.dpad_key_counts = {}
         self.action_counts = {}
         self.video_motion_checks = []
@@ -138,7 +137,10 @@ class QASession:
         elif act_type == "SWITCH_TAB":
             try:
                 t_idx = int(act_param)
-                self.tab_visits[t_idx] = self.tab_visits.get(t_idx, 0) + 1
+                if t_idx == 1:
+                    t_idx = 0
+                if t_idx in self.tab_visits:
+                    self.tab_visits[t_idx] += 1
                 tab_info = KENHLIVE_TABS.get(t_idx, {"name": f"Tab {t_idx}", "icon": "🔀"})
                 key_icon = tab_info["icon"]
                 key_label = f"🔀 Chuyển {tab_info['icon']} {tab_info['name']}"
