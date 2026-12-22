@@ -1,9 +1,13 @@
 name: Remote UI E2E
 
-# Kiểm thử E2E thật trên emulator Android TV (1080p) & Phone (1080x2400):
-# chụp màn hình giao diện Obsidian Glass mới (Hub, Cài đặt, Hộp thoại QR,
-# Thể thao, Phim, IPTV, Tìm kiếm), kiểm chứng trực tiếp HTTP RemoteControlServer
-# chạy trong APK thật qua adb forward tcp:8899 và chụp giao diện remote mobile thật.
+# Kiểm thử E2E v2 trên emulator Android TV (1080p) & Phone (1080x2400):
+# - Giao diện Obsidian Glass mới (Hub, Cài đặt, Hộp thoại QR, Thể thao, Phim, IPTV, Tìm kiếm)
+# - Focus trap D-pad trong hộp thoại RemoteControlDialog (TV)
+# - Kiểm tra độ tương phản QR bitmap thật trên ảnh chụp
+# - Kiểm tra đổi mã PIN thu hồi session/PIN cũ
+# - Gửi lệnh HTTP thật tới RemoteControlServer trong APK & kiểm tra XML màn đích
+# - Tắt kết nối xác nhận server dừng hẳn
+# - Xuất báo cáo HTML trực quan (e2e_report.html) + GitHub Step Summary
 
 on:
   workflow_dispatch:
@@ -12,9 +16,21 @@ on:
         description: 'Ref của kenhlive-tv cần test (mặc định main)'
         required: false
         default: 'main'
+      device:
+        description: 'Thiết bị cần kiểm thử'
+        type: choice
+        options:
+          - both
+          - tv
+          - phone
+        default: both
 
 permissions:
   contents: read
+
+concurrency:
+  group: remote-ui-e2e-${{ inputs.app_ref || 'main' }}-${{ inputs.device || 'both' }}
+  cancel-in-progress: true
 
 jobs:
   build-apk:
@@ -50,6 +66,7 @@ jobs:
           retention-days: 3
 
   tv-e2e:
+    if: inputs.device == 'both' || inputs.device == 'tv' || inputs.device == ''
     needs: build-apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -59,15 +76,15 @@ jobs:
         with:
           name: e2e-debug-apk
           path: apk
-      - name: Install Playwright Chromium (optional live web remote shots)
+      - name: Install Pillow & Playwright Chromium
         run: |
-          python3 -m pip install --quiet playwright || true
+          python3 -m pip install --quiet pillow playwright || true
           python3 -m playwright install chromium || true
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Run TV E2E on Android TV emulator
+      - name: Run TV E2E v2 on Android TV emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -83,6 +100,7 @@ jobs:
           retention-days: 14
 
   phone-e2e:
+    if: inputs.device == 'both' || inputs.device == 'phone' || inputs.device == ''
     needs: build-apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -92,11 +110,13 @@ jobs:
         with:
           name: e2e-debug-apk
           path: apk
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow || true
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Run Phone E2E on Android Phone emulator
+      - name: Run Phone E2E v2 on Android Phone emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30

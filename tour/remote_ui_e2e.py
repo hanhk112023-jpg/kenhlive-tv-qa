@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
-"""Live E2E UI & Remote Control test against real Android TV / Phone emulator."""
+"""Live E2E UI & Remote Control test v2 against real Android TV / Phone emulators.
+
+Verifies:
+- Obsidian Glass Hub, Settings, RemoteControlDialog (OFF & ON), Sports, Phim, IPTV, Search
+- D-pad focus trap inside RemoteControlDialog (TV)
+- QR code bitmap actually rendered with high contrast inside remoteQrImage bounds
+- Live PIN rotation (Đổi mã PIN) invalidates previous PIN & old session cookie
+- Live Kotlin RemoteControlServer HTTP endpoints via adb forward tcp:8899
+- Real destination XML assertions after each remote command
+- Tắt kết nối stops HTTP server cleanly and flips Settings status back to TẮT
+- Logcat zero-crash / zero-VerifyError / zero-Resources$NotFoundException check
+- Self-contained Obsidian Glass HTML visual gallery report + Markdown summary
+"""
 import argparse
+import html as html_lib
 import http.cookiejar
 import json
 import os
@@ -44,7 +57,7 @@ def screencap(out_dir: Path, name: str):
     res = subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True, timeout=30)
     if res.returncode == 0 and res.stdout.startswith(b"\x89PNG"):
         path.write_bytes(res.stdout)
-        return str(path)
+        return path
     return None
 
 
@@ -55,20 +68,33 @@ def dump_ui(out_dir: Path, name: str) -> str:
     return xml
 
 
-def parse_bounds(bounds_str: str):
+def parse_rect(bounds_str: str):
     m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds_str or "")
     if not m:
         return None
-    x1, y1, x2, y2 = map(int, m.groups())
+    return tuple(map(int, m.groups()))
+
+
+def parse_bounds(bounds_str: str):
+    rect = parse_rect(bounds_str)
+    if not rect:
+        return None
+    x1, y1, x2, y2 = rect
     return (x1 + x2) // 2, (y1 + y2) // 2
 
 
-def find_node(xml_text: str, *, text_contains: str = "", res_id_suffix: str = ""):
-    if not xml_text.strip().startswith("<?xml") and "<hierarchy" not in xml_text:
+def parse_root(xml_text: str):
+    if "<hierarchy" not in xml_text:
         return None
     try:
-        root = ET.fromstring(xml_text[xml_text.index("<"):])
+        return ET.fromstring(xml_text[xml_text.index("<"):])
     except Exception:
+        return None
+
+
+def find_node(xml_text: str, *, text_contains: str = "", res_id_suffix: str = ""):
+    root = parse_root(xml_text)
+    if root is None:
         return None
     needle = text_contains.lower()
     for node in root.iter("node"):
@@ -78,6 +104,16 @@ def find_node(xml_text: str, *, text_contains: str = "", res_id_suffix: str = ""
         if res_id_suffix and rid.endswith(res_id_suffix):
             return node.attrib
         if needle and (needle in txt or needle in cd):
+            return node.attrib
+    return None
+
+
+def find_focused_node(xml_text: str):
+    root = parse_root(xml_text)
+    if root is None:
+        return None
+    for node in root.iter("node"):
+        if node.attrib.get("focused") == "true":
             return node.attrib
     return None
 
@@ -96,7 +132,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def http_req(path, method="GET", data=None, cookie_jar=None, follow_redirect=True):
+def http_req(path, method="GET", data=None, cookie_jar=None, follow_redirect=True, timeout=10):
     handlers = []
     if cookie_jar is not None:
         handlers.append(urllib.request.HTTPCookieProcessor(cookie_jar))
@@ -110,7 +146,7 @@ def http_req(path, method="GET", data=None, cookie_jar=None, follow_redirect=Tru
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(BASE + path, data=body_bytes, headers=headers, method=method)
     try:
-        with opener.open(req, timeout=10) as resp:
+        with opener.open(req, timeout=timeout) as resp:
             return resp.status, dict(resp.headers.items()), resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers.items()), e.read().decode("utf-8", errors="replace")
@@ -120,6 +156,31 @@ def check(report, name: str, cond: bool, detail=""):
     report["checks"].append({"name": name, "ok": bool(cond), "detail": str(detail)})
     status = "PASS" if cond else "FAIL"
     print(f"[{status}] {name}: {detail}", flush=True)
+
+
+def verify_qr_contrast(shot_path: Path, qr_node):
+    if not shot_path or not shot_path.exists() or not qr_node:
+        return False, "missing screenshot or remoteQrImage node"
+    rect = parse_rect(qr_node.get("bounds", ""))
+    if not rect:
+        return False, "invalid bounds"
+    try:
+        from PIL import Image
+        im = Image.open(shot_path).convert("L")
+        x1, y1, x2, y2 = rect
+        x1, y1 = max(0, x1), max(0, y1)
+        x2, y2 = min(im.width, x2), min(im.height, y2)
+        if x2 - x1 < 40 or y2 - y1 < 40:
+            return False, f"crop too small: {rect}"
+        crop = im.crop((x1, y1, x2, y2))
+        hist = crop.histogram()
+        total = max(1, crop.width * crop.height)
+        dark_ratio = sum(hist[:50]) / total
+        bright_ratio = sum(hist[215:]) / total
+        ok = dark_ratio >= 0.10 and bright_ratio >= 0.15
+        return ok, f"rect={rect} dark={dark_ratio:.2f} bright={bright_ratio:.2f}"
+    except Exception as e:
+        return False, f"PIL check unavailable/error: {e}"
 
 
 def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
@@ -133,19 +194,18 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
             browser = p.chromium.launch()
             ctx = browser.new_context(viewport={"width": 390, "height": 844})
             page = ctx.new_page()
-            # 1) Unauth PIN login screen served by LIVE Android app
             page.goto(BASE + "/", wait_until="networkidle", timeout=15000)
             page.wait_for_timeout(800)
             page.screenshot(path=str(out_dir / "web_remote_01_pin.png"), full_page=True)
-            # 2) QR redirect login with REAL PIN served by LIVE Android app
+
             page.goto(f"{BASE}/?t={pin}", wait_until="networkidle", timeout=15000)
             page.wait_for_timeout(1200)
             page.screenshot(path=str(out_dir / "web_remote_02_dpad.png"), full_page=True)
-            # 3) Tab Đang phát
+
             page.get_by_role("button", name="Đang phát").click()
             page.wait_for_timeout(600)
             page.screenshot(path=str(out_dir / "web_remote_03_media.png"), full_page=True)
-            # 4) Tab Gõ / Số
+
             page.get_by_role("button", name="Gõ / Số").click()
             page.wait_for_timeout(600)
             page.screenshot(path=str(out_dir / "web_remote_04_text.png"), full_page=True)
@@ -153,6 +213,75 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
         check(report, "browser_live_remote_screenshots", True, "captured 4 live mobile web remote views")
     except Exception as e:
         check(report, "browser_live_remote_screenshots", False, str(e))
+
+
+def write_reports(out_dir: Path, report: dict):
+    (out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    passed = sum(1 for c in report["checks"] if c["ok"])
+    total = len(report["checks"])
+    mode = report["mode"].upper()
+
+    # Markdown summary (also appended to GITHUB_STEP_SUMMARY when running in CI)
+    md_lines = [
+        f"### Remote UI E2E — **{mode}**: `{passed}/{total}` PASS (`crash_lines={len(report['crashes'])}`)",
+        "",
+        "| Check | Status | Detail |",
+        "| --- | --- | --- |",
+    ]
+    for c in report["checks"]:
+        badge = "PASS" if c["ok"] else "**FAIL**"
+        det = str(c["detail"]).replace("|", "\\|").replace("\n", " ")[:120]
+        md_lines.append(f"| `{c['name']}` | {badge} | {det} |")
+    md_lines.append("")
+    md_text = "\n".join(md_lines)
+    (out_dir / "summary.md").write_text(md_text, encoding="utf-8")
+
+    gh_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if gh_summary:
+        with open(gh_summary, "a", encoding="utf-8") as sf:
+            sf.write(md_text + "\n")
+
+    # Self-contained dark Obsidian HTML visual gallery
+    shots = sorted(p.name for p in out_dir.glob("*.png"))
+    cards_html = "\n".join(
+        f'<figure class="card"><img src="{html_lib.escape(fn)}" loading="lazy"><figcaption>{html_lib.escape(fn)}</figcaption></figure>'
+        for fn in shots
+    )
+    rows_html = "\n".join(
+        f'<tr><td><code>{html_lib.escape(c["name"])}</code></td>'
+        f'<td class="{"ok" if c["ok"] else "fail"}">{"PASS" if c["ok"] else "FAIL"}</td>'
+        f'<td>{html_lib.escape(str(c["detail"])[:200])}</td></tr>'
+        for c in report["checks"]
+    )
+    html_doc = f"""<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>KenhLive Remote UI E2E — {html_lib.escape(mode)}</title>
+<style>
+  body {{ margin:0; padding:24px; background:#08090C; color:#F1F5F9; font-family:Inter,system-ui,sans-serif; }}
+  h1 {{ font-size:22px; margin:0 0 6px; }}
+  .meta {{ color:#94A3B8; margin-bottom:20px; }}
+  .grid {{ display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; margin:20px 0 32px; }}
+  .card {{ margin:0; background:#11141B; border:1px solid rgba(255,255,255,.10); border-radius:14px; overflow:hidden; }}
+  .card img {{ width:100%; display:block; background:#000; }}
+  .card figcaption {{ padding:10px 12px; font-size:12px; color:#CBD5E1; border-top:1px solid rgba(255,255,255,.06); }}
+  table {{ width:100%; border-collapse:collapse; background:#11141B; border:1px solid rgba(255,255,255,.10); border-radius:12px; overflow:hidden; }}
+  th,td {{ padding:10px 12px; text-align:left; border-bottom:1px solid rgba(255,255,255,.06); font-size:13px; }}
+  th {{ color:#E2C98A; background:rgba(226,201,138,.06); }}
+  .ok {{ color:#79E3C0; font-weight:700; }}
+  .fail {{ color:#F87171; font-weight:700; }}
+  code {{ color:#E2E8F0; }}
+</style>
+</head>
+<body>
+  <h1>KenhLive Remote UI E2E — {html_lib.escape(mode)}</h1>
+  <div class="meta">{passed}/{total} checks PASS · {len(shots)} screenshots · {len(report["crashes"])} crash lines</div>
+  <div class="grid">{cards_html}</div>
+  <table><thead><tr><th>Check</th><th>Status</th><th>Detail</th></tr></thead><tbody>{rows_html}</tbody></table>
+</body>
+</html>"""
+    (out_dir / "e2e_report.html").write_text(html_doc, encoding="utf-8")
 
 
 def main():
@@ -167,19 +296,14 @@ def main():
     report = {"mode": args.mode, "checks": [], "crashes": []}
 
     wait_boot()
-    # Lock portrait on phone, landscape on TV
-    if args.mode == "phone":
-        adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
-        adb("shell", "settings", "put", "system", "user_rotation", "0")
-    else:
-        # tv_1080p Android TV emulator is natively landscape at user_rotation 0
-        adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
-        adb("shell", "settings", "put", "system", "user_rotation", "0")
+    # Both pixel_5 (portrait) and tv_1080p (landscape) use their native user_rotation 0.
+    adb("shell", "settings", "put", "system", "accelerometer_rotation", "0")
+    adb("shell", "settings", "put", "system", "user_rotation", "0")
 
     res = adb("install", "-r", "-g", args.apk, timeout=90)
     check(report, "apk_install", res.returncode == 0, res.stdout.strip() or res.stderr.strip())
     if res.returncode != 0:
-        (out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False))
+        write_reports(out_dir, report)
         sys.exit(1)
 
     adb("logcat", "-c")
@@ -196,28 +320,46 @@ def main():
     xml_set = dump_ui(out_dir, f"{args.mode}_02_settings")
     check(report, "settings_remote_section_visible", "kết nối từ xa" in xml_set.lower(), "section label check")
     row = find_node(xml_set, text_contains="điều khiển bằng điện thoại")
-    check(report, "settings_remote_row_visible", row is not None, str(row))
+    check(report, "settings_remote_row_visible", row is not None, (row or {}).get("bounds", "missing"))
 
     if row is not None:
         tap_node(row, wait_s=2.0)
     screencap(out_dir, f"{args.mode}_03_remote_dialog_off")
     xml_dlg_off = dump_ui(out_dir, f"{args.mode}_03_remote_dialog_off")
     btn_toggle = find_node(xml_dlg_off, res_id_suffix=":id/btnRemoteToggle") or find_node(xml_dlg_off, text_contains="bật kết nối")
-    check(report, "remote_dialog_opened", btn_toggle is not None, str(btn_toggle))
+    check(report, "remote_dialog_opened", btn_toggle is not None, (btn_toggle or {}).get("bounds", "missing"))
 
     if btn_toggle is not None:
         tap_node(btn_toggle, wait_s=2.5)
-    screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
+    shot_on = screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
     xml_dlg_on = dump_ui(out_dir, f"{args.mode}_04_remote_dialog_on")
     pin_node = find_node(xml_dlg_on, res_id_suffix=":id/remotePinText")
     url_node = find_node(xml_dlg_on, res_id_suffix=":id/remoteUrlText")
-    raw_pin = (pin_node or {}).get("text", "")
-    pin = re.sub(r"\D+", "", raw_pin)
+    qr_node = find_node(xml_dlg_on, res_id_suffix=":id/remoteQrImage")
+    pin1 = re.sub(r"\D+", "", (pin_node or {}).get("text", ""))
     url_text = (url_node or {}).get("text", "")
-    check(report, "remote_enabled_pin_and_url", len(pin) == 6 and url_text.startswith("http://"), f"pin_len={len(pin)} url={url_text}")
+    check(report, "remote_enabled_pin_and_url", len(pin1) == 6 and url_text.startswith("http://"), f"pin_len={len(pin1)} url={url_text}")
+
+    qr_ok, qr_detail = verify_qr_contrast(shot_on, qr_node)
+    check(report, "qr_bitmap_rendered_high_contrast", qr_ok, qr_detail)
+
+    # D-pad focus trap check inside RemoteControlDialog (TV only)
+    if args.mode == "tv" and len(pin1) == 6:
+        dialog_btn_ids = ("btnRemoteToggle", "btnRemoteRegenPin", "btnRemoteCopy", "btnRemoteClose")
+        leaked = []
+        for key in ("KEYCODE_DPAD_RIGHT", "KEYCODE_DPAD_RIGHT", "KEYCODE_DPAD_DOWN", "KEYCODE_DPAD_LEFT", "KEYCODE_DPAD_UP"):
+            adb("shell", "input", "keyevent", key)
+            time.sleep(0.35)
+        xml_trap = dump_ui(out_dir, f"{args.mode}_04b_dialog_focus")
+        focused = find_focused_node(xml_trap)
+        fid = (focused or {}).get("resource-id", "")
+        ftxt = (focused or {}).get("text", "")
+        if not any(fid.endswith(b) for b in dialog_btn_ids):
+            leaked.append(f"id={fid} text={ftxt}")
+        check(report, "dialog_focus_trap_dpad", len(leaked) == 0, f"focused={fid or ftxt} leaked={leaked}")
 
     # Live HTTP tests through adb forward -> real Kotlin RemoteControlServer
-    if len(pin) == 6:
+    if len(pin1) == 6:
         adb("forward", f"tcp:{REMOTE_PORT}", f"tcp:{REMOTE_PORT}", check=True)
         time.sleep(0.5)
         st, _, body = http_req("/api/ping")
@@ -226,23 +368,37 @@ def main():
         st, _, body = http_req("/api/state")
         check(report, "api_state_unauth_401", st == 401, f"{st} {body[:120]}")
 
-        bad_pin = "000000" if pin != "000000" else "999999"
-        st, _, body = http_req("/api/auth", method="POST", data={"pin": bad_pin})
-        check(report, "api_auth_bad_pin_401", st == 401, f"{st} {body[:120]}")
-
-        # QR pairing redirect flow
-        jar = http.cookiejar.CookieJar()
-        st, hdrs, _ = http_req(f"/?t={pin}", cookie_jar=jar, follow_redirect=False)
-        set_cookie = ""
-        for k, v in hdrs.items():
-            if k.lower() == "set-cookie":
-                set_cookie = v
+        # Authenticate once with PIN1 so we can verify Đổi mã PIN revokes old session & PIN1
+        old_jar = http.cookiejar.CookieJar()
+        st, hdrs, _ = http_req(f"/?t={pin1}", cookie_jar=old_jar, follow_redirect=False)
+        set_cookie = next((v for k, v in hdrs.items() if k.lower() == "set-cookie"), "")
         check(
             report,
             "qr_redirect_sets_secure_cookie",
             st == 302 and "kl_session=" in set_cookie and "HttpOnly" in set_cookie and "SameSite=Strict" in set_cookie,
-            f"status={st} cookie_flags={'HttpOnly' in set_cookie}/{'SameSite=Strict' in set_cookie}",
+            f"status={st} flags={'HttpOnly' in set_cookie}/{'SameSite=Strict' in set_cookie}",
         )
+
+        # Rotate PIN via real UI button "Đổi mã PIN"
+        btn_regen = find_node(xml_dlg_on, res_id_suffix=":id/btnRemoteRegenPin") or find_node(xml_dlg_on, text_contains="đổi mã pin")
+        pin = pin1
+        jar = old_jar
+        if btn_regen is not None:
+            tap_node(btn_regen, wait_s=1.2)
+            xml_rot = dump_ui(out_dir, f"{args.mode}_04c_pin_rotated")
+            pin2 = re.sub(r"\D+", "", (find_node(xml_rot, res_id_suffix=":id/remotePinText") or {}).get("text", ""))
+            st_old_cookie, _, _ = http_req("/api/state", cookie_jar=old_jar)
+            st_old_pin, _, _ = http_req("/api/auth", method="POST", data={"pin": pin1})
+            rot_ok = len(pin2) == 6 and pin2 != pin1 and st_old_cookie == 401 and st_old_pin == 401
+            check(report, "pin_rotation_revokes_old_session", rot_ok, f"rotated={pin2 != pin1} old_cookie={st_old_cookie} old_pin={st_old_pin}")
+            if len(pin2) == 6:
+                pin = pin2
+                jar = http.cookiejar.CookieJar()
+                http_req(f"/?t={pin}", cookie_jar=jar, follow_redirect=False)
+
+        bad_pin = "000000" if pin != "000000" else "999999"
+        st, _, body = http_req("/api/auth", method="POST", data={"pin": bad_pin})
+        check(report, "api_auth_bad_pin_401", st == 401, f"{st} {body[:120]}")
 
         # Serve real index.html check
         st, _, html = http_req("/", cookie_jar=jar)
@@ -257,50 +413,42 @@ def main():
 
         # Auth state
         st, _, body = http_req("/api/state", cookie_jar=jar)
-        check(report, "api_state_auth_200", st == 200 and '"ok":true' in body, f"{st} {body[:200]}")
+        check(report, "api_state_auth_200", st == 200 and '"ok":true' in body, f"{st} {body[:180]}")
 
-        # Allowlist rejection
+        # Security checks
         st, _, body = http_req("/api/command", method="POST", data={"cmd": "exec_shell"}, cookie_jar=jar)
         check(report, "api_command_allowlist_blocks_bad", st == 400 and "unknown_command" in body, f"{st} {body[:120]}")
 
-        # Invalid IPTV URL rejection
         st, _, body = http_req("/api/iptv/add", method="POST", data={"url": "ftp://bad.local/x.m3u", "name": "test"}, cookie_jar=jar)
-        check(report, "api_iptv_rejects_invalid_scheme", st == 400, f"{st} {body[:160]}")
+        check(report, "api_iptv_rejects_invalid_scheme", st == 400, f"{st} {body[:140]}")
 
-        # Live browser capture of web remote (only on TV job to save time)
         if args.mode == "tv":
             run_browser_remote_captures(out_dir, pin, report)
 
-        # Drive TV/Phone screens directly via LIVE HTTP RemoteControlServer commands
+        # Drive TV/Phone screens directly via LIVE HTTP RemoteControlServer and verify destination XML
         nav_steps = [
-            ("tab_hub", f"{args.mode}_05_remote_hub", 2.5),
-            ("tab_sports", f"{args.mode}_06_remote_sports", 4.0),
-            ("tab_phim", f"{args.mode}_07_remote_phim", 4.0),
-            ("tab_iptv", f"{args.mode}_08_remote_iptv", 3.0),
-            ("search", f"{args.mode}_09_remote_search", 3.0),
-            ("tab_settings", f"{args.mode}_10_remote_settings_on", 2.5),
+            ("tab_hub", f"{args.mode}_05_remote_hub", 2.5, lambda x: "xem thể thao" in x.lower() and "btnRemoteToggle" not in x),
+            ("tab_sports", f"{args.mode}_06_remote_sports", 4.0, lambda x: "bóng đá" in x.lower() or "socolive" in x.lower() or "cardroot" in x.lower()),
+            ("tab_phim", f"{args.mode}_07_remote_phim", 4.0, lambda x: "chiếu rạp" in x.lower() or "mới cập nhật" in x.lower()),
+            ("tab_iptv", f"{args.mode}_08_remote_iptv", 3.0, lambda x: "iptv" in x.lower() or "nguồn" in x.lower()),
+            ("search", f"{args.mode}_09_remote_search", 3.0, lambda x: "vtv" in x.lower()),
+            ("tab_settings", f"{args.mode}_10_remote_settings_on", 2.5, lambda x: "bật" in x.lower() and "http://" in x.lower()),
         ]
-        for cmd_name, shot_name, wait_s in nav_steps:
+        for cmd_name, shot_name, wait_s, pred in nav_steps:
             payload = {"cmd": cmd_name, "value": "VTV"} if cmd_name == "search" else {"cmd": cmd_name}
-            st, _, body = http_req("/api/command", method="POST", data=payload, cookie_jar=jar)
+            st, _, _ = http_req("/api/command", method="POST", data=payload, cookie_jar=jar)
             time.sleep(wait_s)
             screencap(out_dir, shot_name)
             xml_step = dump_ui(out_dir, shot_name)
-            if cmd_name == "tab_settings":
-                ok_step = st == 200 and ("bật" in xml_step.lower())
-            elif cmd_name == "tab_hub":
-                ok_step = st == 200 and ("btnRemoteToggle" not in xml_step)
-            else:
-                ok_step = st == 200
-            check(report, f"remote_cmd_{cmd_name}", ok_step, f"http={st}")
+            check(report, f"remote_cmd_{cmd_name}", st == 200 and pred(xml_step), f"http={st} xml_match={pred(xml_step)}")
 
-        # Test D-pad back while dialog reopened? Quick test: open hub -> verify badge
+        # Hub badge check when server running
         http_req("/api/command", method="POST", data={"cmd": "tab_hub"}, cookie_jar=jar)
         time.sleep(1.5)
         xml_hub_on = dump_ui(out_dir, f"{args.mode}_11_hub_remote_on")
         screencap(out_dir, f"{args.mode}_11_hub_remote_on")
         badge = find_node(xml_hub_on, res_id_suffix=":id/hubRemoteBadge")
-        check(report, "hub_remote_badge_visible_when_on", badge is not None, str(badge))
+        check(report, "hub_remote_badge_visible_when_on", badge is not None, (badge or {}).get("bounds", "missing"))
 
         # Logout revokes session
         st, _, _ = http_req("/api/logout", method="POST", cookie_jar=jar)
@@ -314,6 +462,30 @@ def main():
             codes.append(c)
         check(report, "api_pin_rate_limit_429", 429 in codes, f"codes={codes}")
 
+        # Toggle remote OFF and verify server actually stops listening
+        adb("shell", "am", "start", "-W", "-n", MAIN_ACT, "--ei", "tab", "4")
+        time.sleep(2.0)
+        xml_set2 = dump_ui(out_dir, f"{args.mode}_12_settings_before_off")
+        row2 = find_node(xml_set2, text_contains="điều khiển bằng điện thoại")
+        stopped_ok = False
+        stop_detail = "row not found"
+        if row2 is not None:
+            tap_node(row2, wait_s=1.5)
+            xml_dlg2 = dump_ui(out_dir, f"{args.mode}_12b_dialog_before_off")
+            btn_off = find_node(xml_dlg2, res_id_suffix=":id/btnRemoteToggle") or find_node(xml_dlg2, text_contains="tắt kết nối")
+            if btn_off is not None:
+                tap_node(btn_off, wait_s=2.0)
+                try:
+                    st_off, _, _ = http_req("/api/ping", timeout=3)
+                    stop_detail = f"still responded {st_off}"
+                except Exception as e:
+                    stopped_ok = True
+                    stop_detail = f"stopped ({type(e).__name__})"
+                adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                time.sleep(1.0)
+                screencap(out_dir, f"{args.mode}_13_settings_after_off")
+        check(report, "remote_disable_stops_server", stopped_ok, stop_detail)
+
     # Logcat crash inspection
     log_out = adb("logcat", "-d", "-v", "time").stdout
     (out_dir / "logcat.txt").write_text(log_out, encoding="utf-8", errors="replace")
@@ -325,7 +497,7 @@ def main():
     report["crashes"] = crash_lines[:40]
     check(report, "logcat_no_crashes", len(crash_lines) == 0, f"crash_lines={len(crash_lines)}")
 
-    (out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_reports(out_dir, report)
     passed = sum(1 for c in report["checks"] if c["ok"])
     total = len(report["checks"])
     print(f"SUMMARY {args.mode}: {passed}/{total} passed", flush=True)

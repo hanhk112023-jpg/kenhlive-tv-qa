@@ -305,11 +305,35 @@ ALL_MISSIONS = [
         target_desc="dialog Cài đặt trình phát đang mở trên PlayerActivity mặt VOD",
     ),
     MissionSpec(
+        "MISSION_HOME_HUB",
+        "Cổng Hub 3 Mục & Nút Tìm Nhanh / Cài Đặt",
+        "Tab Cổng Hub (TAB_HUB=6): 3 thẻ cổng Thể thao, Rạp phim, Truyền hình "
+        "cùng nút Tìm nhanh và Cài đặt hiển thị rõ ràng, focus D-pad sắc nét.",
+        max_steps=6, min_steps=3,
+        required_activity="MainActivity",
+        required_texts=["xem thể thao", "khám phá phim"],
+        target_desc="màn hình Cổng Hub Obsidian Glass với 3 cổng Thể thao, Rạp phim, Truyền hình",
+        tab=6,
+    ),
+    MissionSpec(
+        "MISSION_SETTINGS_AND_REMOTE_CONTROL",
+        "Cài Đặt & Hộp Thoại Điều Khiển Từ Xa",
+        "Mở tab Cài đặt (TAB=4), xác nhận nhóm Kết nối từ xa và mục Điều khiển "
+        "bằng điện thoại, bấm mở hộp thoại ghép nối QR/PIN.",
+        max_steps=10, min_steps=3,
+        required_activity="MainActivity",
+        required_texts=["điều khiển từ xa"],
+        needs_dialog=True,
+        goto_texts=["Điều khiển bằng điện thoại"],
+        target_desc="hộp thoại Điều khiển từ xa đang mở từ màn Cài đặt với nút Bật/Tắt kết nối và khung QR",
+        tab=4,
+    ),
+    MissionSpec(
         "MISSION_SEARCH_AND_SETTINGS_FEEDBACK",
         "Tìm Kiếm (bàn phím ảo + gõ từ khóa)",
         "Tab Tìm kiếm: mở bàn phím ảo thật (OK trên ô tìm kiếm rồi gõ "
-        "từ khóa qua adb input) — CI-T8 bàn phím không mở lần nào ở cả 95 bước "
-        "nên mục 6 cũ chưa từng được kiểm. (Phần Cài đặt/Báo lỗi đã bỏ theo v4 4-tab.)",
+        "từ khóa qua adb input). Phần Cài đặt & Remote Control đã tách thành "
+        "MISSION_SETTINGS_AND_REMOTE_CONTROL riêng.",
         max_steps=10, min_steps=4,
         required_activity="MainActivity",
         required_texts=["tìm kiếm"],
@@ -327,7 +351,7 @@ ALL_MISSIONS = [
 
 
 def get_missions(quick=False, only=None):
-    """Trả list MissionSpec. quick: giữ 5 mission như harness cũ."""
+    """Trả list MissionSpec. quick: giữ 6 mission trọng tâm (QUICK_KEEP)."""
     ms = list(ALL_MISSIONS)
     if only:
         keep = set(only)

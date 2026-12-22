@@ -400,7 +400,7 @@ def detect_dialog_focus_leak(ui_state, activity, ctx, frame_ref, t_offset):
     if not ui_state.get("has_dialog"):
         return []
     sig = ui_state.get("focused_sig", "NONE")
-    bg_views = ("cardRoot", "schedCard", "liveList", "schedList", "phimMainList", "phimPoster", "heroPlay")
+    bg_views = ("cardRoot", "schedCard", "liveList", "schedList", "phimMainList", "phimPoster", "heroPlay", "settingsList")
     if sig == "NONE" or not any(v in sig for v in bg_views):
         return []
     key = "DLGLEAK:%s" % sig

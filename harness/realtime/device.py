@@ -46,9 +46,14 @@ KEY_MAP = {
 
 # Từ khóa fallback xác định tab khi nav-selected không có trong dump.
 TAB_KEYWORDS = [
-    # Đặt resource-id đặc trưng của tab Tìm kiếm (3) lên trước vì SearchFragment cũng
-    # gợi ý kênh VTV/HTV khiến từ khóa chung bên dưới nhận nhầm thành IPTV (2).
+    # Đặt resource-id đặc trưng của tab Tìm kiếm (3), Cài đặt (4) và Cổng Hub (6)
+    # lên trước Phim (5) / IPTV (2) vì:
+    # - SearchFragment gợi ý kênh VTV/HTV (trùng từ khóa IPTV).
+    # - SettingsFragment có mô tả "mở kênh và phim mới" (trùng "phim mới").
+    # - HomeHubFragment có resource-id cardIptv (trùng "iptv").
     (3, ["searchinput", "searchleftpane", "tvsearchempty", "resultlist"]),
+    (4, ["settingslist", "settingsheader", "kết nối từ xa", "điều khiển bằng điện thoại", "hình ảnh & âm thanh", "dọn bộ nhớ đệm"]),
+    (6, ["cardsports", "cardphim", "cardiptv", "btnhubsearch", "btnhubsettings", "hubheaderbar", "xem thể thao", "khám phá phim", "sân cỏ trực tuyến", "đài quốc gia", "mở ngay", "cổng hub"]),
     # v7.7.9 7-tab (Truc tiep 0, Lich 1, Truyen hinh 2, Tim kiem 3, Cai dat 4, Phim 5, Hub 6).
     # "phim" chung chung bi loai: ten kenh IPTV cung chua "phim" (vd: kenh phim),
     # lam detect nham IPTV thanh Kho Phim (tab 5) roi bo qua SWITCH_TAB dau mission.
@@ -57,10 +62,6 @@ TAB_KEYWORDS = [
     (2, ["truyền hình ·", "xem được", "iptv", "kênh tv", "channel", "vtv", "htv"]),
     (3, ["tìm kiếm"]),
     (0, ["đang trực tiếp ngay", "livelist", "cardroot", "socolive", "colatv", "gà vàng", "khán đài"]),
-    # CI-T14: nhận diện Cổng Hub (tab 6) để guard "tab drift" kéo app về tab
-    # đích khi BACK trên tab con đưa về Hub (run 48187878381: app về Hub,
-    # detect trả None nên guard không chạy, driver bấm UP vô hạn).
-    (6, ["sân cỏ trực tuyến", "đài quốc gia", "mở ngay", "cổng hub"]),
 ]
 NAV_ID_TO_TAB = {
     # v7.7.9 7-tab (Truc tiep 0, Lich 1, Truyen hinh 2, Tim kiem 3, Cai dat 4, Phim 5, Hub 6).

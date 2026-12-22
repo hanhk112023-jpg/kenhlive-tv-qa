@@ -759,6 +759,55 @@ class UpgradeTests(unittest.TestCase):
         v_slow, _, _ = _make_gate([(10000, 30.0), (14000, 55.0)])
         self.assertEqual(v_slow, "FAIL")
 
+    def test_v9_hub_settings_tab_detection_and_new_missions(self):
+        from device import RealtimeDevice
+        from detectors import detect_dialog_focus_leak
+        from missions import ALL_MISSIONS, get_missions
+
+        dev = RealtimeDevice.__new__(RealtimeDevice)
+        # Hub has cardIptv ID; must still detect tab 6 instead of IPTV (tab 2)
+        hub_state = {
+            "selected_ids": [],
+            "all_visible_texts": [
+                ("cardSports", "THỂ THAO"),
+                ("cardPhim", "RẠP PHIM"),
+                ("cardIptv", "TRUYỀN HÌNH"),
+            ],
+            "ui_summary": "Xem thể thao Khám phá phim",
+        }
+        self.assertEqual(dev.detect_tab_index(hub_state), 6)
+
+        # Settings subtitle contains "phim mới"; must detect tab 4 instead of Phim (tab 5)
+        settings_state = {
+            "selected_ids": [],
+            "all_visible_texts": [
+                ("settingsHeaderTitle", "Cài đặt"),
+                ("sectionTitle", "Kết nối từ xa"),
+                ("rowTitle", "Điều khiển bằng điện thoại"),
+                ("rowDesc", "Mặc định khi mở kênh và phim mới"),
+            ],
+            "ui_summary": "settingsList",
+        }
+        self.assertEqual(dev.detect_tab_index(settings_state), 4)
+
+        # Focus leaking to settingsList while dialog is open must raise HIGH finding
+        ctx = {}
+        findings = detect_dialog_focus_leak(
+            {"has_dialog": True, "focused_sig": "settingsList#[140,351][1780,477]"},
+            "com.kenhlive.tv/.MainActivity",
+            ctx,
+            "step_010.png",
+            10.0,
+        )
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["severity"], "HIGH")
+
+        # New missions exist and can be selected individually
+        names = {m.name for m in ALL_MISSIONS}
+        self.assertIn("MISSION_HOME_HUB", names)
+        self.assertIn("MISSION_SETTINGS_AND_REMOTE_CONTROL", names)
+        self.assertEqual(len(get_missions(only=["MISSION_SETTINGS_AND_REMOTE_CONTROL"])), 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

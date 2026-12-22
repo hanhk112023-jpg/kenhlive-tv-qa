@@ -13,6 +13,15 @@ on:
         default: true
   push:
     branches: [main]
+    paths-ignore:
+      - 'tour/**'
+      - 'harness/**'
+      - '**.md'
+      - '.github/workflows/remote-ui-e2e.yml'
+      - '.github/workflows/qa-*.yml'
+      - '.github/workflows/unit-tests.yml'
+      - '.github/workflows/apk-video-tour.yml'
+      - '.github/workflows/ios-ui-trial.yml'
 
 permissions:
   contents: read
