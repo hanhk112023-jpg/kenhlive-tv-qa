@@ -2,7 +2,7 @@
 """Live E2E UI & Remote Control test v2 against real Android TV / Phone emulators.
 
 Verifies:
-- Obsidian Glass Hub, Settings, RemoteControlDialog (OFF & ON), Sports, Phim, IPTV, Search
+- Obsidian Glass Hub, Settings, RemoteControlDialog (autoStart ON & OFF), Sports, Phim, IPTV, Search
 - D-pad focus trap inside RemoteControlDialog (TV)
 - QR code bitmap actually rendered with high contrast inside remoteQrImage bounds
 - Live PIN rotation (Đổi mã PIN) invalidates previous PIN & old session cookie
@@ -116,6 +116,43 @@ def find_focused_node(xml_text: str):
         if node.attrib.get("focused") == "true":
             return node.attrib
     return None
+
+
+def dialog_state(xml_text: str) -> dict:
+    btn_toggle = find_node(xml_text, res_id_suffix=":id/btnRemoteToggle") or find_node(
+        xml_text, text_contains="bật kết nối"
+    )
+    pin_node = find_node(xml_text, res_id_suffix=":id/remotePinText")
+    url_node = find_node(xml_text, res_id_suffix=":id/remoteUrlText")
+    status_node = find_node(xml_text, res_id_suffix=":id/remoteStatusText")
+    qr_node = find_node(xml_text, res_id_suffix=":id/remoteQrImage")
+    pin = re.sub(r"\D+", "", (pin_node or {}).get("text", ""))
+    url = (url_node or {}).get("text", "")
+    status = (status_node or {}).get("text", "")
+    btn_text = (btn_toggle or {}).get("text", "")
+    is_ready = len(pin) == 6 and url.startswith("http://")
+    is_starting = (
+        "đang khởi động" in url.lower()
+        or "đang bật…" in status.lower()
+        or "đang bật..." in status.lower()
+    )
+    is_on_or_starting = (
+        is_ready
+        or is_starting
+        or status.strip().upper() == "ĐANG BẬT"
+        or "tắt kết nối" in btn_text.lower()
+    )
+    return {
+        "btn_toggle": btn_toggle,
+        "btn_text": btn_text,
+        "pin": pin,
+        "url": url,
+        "status": status,
+        "qr_node": qr_node,
+        "is_ready": is_ready,
+        "is_starting": is_starting,
+        "is_on_or_starting": is_on_or_starting,
+    }
 
 
 def tap_node(attrib, wait_s=1.5):
@@ -324,21 +361,53 @@ def main():
 
     if row is not None:
         tap_node(row, wait_s=2.0)
-    screencap(out_dir, f"{args.mode}_03_remote_dialog_off")
-    xml_dlg_off = dump_ui(out_dir, f"{args.mode}_03_remote_dialog_off")
-    btn_toggle = find_node(xml_dlg_off, res_id_suffix=":id/btnRemoteToggle") or find_node(xml_dlg_off, text_contains="bật kết nối")
-    check(report, "remote_dialog_opened", btn_toggle is not None, (btn_toggle or {}).get("bounds", "missing"))
+    screencap(out_dir, f"{args.mode}_03_remote_dialog_open")
+    xml_dlg_open = dump_ui(out_dir, f"{args.mode}_03_remote_dialog_open")
+    st_open = dialog_state(xml_dlg_open)
+    for _ in range(4):
+        if not st_open["is_starting"]:
+            break
+        time.sleep(1.5)
+        xml_dlg_open = dump_ui(out_dir, f"{args.mode}_03_remote_dialog_open")
+        st_open = dialog_state(xml_dlg_open)
+    btn_toggle = st_open["btn_toggle"]
+    check(
+        report,
+        "remote_dialog_opened",
+        btn_toggle is not None,
+        (btn_toggle or {}).get("bounds", "missing"),
+    )
 
-    if btn_toggle is not None:
+    # With autoStart=true the dialog may already be ON (or starting); only tap toggle when genuinely OFF.
+    tapped_toggle = False
+    if btn_toggle is not None and not st_open["is_on_or_starting"]:
+        tapped_toggle = True
         tap_node(btn_toggle, wait_s=2.5)
-    shot_on = screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
-    xml_dlg_on = dump_ui(out_dir, f"{args.mode}_04_remote_dialog_on")
-    pin_node = find_node(xml_dlg_on, res_id_suffix=":id/remotePinText")
-    url_node = find_node(xml_dlg_on, res_id_suffix=":id/remoteUrlText")
-    qr_node = find_node(xml_dlg_on, res_id_suffix=":id/remoteQrImage")
-    pin1 = re.sub(r"\D+", "", (pin_node or {}).get("text", ""))
-    url_text = (url_node or {}).get("text", "")
-    check(report, "remote_enabled_pin_and_url", len(pin1) == 6 and url_text.startswith("http://"), f"pin_len={len(pin1)} url={url_text}")
+        xml_dlg_on = dump_ui(out_dir, f"{args.mode}_04_remote_dialog_on")
+        st_on = dialog_state(xml_dlg_on)
+        for _ in range(4):
+            if not st_on["is_starting"]:
+                break
+            time.sleep(1.5)
+            xml_dlg_on = dump_ui(out_dir, f"{args.mode}_04_remote_dialog_on")
+            st_on = dialog_state(xml_dlg_on)
+        shot_on = screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
+    else:
+        shot_on = screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
+        xml_dlg_on = xml_dlg_open
+        st_on = st_open
+        (out_dir / f"{args.mode}_04_remote_dialog_on.xml").write_text(
+            xml_dlg_on, encoding="utf-8", errors="replace"
+        )
+    pin1 = st_on["pin"]
+    url_text = st_on["url"]
+    qr_node = st_on["qr_node"]
+    check(
+        report,
+        "remote_enabled_pin_and_url",
+        st_on["is_ready"],
+        f"pin_len={len(pin1)} url={url_text} tapped_toggle={tapped_toggle}",
+    )
 
     qr_ok, qr_detail = verify_qr_contrast(shot_on, qr_node)
     check(report, "qr_bitmap_rendered_high_contrast", qr_ok, qr_detail)
@@ -462,28 +531,44 @@ def main():
             codes.append(c)
         check(report, "api_pin_rate_limit_429", 429 in codes, f"codes={codes}")
 
-        # Toggle remote OFF and verify server actually stops listening
-        adb("shell", "am", "start", "-W", "-n", MAIN_ACT, "--ei", "tab", "4")
-        time.sleep(2.0)
-        xml_set2 = dump_ui(out_dir, f"{args.mode}_12_settings_before_off")
-        row2 = find_node(xml_set2, text_contains="điều khiển bằng điện thoại")
+        # Toggle remote OFF and verify server actually stops listening.
+        # Verify server is still alive BEFORE reopening dialog so autoStart cannot mask a dead server.
         stopped_ok = False
         stop_detail = "row not found"
-        if row2 is not None:
-            tap_node(row2, wait_s=1.5)
-            xml_dlg2 = dump_ui(out_dir, f"{args.mode}_12b_dialog_before_off")
-            btn_off = find_node(xml_dlg2, res_id_suffix=":id/btnRemoteToggle") or find_node(xml_dlg2, text_contains="tắt kết nối")
-            if btn_off is not None:
-                tap_node(btn_off, wait_s=2.0)
-                try:
-                    st_off, _, _ = http_req("/api/ping", timeout=3)
-                    stop_detail = f"still responded {st_off}"
-                except Exception as e:
-                    stopped_ok = True
-                    stop_detail = f"stopped ({type(e).__name__})"
-                adb("shell", "input", "keyevent", "KEYCODE_BACK")
-                time.sleep(1.0)
-                screencap(out_dir, f"{args.mode}_13_settings_after_off")
+        server_was_running = False
+        try:
+            st_before, _, _ = http_req("/api/ping", timeout=3)
+            server_was_running = st_before == 200
+            if not server_was_running:
+                stop_detail = f"server not healthy before disable (http={st_before})"
+        except Exception as e:
+            stop_detail = f"server already stopped before disable ({type(e).__name__})"
+
+        if server_was_running:
+            adb("shell", "am", "start", "-W", "-n", MAIN_ACT, "--ei", "tab", "4")
+            time.sleep(2.0)
+            xml_set2 = dump_ui(out_dir, f"{args.mode}_12_settings_before_off")
+            row2 = find_node(xml_set2, text_contains="điều khiển bằng điện thoại")
+            if row2 is not None:
+                tap_node(row2, wait_s=1.5)
+                xml_dlg2 = dump_ui(out_dir, f"{args.mode}_12b_dialog_before_off")
+                st2 = dialog_state(xml_dlg2)
+                btn_off = st2["btn_toggle"] or find_node(xml_dlg2, text_contains="tắt kết nối")
+                if btn_off is None:
+                    stop_detail = "toggle button not found"
+                elif "tắt kết nối" not in (btn_off.get("text") or "").lower():
+                    stop_detail = f"unexpected toggle label before disable: {btn_off.get('text', '')!r}"
+                else:
+                    tap_node(btn_off, wait_s=2.0)
+                    try:
+                        st_off, _, _ = http_req("/api/ping", timeout=3)
+                        stop_detail = f"still responded {st_off}"
+                    except Exception as e:
+                        stopped_ok = True
+                        stop_detail = f"stopped ({type(e).__name__})"
+                    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+                    time.sleep(1.0)
+                    screencap(out_dir, f"{args.mode}_13_settings_after_off")
         check(report, "remote_disable_stops_server", stopped_ok, stop_detail)
 
     # Logcat crash inspection
