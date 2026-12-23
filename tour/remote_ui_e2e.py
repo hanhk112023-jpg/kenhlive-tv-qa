@@ -436,12 +436,16 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
             trust_txt = page.locator("#trustFooter").inner_text() if page.locator("#trustFooter").is_visible() else ""
             page.screenshot(path=str(out_dir / "web_remote_02_dpad.png"), full_page=True)
 
-            page.get_by_role("button", name="Đang phát").click()
+            media_tab_btn = page.locator('button[data-tab="media"]')
+            media_tab_btn.click()
             page.wait_for_timeout(600)
             media_tab = page.locator("#tab-media:not(.hidden)")
-            seek_cmds_ok = media_tab.is_visible()
+            media_tab_active = media_tab_btn.get_attribute("aria-selected") == "true"
+            seek_cmds_ok = media_tab_active and media_tab.is_visible()
             seek_err = ""
-            if seek_cmds_ok:
+            if not media_tab_active:
+                seek_err = "media_tab:not_selected"
+            elif seek_cmds_ok:
                 for cmd in ("seek_back_30", "seek_back_10", "seek_fwd_10", "seek_fwd_30"):
                     btn = media_tab.locator(f'button[data-cmd="{cmd}"]')
                     if not (btn.is_visible() and btn.is_enabled()):
@@ -457,15 +461,37 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
             seekbar_exists = media_tab.locator("#seekBar").count() == 1
             page.screenshot(path=str(out_dir / "web_remote_03_media.png"), full_page=True)
 
-            page.get_by_role("button", name="Gõ / Số").click()
+            input_tab_btn = page.locator('button[data-tab="input"]')
+            input_tab_btn.click()
             page.wait_for_timeout(600)
+            input_tab = page.locator("#tab-input:not(.hidden)")
+            input_tab_ok = False
+            input_err = ""
+            if input_tab_btn.get_attribute("aria-selected") != "true":
+                input_err = "input_tab:not_selected"
+            elif not input_tab.is_visible():
+                input_err = "tab_input:hidden"
+            else:
+                missing_input_els = [
+                    sel
+                    for sel in ("#searchInput", "#btnSendSearch", "#btnSendText", "#btnClearText", "#iptvUrl", "#btnAddIptv")
+                    if not input_tab.locator(sel).is_visible()
+                ]
+                numpad_count = input_tab.locator("#numpad button").count()
+                if missing_input_els:
+                    input_err = f"hidden={','.join(missing_input_els)}"
+                elif numpad_count != 10:
+                    input_err = f"numpad={numpad_count}"
+                else:
+                    input_tab_ok = True
             page.screenshot(path=str(out_dir / "web_remote_04_text.png"), full_page=True)
             check(
                 report,
                 "browser_live_remote_screenshots",
-                strip_vis and seek_cmds_ok and seekbar_exists and "Đã lưu thiết bị" in trust_txt,
-                f"captured 4 views strip={strip_vis} seekBtns={seek_cmds_ok} seekBar={seekbar_exists} trust={bool(trust_txt)}"
-                + (f" seekErr={seek_err}" if seek_err else ""),
+                strip_vis and seek_cmds_ok and seekbar_exists and input_tab_ok and "Đã lưu thiết bị" in trust_txt,
+                f"captured 4 views strip={strip_vis} seekBtns={seek_cmds_ok} seekBar={seekbar_exists} inputTab={input_tab_ok} trust={bool(trust_txt)}"
+                + (f" seekErr={seek_err}" if seek_err else "")
+                + (f" inputErr={input_err}" if input_err else ""),
             )
 
             # Trusted device cookie-only auto-login + 2-tap logout revocation in real Chromium
