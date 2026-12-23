@@ -471,13 +471,17 @@ def main():
 
         # Serve real index.html check
         st, _, html = http_req("/", cookie_jar=jar)
+        html_plain = re.sub(r"\s+", " ", re.sub(r"</?b\b[^>]*>", "", html, flags=re.IGNORECASE))
+        has_guide = (
+            "Mở Điều khiển ở màn hình chính hoặc Cài đặt → Kết nối từ xa "
+            "trên TV để xem mã PIN 6 số hoặc quét mã QR."
+        ) in html_plain
+        has_is_live = "const isLive = m.mode === 'live';" in html
         check(
             report,
             "live_index_html_updated",
-            st == 200
-            and "Kết nối từ xa → Điều khiển bằng điện thoại" in html
-            and "const isLive = m.mode === 'live';" in html,
-            f"status={st} len={len(html)}",
+            st == 200 and has_guide and has_is_live,
+            f"status={st} len={len(html)} guide={has_guide} isLive={has_is_live}",
         )
 
         # Auth state
