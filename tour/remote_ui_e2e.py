@@ -221,16 +221,28 @@ def swipe_dialog(xml_text: str, direction: str = "down"):
 
 
 def scroll_dialog_for(out_dir: Path, dump_name: str, finder, *, max_scrolls: int = 4, direction: str = "down"):
-    """Dump UI and scroll remoteDialogScroll until finder(xml) returns a visible target."""
+    """Dump UI and scroll remoteDialogScroll until finder(xml) returns a target with visible check node(s)."""
     xml = dump_ui(out_dir, dump_name)
     for attempt in range(max_scrolls + 1):
         target, check_attrib = finder(xml)
-        if target is not None and (check_attrib is None or is_node_comfortably_visible(xml, check_attrib)):
-            return xml, target
+        if target is not None and check_attrib is not None:
+            attribs = check_attrib if isinstance(check_attrib, (list, tuple)) else (check_attrib,)
+            if attribs and all(a is not None and is_node_comfortably_visible(xml, a) for a in attribs):
+                return xml, target
         if attempt < max_scrolls:
             swipe_dialog(xml, direction=direction)
             xml = dump_ui(out_dir, dump_name)
     return xml, finder(xml)[0]
+
+
+def device_row_finder(device_name: str, *required_keys: str):
+    """Build a finder for scroll_dialog_for requiring listed row child nodes to be present and visible."""
+    def _find(xml_text: str):
+        row = find_device_row(xml_text, device_name)
+        if row is None:
+            return None, None
+        return row, tuple(row.get(k) for k in required_keys)
+    return _find
 
 
 def dialog_state(xml_text: str) -> dict:
@@ -426,11 +438,23 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
 
             page.get_by_role("button", name="Đang phát").click()
             page.wait_for_timeout(600)
-            seek_cmds_ok = all(
-                page.locator(f'button[data-cmd="{cmd}"]').is_visible()
-                for cmd in ("seek_back_30", "seek_back_10", "seek_fwd_10", "seek_fwd_30")
-            )
-            seekbar_exists = page.locator("#seekBar").count() == 1
+            media_tab = page.locator("#tab-media:not(.hidden)")
+            seek_cmds_ok = media_tab.is_visible()
+            seek_err = ""
+            if seek_cmds_ok:
+                for cmd in ("seek_back_30", "seek_back_10", "seek_fwd_10", "seek_fwd_30"):
+                    btn = media_tab.locator(f'button[data-cmd="{cmd}"]')
+                    if not (btn.is_visible() and btn.is_enabled()):
+                        seek_cmds_ok = False
+                        seek_err = f"{cmd}:hidden_or_disabled"
+                        break
+                    try:
+                        btn.click(trial=True, timeout=3000)
+                    except Exception as click_err:
+                        seek_cmds_ok = False
+                        seek_err = f"{cmd}:{type(click_err).__name__}"
+                        break
+            seekbar_exists = media_tab.locator("#seekBar").count() == 1
             page.screenshot(path=str(out_dir / "web_remote_03_media.png"), full_page=True)
 
             page.get_by_role("button", name="Gõ / Số").click()
@@ -440,7 +464,8 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
                 report,
                 "browser_live_remote_screenshots",
                 strip_vis and seek_cmds_ok and seekbar_exists and "Đã lưu thiết bị" in trust_txt,
-                f"captured 4 views strip={strip_vis} seekBtns={seek_cmds_ok} seekBar={seekbar_exists} trust={bool(trust_txt)}",
+                f"captured 4 views strip={strip_vis} seekBtns={seek_cmds_ok} seekBar={seekbar_exists} trust={bool(trust_txt)}"
+                + (f" seekErr={seek_err}" if seek_err else ""),
             )
 
             # Trusted device cookie-only auto-login + 2-tap logout revocation in real Chromium
@@ -864,7 +889,7 @@ def main():
         xml_dev_ui, dev_entry = scroll_dialog_for(
             out_dir,
             f"{args.mode}_04d_dialog_saved_device",
-            lambda x: (find_device_row(x, EXPECTED_ANDROID_NAME), (find_device_row(x, EXPECTED_ANDROID_NAME) or {}).get("remove_btn")),
+            device_row_finder(EXPECTED_ANDROID_NAME, "meta_node", "remove_btn"),
             max_scrolls=4,
             direction="down",
         )
@@ -921,8 +946,8 @@ def main():
             xml_disconn, disconn_entry = scroll_dialog_for(
                 out_dir,
                 f"{args.mode}_04f_saved_device_disconnected",
-                lambda x: (find_device_row(x, EXPECTED_ANDROID_NAME), (find_device_row(x, EXPECTED_ANDROID_NAME) or {}).get("meta_node")),
-                max_scrolls=3,
+                device_row_finder(EXPECTED_ANDROID_NAME, "meta_node"),
+                max_scrolls=4,
                 direction="down",
             )
             screencap(out_dir, f"{args.mode}_04f_saved_device_disconnected")
@@ -1061,7 +1086,7 @@ def main():
             xml_before_rv, rv_entry = scroll_dialog_for(
                 out_dir,
                 f"{args.mode}_11b_dialog_before_revoke",
-                lambda x: (find_device_row(x, EXPECTED_ANDROID_NAME), (find_device_row(x, EXPECTED_ANDROID_NAME) or {}).get("remove_btn")),
+                device_row_finder(EXPECTED_ANDROID_NAME, "meta_node", "remove_btn"),
                 max_scrolls=4,
                 direction="down",
             )
