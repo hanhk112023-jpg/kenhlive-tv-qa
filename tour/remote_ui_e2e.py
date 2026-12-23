@@ -1,14 +1,22 @@
 #!/usr/bin/env python3
-"""Live E2E UI & Remote Control test v2 against real Android TV / Phone emulators.
+"""Live E2E UI & Remote Control test v3 against real Android TV / Phone emulators.
 
 Verifies:
 - Obsidian Glass Hub, Settings, RemoteControlDialog (autoStart ON & OFF), Sports, Phim, IPTV, Search
+- Settings "Thiết bị điều khiển đã lưu" row opens saved devices dialog without starting server
 - D-pad focus trap inside RemoteControlDialog (TV)
 - QR code bitmap actually rendered with high contrast inside remoteQrImage bounds
-- Live PIN rotation (Đổi mã PIN) invalidates previous PIN & old session cookie
+- First pairing via QR/PIN issues HttpOnly SameSite=Strict kl_session + 90-day kl_device cookies
+- Saved trusted device appears in dialog with User-Agent-derived name, Đang kết nối/Đã ngắt, IP
+- Live PIN rotation (Đổi mã PIN) invalidates previous PIN, old session AND old trusted kl_device
+- Server disable + am force-stop + cold launch (default OFF) + restart preserves trusted device (Đã ngắt)
+- Reconnect using ONLY kl_device cookie (no PIN, no kl_session) enters directly and drives TV commands
+- Revoking a trusted device from dialog immediately returns 401 on active session & kl_device
+- Two-tap "Xóa tất cả" confirmation keeps device after 1st tap and revokes on 2nd tap
+- Upgraded web remote UI (TV strip, -30/-10/+10/+30 + seekbar, reconnect banner, 2-tap logout)
 - Live Kotlin RemoteControlServer HTTP endpoints via adb forward tcp:8899
 - Real destination XML assertions after each remote command
-- Tắt kết nối stops HTTP server cleanly and flips Settings status back to TẮT
+- Tắt kết nối stops HTTP server cleanly
 - Logcat zero-crash / zero-VerifyError / zero-Resources$NotFoundException check
 - Self-contained Obsidian Glass HTML visual gallery report + Markdown summary
 """
@@ -30,6 +38,26 @@ PKG = "com.kenhlive.tv"
 MAIN_ACT = f"{PKG}/.MainActivity"
 REMOTE_PORT = 8899
 BASE = f"http://127.0.0.1:{REMOTE_PORT}"
+DEVICE_COOKIE_MAX_AGE = 90 * 24 * 60 * 60  # 7_776_000 seconds
+
+# Distinct User-Agents matching TrustedDeviceLogic.parseDeviceName expectations
+TEST_IPHONE_UA = (
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) "
+    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1"
+)
+TEST_ANDROID_UA = (
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.6312.40 Mobile Safari/537.36"
+)
+TEST_IPAD_UA = (
+    "Mozilla/5.0 (iPad; CPU OS 17_2 like Mac OS X) "
+    "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2 Mobile/15E148 Safari/604.1"
+)
+EXPECTED_ANDROID_NAME = "Pixel 8 Pro · Chrome"
+
+IP_RE = re.compile(r"(?:\d{1,3}(?:\.\d{1,3}){3}|::1|0:0:0:0:0:0:0:1)")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+HEX32_RE = re.compile(r"^[0-9a-f]{32}$")
 
 
 def adb(*args, check=False, timeout=30):
@@ -92,16 +120,19 @@ def parse_root(xml_text: str):
         return None
 
 
-def find_node(xml_text: str, *, text_contains: str = "", res_id_suffix: str = ""):
+def find_node(xml_text: str, *, text_contains: str = "", res_id_suffix: str = "", cd_contains: str = ""):
     root = parse_root(xml_text)
     if root is None:
         return None
     needle = text_contains.lower()
+    cd_needle = cd_contains.lower()
     for node in root.iter("node"):
         txt = (node.attrib.get("text") or "").lower()
         cd = (node.attrib.get("content-desc") or "").lower()
         rid = node.attrib.get("resource-id") or ""
         if res_id_suffix and rid.endswith(res_id_suffix):
+            return node.attrib
+        if cd_needle and cd_needle in cd:
             return node.attrib
         if needle and (needle in txt or needle in cd):
             return node.attrib
@@ -116,6 +147,90 @@ def find_focused_node(xml_text: str):
         if node.attrib.get("focused") == "true":
             return node.attrib
     return None
+
+
+def find_device_row(xml_text: str, device_name: str):
+    """Locate the exact item_remote_device row whose remoteDeviceName equals device_name."""
+    root = parse_root(xml_text)
+    if root is None:
+        return None
+    parent_map = {child: parent for parent in root.iter() for child in parent}
+    for node in root.iter("node"):
+        rid = node.attrib.get("resource-id") or ""
+        if not rid.endswith(":id/remoteDeviceName"):
+            continue
+        if (node.attrib.get("text") or "").strip() != device_name:
+            continue
+        # Walk up 2 levels: nameView -> textCol -> item_remote_device root
+        col = parent_map.get(node)
+        row = parent_map.get(col) if col is not None else None
+        scope = row if row is not None else col
+        meta_node = None
+        remove_btn = None
+        if scope is not None:
+            for desc in scope.iter("node"):
+                drid = desc.attrib.get("resource-id") or ""
+                if drid.endswith(":id/remoteDeviceMeta"):
+                    meta_node = desc.attrib
+                elif drid.endswith(":id/btnRemoteDeviceRemove"):
+                    remove_btn = desc.attrib
+        return {
+            "name_node": node.attrib,
+            "name": (node.attrib.get("text") or "").strip(),
+            "meta_node": meta_node,
+            "meta": (meta_node or {}).get("text", ""),
+            "remove_btn": remove_btn,
+        }
+    return None
+
+
+def is_node_comfortably_visible(xml_text: str, attrib: dict, margin: int = 16) -> bool:
+    if not attrib:
+        return False
+    rect = parse_rect(attrib.get("bounds", ""))
+    if not rect:
+        return False
+    _, y1, _, y2 = rect
+    if y2 <= y1:
+        return False
+    scroll_node = find_node(xml_text, res_id_suffix=":id/remoteDialogScroll")
+    srect = parse_rect((scroll_node or {}).get("bounds", ""))
+    if not srect:
+        return True
+    _, sy1, _, sy2 = srect
+    cy = (y1 + y2) // 2
+    return (sy1 + margin) <= cy <= (sy2 - margin)
+
+
+def swipe_dialog(xml_text: str, direction: str = "down"):
+    scroll_node = find_node(xml_text, res_id_suffix=":id/remoteDialogScroll")
+    srect = parse_rect((scroll_node or {}).get("bounds", ""))
+    if srect:
+        x1, y1, x2, y2 = srect
+        cx = (x1 + x2) // 2
+        h = max(120, y2 - y1)
+        y_hi = y1 + int(h * 0.78)
+        y_lo = y1 + int(h * 0.22)
+    else:
+        cx, y_hi, y_lo = 540, 1400, 500
+    if direction == "down":
+        adb("shell", "input", "swipe", str(cx), str(y_hi), str(cx), str(y_lo), "350")
+    else:
+        adb("shell", "input", "swipe", str(cx), str(y_lo), str(cx), str(y_hi), "350")
+    time.sleep(0.8)
+
+
+def scroll_dialog_for(out_dir: Path, dump_name: str, finder, *, max_scrolls: int = 4, direction: str = "down"):
+    """Dump UI and scroll remoteDialogScroll until finder(xml) returns a visible target."""
+    xml = dump_ui(out_dir, dump_name)
+    for attempt in range(max_scrolls + 1):
+        target, check_attrib = finder(xml)
+        if target is not None and (check_attrib is None or is_node_comfortably_visible(xml, check_attrib)):
+            return xml, target
+        if attempt < max_scrolls:
+            swipe_dialog(xml, direction=direction)
+            xml = dump_ui(out_dir, dump_name)
+    return xml, finder(xml)[0]
 
 
 def dialog_state(xml_text: str) -> dict:
@@ -155,6 +270,18 @@ def dialog_state(xml_text: str) -> dict:
     }
 
 
+def wait_dialog_settle(out_dir: Path, name: str, max_tries: int = 5):
+    xml = dump_ui(out_dir, name)
+    st = dialog_state(xml)
+    for _ in range(max_tries):
+        if not st["is_starting"]:
+            break
+        time.sleep(1.5)
+        xml = dump_ui(out_dir, name)
+        st = dialog_state(xml)
+    return xml, st
+
+
 def tap_node(attrib, wait_s=1.5):
     pt = parse_bounds(attrib.get("bounds", ""))
     if not pt:
@@ -169,7 +296,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def http_req(path, method="GET", data=None, cookie_jar=None, follow_redirect=True, timeout=10):
+def http_req(path, method="GET", data=None, cookie_jar=None, follow_redirect=True, timeout=10, extra_headers=None):
     handlers = []
     if cookie_jar is not None:
         handlers.append(urllib.request.HTTPCookieProcessor(cookie_jar))
@@ -177,16 +304,72 @@ def http_req(path, method="GET", data=None, cookie_jar=None, follow_redirect=Tru
         handlers.append(NoRedirect())
     opener = urllib.request.build_opener(*handlers)
     body_bytes = None
-    headers = {}
+    headers = dict(extra_headers or {})
     if data is not None:
         body_bytes = json.dumps(data).encode("utf-8")
         headers["Content-Type"] = "application/json"
     req = urllib.request.Request(BASE + path, data=body_bytes, headers=headers, method=method)
     try:
         with opener.open(req, timeout=timeout) as resp:
-            return resp.status, dict(resp.headers.items()), resp.read().decode("utf-8", errors="replace")
+            return resp.status, resp.headers, resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
-        return e.code, dict(e.headers.items()), e.read().decode("utf-8", errors="replace")
+        return e.code, e.headers, e.read().decode("utf-8", errors="replace")
+
+
+def get_set_cookies(hdrs) -> list:
+    if hdrs is None:
+        return []
+    if hasattr(hdrs, "get_all"):
+        return list(hdrs.get_all("Set-Cookie") or [])
+    return [v for k, v in hdrs.items() if k.lower() == "set-cookie"]
+
+
+def parse_set_cookie_map(hdrs) -> dict:
+    """Return {cookie_name: (value, raw_header_line)} preserving all duplicate Set-Cookie headers."""
+    out = {}
+    for line in get_set_cookies(hdrs):
+        first = line.split(";", 1)[0]
+        if "=" not in first:
+            continue
+        k, v = first.split("=", 1)
+        out[k.strip()] = (v.strip(), line)
+    return out
+
+
+def cookie_has_flags(raw_line: str, *, expected_max_age=None) -> bool:
+    if not raw_line:
+        return False
+    lower = raw_line.lower()
+    if "httponly" not in lower or "samesite=strict" not in lower or "path=/" not in lower:
+        return False
+    if expected_max_age is not None:
+        if f"max-age={expected_max_age}" not in lower:
+            return False
+    return True
+
+
+def has_clear_cookie(hdrs, name: str) -> bool:
+    cmap = parse_set_cookie_map(hdrs)
+    if name not in cmap:
+        return False
+    val, raw = cmap[name]
+    return val == "" and "max-age=0" in raw.lower()
+
+
+def server_is_up(timeout: float = 2.0) -> bool:
+    try:
+        st, _, body = http_req("/api/ping", timeout=timeout)
+        return st == 200 and '"ok":true' in body
+    except Exception:
+        return False
+
+
+def parse_json(body: str) -> dict:
+    try:
+        obj = json.loads(body)
+        return obj if isinstance(obj, dict) else {}
+    except Exception:
+        return {}
 
 
 def check(report, name: str, cond: bool, detail=""):
@@ -237,19 +420,98 @@ def run_browser_remote_captures(out_dir: Path, pin: str, report: dict):
 
             page.goto(f"{BASE}/?t={pin}", wait_until="networkidle", timeout=15000)
             page.wait_for_timeout(1200)
+            strip_vis = page.locator("#tvStripBtn").is_visible()
+            trust_txt = page.locator("#trustFooter").inner_text() if page.locator("#trustFooter").is_visible() else ""
             page.screenshot(path=str(out_dir / "web_remote_02_dpad.png"), full_page=True)
 
             page.get_by_role("button", name="Đang phát").click()
             page.wait_for_timeout(600)
+            seek_cmds_ok = all(
+                page.locator(f'button[data-cmd="{cmd}"]').is_visible()
+                for cmd in ("seek_back_30", "seek_back_10", "seek_fwd_10", "seek_fwd_30")
+            )
+            seekbar_exists = page.locator("#seekBar").count() == 1
             page.screenshot(path=str(out_dir / "web_remote_03_media.png"), full_page=True)
 
             page.get_by_role("button", name="Gõ / Số").click()
             page.wait_for_timeout(600)
             page.screenshot(path=str(out_dir / "web_remote_04_text.png"), full_page=True)
+            check(
+                report,
+                "browser_live_remote_screenshots",
+                strip_vis and seek_cmds_ok and seekbar_exists and "Đã lưu thiết bị" in trust_txt,
+                f"captured 4 views strip={strip_vis} seekBtns={seek_cmds_ok} seekBar={seekbar_exists} trust={bool(trust_txt)}",
+            )
+
+            # Trusted device cookie-only auto-login + 2-tap logout revocation in real Chromium
+            cookies = ctx.cookies()
+            dev_cookie = next((c for c in cookies if c.get("name") == "kl_device"), None)
+            pw_dev_tok = (dev_cookie or {}).get("value", "")
+            dev_expires_ok = float(dev_cookie.get("expires", -1)) > time.time() + 80 * 86400 if dev_cookie else False
+            dev_cookie_ok = (
+                dev_cookie is not None
+                and bool(HEX64_RE.match(pw_dev_tok))
+                and bool(dev_cookie.get("httpOnly"))
+                and str(dev_cookie.get("sameSite", "")).lower() == "strict"
+                and dev_expires_ok
+            )
+            relogin_ok = False
+            logout_2tap_ok = False
+            server_401_ok = False
+            relogin_detail = "missing kl_device cookie"
+            if dev_cookie_ok:
+                ctx.clear_cookies()
+                ctx.add_cookies([dev_cookie])
+                page.goto(BASE + "/", wait_until="networkidle", timeout=15000)
+                page.wait_for_timeout(1200)
+                remote_vis = page.locator("#remoteView").is_visible()
+                auth_hidden = page.locator("#authView").is_hidden()
+                trust_after = page.locator("#trustFooter").inner_text() if page.locator("#trustFooter").is_visible() else ""
+                relogin_ok = remote_vis and auth_hidden and "Đã lưu thiết bị" in trust_after
+                page.screenshot(path=str(out_dir / "web_remote_05_trusted_relogin.png"), full_page=True)
+
+                # 2-tap logout: 1st tap arms confirming state without logging out
+                logout_btn = page.locator("#btnLogout")
+                logout_btn.click()
+                page.wait_for_timeout(300)
+                cls_after_1 = logout_btn.get_attribute("class") or ""
+                still_in_remote = page.locator("#remoteView").is_visible()
+                # 2nd tap revokes session + trusted device
+                logout_btn.click()
+                page.wait_for_timeout(800)
+                auth_shown = page.locator("#authView").is_visible()
+                remote_hidden = page.locator("#remoteView").is_hidden()
+                page.screenshot(path=str(out_dir / "web_remote_06_after_logout.png"), full_page=True)
+                # Reload confirms revoked device stays on PIN screen
+                page.goto(BASE + "/", wait_until="networkidle", timeout=15000)
+                page.wait_for_timeout(800)
+                stayed_auth = page.locator("#authView").is_visible()
+                logout_2tap_ok = (
+                    "confirming" in cls_after_1
+                    and still_in_remote
+                    and auth_shown
+                    and remote_hidden
+                    and stayed_auth
+                )
+                st_srv, hdrs_srv, _ = http_req(
+                    "/api/state",
+                    extra_headers={"Cookie": f"kl_device={pw_dev_tok}"},
+                )
+                server_401_ok = st_srv == 401 and has_clear_cookie(hdrs_srv, "kl_device")
+                relogin_detail = (
+                    f"relogin={relogin_ok} logout2tap={logout_2tap_ok} "
+                    f"confirm={('confirming' in cls_after_1)} stayedAuth={stayed_auth} srvAfter={st_srv}"
+                )
+            check(
+                report,
+                "browser_kl_device_auto_login_and_logout_2tap",
+                dev_cookie_ok and relogin_ok and logout_2tap_ok and server_401_ok,
+                relogin_detail,
+            )
             browser.close()
-        check(report, "browser_live_remote_screenshots", True, "captured 4 live mobile web remote views")
     except Exception as e:
         check(report, "browser_live_remote_screenshots", False, str(e))
+        check(report, "browser_kl_device_auto_login_and_logout_2tap", False, str(e))
 
 
 def write_reports(out_dir: Path, report: dict):
@@ -344,6 +606,7 @@ def main():
         sys.exit(1)
 
     adb("logcat", "-c")
+    adb("forward", f"tcp:{REMOTE_PORT}", f"tcp:{REMOTE_PORT}", check=True)
     adb("shell", "am", "start", "-W", "-n", MAIN_ACT)
     time.sleep(6)
     screencap(out_dir, f"{args.mode}_01_hub")
@@ -359,17 +622,42 @@ def main():
     row = find_node(xml_set, text_contains="điều khiển bằng điện thoại")
     check(report, "settings_remote_row_visible", row is not None, (row or {}).get("bounds", "missing"))
 
+    # Saved trusted devices row opens dialog WITHOUT starting the HTTP server (cold start default is OFF)
+    dev_row = find_node(xml_set, text_contains="thiết bị điều khiển đã lưu")
+    check(report, "settings_remote_devices_row_visible", dev_row is not None, (dev_row or {}).get("bounds", "missing"))
+    cold_saved_ok = False
+    cold_saved_detail = "row missing"
+    if dev_row is not None:
+        tap_node(dev_row, wait_s=1.8)
+        screencap(out_dir, f"{args.mode}_02b_devices_dialog_cold_off")
+        xml_dev_cold = dump_ui(out_dir, f"{args.mode}_02b_devices_dialog_cold_off")
+        st_cold = dialog_state(xml_dev_cold)
+        has_dev_section = (
+            find_node(xml_dev_cold, res_id_suffix=":id/remoteDevicesTitle") is not None
+            or "thiết bị đã lưu" in xml_dev_cold.lower()
+        )
+        has_empty_msg = "chưa có thiết bị nào" in xml_dev_cold.lower() or "0/12" in xml_dev_cold.lower()
+        http_off = not server_is_up(timeout=2.0)
+        cold_saved_ok = (
+            has_dev_section
+            and has_empty_msg
+            and not st_cold["is_on_or_starting"]
+            and http_off
+        )
+        cold_saved_detail = (
+            f"section={has_dev_section} empty={has_empty_msg} "
+            f"ui_on={st_cold['is_on_or_starting']} http_off={http_off}"
+        )
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1.0)
+        xml_set = dump_ui(out_dir, f"{args.mode}_02c_settings_after_devices")
+        row = find_node(xml_set, text_contains="điều khiển bằng điện thoại")
+    check(report, "saved_devices_row_opens_without_starting_server", cold_saved_ok, cold_saved_detail)
+
     if row is not None:
         tap_node(row, wait_s=2.0)
+    xml_dlg_open, st_open = wait_dialog_settle(out_dir, f"{args.mode}_03_remote_dialog_open", max_tries=4)
     screencap(out_dir, f"{args.mode}_03_remote_dialog_open")
-    xml_dlg_open = dump_ui(out_dir, f"{args.mode}_03_remote_dialog_open")
-    st_open = dialog_state(xml_dlg_open)
-    for _ in range(4):
-        if not st_open["is_starting"]:
-            break
-        time.sleep(1.5)
-        xml_dlg_open = dump_ui(out_dir, f"{args.mode}_03_remote_dialog_open")
-        st_open = dialog_state(xml_dlg_open)
     btn_toggle = st_open["btn_toggle"]
     check(
         report,
@@ -383,14 +671,7 @@ def main():
     if btn_toggle is not None and not st_open["is_on_or_starting"]:
         tapped_toggle = True
         tap_node(btn_toggle, wait_s=2.5)
-        xml_dlg_on = dump_ui(out_dir, f"{args.mode}_04_remote_dialog_on")
-        st_on = dialog_state(xml_dlg_on)
-        for _ in range(4):
-            if not st_on["is_starting"]:
-                break
-            time.sleep(1.5)
-            xml_dlg_on = dump_ui(out_dir, f"{args.mode}_04_remote_dialog_on")
-            st_on = dialog_state(xml_dlg_on)
+        xml_dlg_on, st_on = wait_dialog_settle(out_dir, f"{args.mode}_04_remote_dialog_on", max_tries=4)
         shot_on = screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
     else:
         shot_on = screencap(out_dir, f"{args.mode}_04_remote_dialog_on")
@@ -412,7 +693,7 @@ def main():
     qr_ok, qr_detail = verify_qr_contrast(shot_on, qr_node)
     check(report, "qr_bitmap_rendered_high_contrast", qr_ok, qr_detail)
 
-    # D-pad focus trap check inside RemoteControlDialog (TV only)
+    # D-pad focus trap check inside RemoteControlDialog (TV only, no saved devices yet)
     if args.mode == "tv" and len(pin1) == 6:
         dialog_btn_ids = ("btnRemoteToggle", "btnRemoteRegenPin", "btnRemoteCopy", "btnRemoteClose")
         leaked = []
@@ -437,21 +718,34 @@ def main():
         st, _, body = http_req("/api/state")
         check(report, "api_state_unauth_401", st == 401, f"{st} {body[:120]}")
 
-        # Authenticate once with PIN1 so we can verify Đổi mã PIN revokes old session & PIN1
+        # Authenticate once with PIN1 (iPhone UA) so we can verify both cookies & PIN rotation revokes device
         old_jar = http.cookiejar.CookieJar()
-        st, hdrs, _ = http_req(f"/?t={pin1}", cookie_jar=old_jar, follow_redirect=False)
-        set_cookie = next((v for k, v in hdrs.items() if k.lower() == "set-cookie"), "")
+        st, hdrs, _ = http_req(
+            f"/?t={pin1}",
+            cookie_jar=old_jar,
+            follow_redirect=False,
+            extra_headers={"User-Agent": TEST_IPHONE_UA},
+        )
+        cmap1 = parse_set_cookie_map(hdrs)
+        sess1_val, sess1_line = cmap1.get("kl_session", ("", ""))
+        dev1_val, dev1_line = cmap1.get("kl_device", ("", ""))
         check(
             report,
             "qr_redirect_sets_secure_cookie",
-            st == 302 and "kl_session=" in set_cookie and "HttpOnly" in set_cookie and "SameSite=Strict" in set_cookie,
-            f"status={st} flags={'HttpOnly' in set_cookie}/{'SameSite=Strict' in set_cookie}",
+            st == 302 and bool(HEX32_RE.match(sess1_val)) and cookie_has_flags(sess1_line),
+            f"status={st} sess_len={len(sess1_val)} flags={cookie_has_flags(sess1_line)}",
+        )
+        dev1_max90d = f"max-age={DEVICE_COOKIE_MAX_AGE}" in dev1_line.lower()
+        check(
+            report,
+            "qr_redirect_sets_device_cookie_90d",
+            st == 302 and bool(HEX64_RE.match(dev1_val)) and cookie_has_flags(dev1_line, expected_max_age=DEVICE_COOKIE_MAX_AGE),
+            f"status={st} dev_len={len(dev1_val)} max90d={dev1_max90d}",
         )
 
-        # Rotate PIN via real UI button "Đổi mã PIN"
+        # Rotate PIN via real UI button "Đổi mã PIN" -> revokes old session, old PIN AND old trusted device
         btn_regen = find_node(xml_dlg_on, res_id_suffix=":id/btnRemoteRegenPin") or find_node(xml_dlg_on, text_contains="đổi mã pin")
         pin = pin1
-        jar = old_jar
         if btn_regen is not None:
             tap_node(btn_regen, wait_s=1.2)
             xml_rot = dump_ui(out_dir, f"{args.mode}_04c_pin_rotated")
@@ -460,21 +754,34 @@ def main():
             st_old_pin, _, _ = http_req("/api/auth", method="POST", data={"pin": pin1})
             rot_ok = len(pin2) == 6 and pin2 != pin1 and st_old_cookie == 401 and st_old_pin == 401
             check(report, "pin_rotation_revokes_old_session", rot_ok, f"rotated={pin2 != pin1} old_cookie={st_old_cookie} old_pin={st_old_pin}")
+
+            # Verify raw old kl_device cookie (without kl_session) is ALSO blocked & cleared after PIN rotation
+            st_old_dev, hdrs_old_dev, _ = http_req(
+                "/api/state",
+                extra_headers={"Cookie": f"kl_device={dev1_val}", "User-Agent": TEST_IPHONE_UA},
+            )
+            cleared_dev = has_clear_cookie(hdrs_old_dev, "kl_device")
+            check(
+                report,
+                "pin_rotation_revokes_trusted_device",
+                bool(dev1_val) and st_old_dev == 401 and cleared_dev,
+                f"old_device_http={st_old_dev} cleared_cookie={cleared_dev}",
+            )
             if len(pin2) == 6:
                 pin = pin2
-                jar = http.cookiejar.CookieJar()
-                http_req(f"/?t={pin}", cookie_jar=jar, follow_redirect=False)
+        else:
+            check(report, "pin_rotation_revokes_old_session", False, "btnRemoteRegenPin missing")
+            check(report, "pin_rotation_revokes_trusted_device", False, "btnRemoteRegenPin missing")
 
         bad_pin = "000000" if pin != "000000" else "999999"
         st, _, body = http_req("/api/auth", method="POST", data={"pin": bad_pin})
         check(report, "api_auth_bad_pin_401", st == 401, f"{st} {body[:120]}")
 
-        # Serve real index.html check
-        st, _, html = http_req("/", cookie_jar=jar)
+        # Serve real index.html checks (existing guide/isLive + new upgraded web remote elements)
+        st, _, html = http_req("/")
         html_plain = re.sub(r"\s+", " ", re.sub(r"</?b\b[^>]*>", "", html, flags=re.IGNORECASE))
         has_guide = (
-            "Mở Điều khiển ở màn hình chính hoặc Cài đặt → Kết nối từ xa "
-            "trên TV để xem mã PIN 6 số hoặc quét mã QR."
+            "Mở Điều khiển trên màn hình chính TV để xem mã PIN 6 số hoặc quét mã QR."
         ) in html_plain
         has_is_live = "const isLive = m.mode === 'live';" in html
         check(
@@ -484,16 +791,224 @@ def main():
             f"status={st} len={len(html)} guide={has_guide} isLive={has_is_live}",
         )
 
-        # Auth state
-        st, _, body = http_req("/api/state", cookie_jar=jar)
+        upgraded_markers = {
+            "tv_strip": 'id="tvStripBtn"' in html and 'id="stripTitle"' in html,
+            "seek_btns": all(f'data-cmd="{c}"' in html for c in ("seek_back_30", "seek_back_10", "seek_fwd_10", "seek_fwd_30")),
+            "seek_bar": 'id="seekBar"' in html and "'seek_to'" in html,
+            "reconnect_banner": 'id="connBanner"' in html and 'id="btnRetryConn"' in html and "updateConnBanner" in html,
+            "logout_2tap": 'id="btnLogout"' in html and "logoutConfirming" in html and "Chạm lần nữa để đăng xuất & quên thiết bị" in html,
+            "trust_footer": 'id="trustFooter"' in html and "deviceTtlDays" in html,
+        }
+        missing_markers = [k for k, ok in upgraded_markers.items() if not ok]
+        check(
+            report,
+            "web_remote_upgraded_ui_elements",
+            st == 200 and not missing_markers,
+            f"missing={missing_markers}" if missing_markers else "all 6 upgraded feature groups present",
+        )
+
+        # Pair primary client via POST /api/auth with Android Pixel 8 Pro Chrome UA
+        st_auth, hdrs_auth, body_auth = http_req(
+            "/api/auth",
+            method="POST",
+            data={"pin": pin},
+            extra_headers={"User-Agent": TEST_ANDROID_UA},
+        )
+        auth_json = parse_json(body_auth)
+        cmap_auth = parse_set_cookie_map(hdrs_auth)
+        sess_token, sess_line = cmap_auth.get("kl_session", ("", ""))
+        dev_token, dev_line = cmap_auth.get("kl_device", ("", ""))
+        auth_trusted_ok = (
+            st_auth == 200
+            and auth_json.get("ok") is True
+            and auth_json.get("trusted") is True
+            and auth_json.get("deviceName") == EXPECTED_ANDROID_NAME
+            and auth_json.get("deviceTtlDays") == 90
+            and bool(auth_json.get("deviceId"))
+            and bool(HEX32_RE.match(sess_token))
+            and cookie_has_flags(sess_line)
+            and bool(HEX64_RE.match(dev_token))
+            and cookie_has_flags(dev_line, expected_max_age=DEVICE_COOKIE_MAX_AGE)
+        )
+        check(
+            report,
+            "api_auth_pin_issues_trusted_device",
+            auth_trusted_ok,
+            f"http={st_auth} trusted={auth_json.get('trusted')} name={auth_json.get('deviceName')!r} ttl={auth_json.get('deviceTtlDays')} dev_len={len(dev_token)}",
+        )
+        active_sess = sess_token
+        active_cookie = f"kl_session={active_sess}; kl_device={dev_token}"
+
+        # Auth state & security checks
+        st, _, body = http_req("/api/state", extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA})
         check(report, "api_state_auth_200", st == 200 and '"ok":true' in body, f"{st} {body[:180]}")
 
-        # Security checks
-        st, _, body = http_req("/api/command", method="POST", data={"cmd": "exec_shell"}, cookie_jar=jar)
+        st, _, body = http_req(
+            "/api/command",
+            method="POST",
+            data={"cmd": "exec_shell"},
+            extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA},
+        )
         check(report, "api_command_allowlist_blocks_bad", st == 400 and "unknown_command" in body, f"{st} {body[:120]}")
 
-        st, _, body = http_req("/api/iptv/add", method="POST", data={"url": "ftp://bad.local/x.m3u", "name": "test"}, cookie_jar=jar)
+        st, _, body = http_req(
+            "/api/iptv/add",
+            method="POST",
+            data={"url": "ftp://bad.local/x.m3u", "name": "test"},
+            extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA},
+        )
         check(report, "api_iptv_rejects_invalid_scheme", st == 400, f"{st} {body[:140]}")
+
+        # Verify saved trusted device appears on dialog UI (name, Đang kết nối, IP, count 1/12, Xóa / Xóa tất cả)
+        time.sleep(1.5)
+        xml_dev_ui, dev_entry = scroll_dialog_for(
+            out_dir,
+            f"{args.mode}_04d_dialog_saved_device",
+            lambda x: (find_device_row(x, EXPECTED_ANDROID_NAME), (find_device_row(x, EXPECTED_ANDROID_NAME) or {}).get("remove_btn")),
+            max_scrolls=4,
+            direction="down",
+        )
+        screencap(out_dir, f"{args.mode}_04d_dialog_saved_device")
+        count_node = find_node(xml_dev_ui, res_id_suffix=":id/remoteDevicesCount")
+        clear_btn_node = find_node(xml_dev_ui, res_id_suffix=":id/btnRemoteClearDevices")
+        count_txt = (count_node or {}).get("text", "")
+        meta_txt = (dev_entry or {}).get("meta", "")
+        ui_dev_ok = (
+            dev_entry is not None
+            and "đang kết nối" in meta_txt.lower()
+            and bool(IP_RE.search(meta_txt))
+            and (dev_entry or {}).get("remove_btn") is not None
+            and clear_btn_node is not None
+            and "1/12" in count_txt
+        )
+        check(
+            report,
+            "dialog_shows_saved_trusted_device",
+            ui_dev_ok,
+            f"count={count_txt!r} found={dev_entry is not None} meta={meta_txt!r} clearBtn={clear_btn_node is not None}",
+        )
+
+        # Persist & full process restart test: disable server -> force-stop -> cold launch (stays OFF) -> reload saved device ("Đã ngắt")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.8)
+        adb("shell", "am", "start", "-W", "-n", MAIN_ACT, "--ei", "tab", "4")
+        time.sleep(2.0)
+        xml_set_r = dump_ui(out_dir, f"{args.mode}_04e_settings_pre_restart")
+        row_r = find_node(xml_set_r, text_contains="điều khiển bằng điện thoại")
+        disabled_before_kill = False
+        if row_r is not None:
+            tap_node(row_r, wait_s=1.5)
+            xml_dlg_r, st_r = wait_dialog_settle(out_dir, f"{args.mode}_04e_dialog_pre_restart", max_tries=4)
+            btn_off_r = st_r["btn_toggle"] or find_node(xml_dlg_r, text_contains="tắt kết nối")
+            if btn_off_r is not None and "tắt kết nối" in (btn_off_r.get("text") or "").lower():
+                tap_node(btn_off_r, wait_s=2.5)
+                disabled_before_kill = not server_is_up(timeout=2.0)
+
+        adb("shell", "am", "force-stop", PKG)
+        time.sleep(1.5)
+        adb("shell", "am", "start", "-W", "-n", MAIN_ACT)
+        time.sleep(4.0)
+        cold_off_after_kill = not server_is_up(timeout=2.0)
+
+        adb("shell", "am", "start", "-W", "-n", MAIN_ACT, "--ei", "tab", "4")
+        time.sleep(2.5)
+        xml_set_after_kill = dump_ui(out_dir, f"{args.mode}_04f_settings_after_kill")
+        dev_row_after = find_node(xml_set_after_kill, text_contains="thiết bị điều khiển đã lưu")
+        disconn_ok = False
+        disconn_detail = f"disabled_before_kill={disabled_before_kill} cold_off={cold_off_after_kill} row={dev_row_after is not None}"
+        if dev_row_after is not None:
+            tap_node(dev_row_after, wait_s=1.8)
+            xml_disconn, disconn_entry = scroll_dialog_for(
+                out_dir,
+                f"{args.mode}_04f_saved_device_disconnected",
+                lambda x: (find_device_row(x, EXPECTED_ANDROID_NAME), (find_device_row(x, EXPECTED_ANDROID_NAME) or {}).get("meta_node")),
+                max_scrolls=3,
+                direction="down",
+            )
+            screencap(out_dir, f"{args.mode}_04f_saved_device_disconnected")
+            st_disconn = dialog_state(xml_disconn)
+            still_off_in_dlg = not server_is_up(timeout=2.0) and not st_disconn["is_on_or_starting"]
+            dmeta = (disconn_entry or {}).get("meta", "")
+            disconn_ok = (
+                disabled_before_kill
+                and cold_off_after_kill
+                and still_off_in_dlg
+                and disconn_entry is not None
+                and "đã ngắt" in dmeta.lower()
+                and bool(IP_RE.search(dmeta))
+            )
+            disconn_detail = (
+                f"disabled={disabled_before_kill} cold_off={cold_off_after_kill} "
+                f"still_off={still_off_in_dlg} found={disconn_entry is not None} meta={dmeta!r}"
+            )
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            time.sleep(0.8)
+        check(report, "dialog_saved_device_disconnected_after_restart", disconn_ok, disconn_detail)
+
+        # Restart server via 1-tap Settings row, then reconnect using ONLY kl_device cookie (no PIN, no kl_session)
+        xml_set_up = dump_ui(out_dir, f"{args.mode}_04g_settings_restart")
+        row_up = find_node(xml_set_up, text_contains="điều khiển bằng điện thoại")
+        restarted_ok = False
+        if row_up is not None:
+            tap_node(row_up, wait_s=2.0)
+            xml_up, st_up = wait_dialog_settle(out_dir, f"{args.mode}_04g_dialog_restarted", max_tries=5)
+            if not st_up["is_on_or_starting"] and st_up["btn_toggle"] is not None:
+                tap_node(st_up["btn_toggle"], wait_s=2.5)
+                xml_up, st_up = wait_dialog_settle(out_dir, f"{args.mode}_04g_dialog_restarted", max_tries=5)
+            if st_up["is_ready"]:
+                pin = st_up["pin"]
+                adb("forward", f"tcp:{REMOTE_PORT}", f"tcp:{REMOTE_PORT}", check=True)
+                time.sleep(0.5)
+                restarted_ok = server_is_up(timeout=2.5)
+            screencap(out_dir, f"{args.mode}_04g_dialog_restarted")
+
+        reconnect_ok = False
+        reconnect_detail = f"restarted={restarted_ok}"
+        if restarted_ok and dev_token:
+            st_rc, hdrs_rc, body_rc = http_req(
+                "/api/state",
+                extra_headers={"Cookie": f"kl_device={dev_token}", "User-Agent": TEST_ANDROID_UA},
+            )
+            rc_json = parse_json(body_rc)
+            cmap_rc = parse_set_cookie_map(hdrs_rc)
+            new_sess, new_sess_line = cmap_rc.get("kl_session", ("", ""))
+            renew_dev, renew_dev_line = cmap_rc.get("kl_device", ("", ""))
+
+            # Also fire a real TV navigation command using ONLY kl_device (no kl_session cookie sent)
+            st_rc_cmd, _, _ = http_req(
+                "/api/command",
+                method="POST",
+                data={"cmd": "tab_sports"},
+                extra_headers={"Cookie": f"kl_device={dev_token}", "User-Agent": TEST_ANDROID_UA},
+            )
+            time.sleep(3.0)
+            screencap(out_dir, f"{args.mode}_04h_trusted_reconnect_sports")
+            xml_rc_sports = dump_ui(out_dir, f"{args.mode}_04h_trusted_reconnect_sports")
+            sports_match = any(k in xml_rc_sports.lower() for k in ("bóng đá", "socolive", "cardroot"))
+
+            reconnect_ok = (
+                st_rc == 200
+                and rc_json.get("ok") is True
+                and rc_json.get("trusted") is True
+                and rc_json.get("deviceName") == EXPECTED_ANDROID_NAME
+                and bool(HEX32_RE.match(new_sess))
+                and new_sess != sess_token
+                and cookie_has_flags(new_sess_line)
+                and renew_dev == dev_token
+                and cookie_has_flags(renew_dev_line, expected_max_age=DEVICE_COOKIE_MAX_AGE)
+                and st_rc_cmd == 200
+                and sports_match
+            )
+            if HEX32_RE.match(new_sess):
+                active_sess = new_sess
+                active_cookie = f"kl_session={active_sess}; kl_device={dev_token}"
+            renewed90d = f"max-age={DEVICE_COOKIE_MAX_AGE}" in renew_dev_line.lower()
+            reconnect_detail = (
+                f"state={st_rc} trusted={rc_json.get('trusted')} new_sess={new_sess != sess_token} "
+                f"renewed90d={renewed90d} "
+                f"cmd={st_rc_cmd} sports={sports_match}"
+            )
+        check(report, "trusted_device_cookie_reconnect_after_restart", reconnect_ok, reconnect_detail)
 
         if args.mode == "tv":
             run_browser_remote_captures(out_dir, pin, report)
@@ -509,24 +1024,182 @@ def main():
         ]
         for cmd_name, shot_name, wait_s, pred in nav_steps:
             payload = {"cmd": cmd_name, "value": "VTV"} if cmd_name == "search" else {"cmd": cmd_name}
-            st, _, _ = http_req("/api/command", method="POST", data=payload, cookie_jar=jar)
+            st, _, _ = http_req(
+                "/api/command",
+                method="POST",
+                data=payload,
+                extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA},
+            )
             time.sleep(wait_s)
             screencap(out_dir, shot_name)
             xml_step = dump_ui(out_dir, shot_name)
             check(report, f"remote_cmd_{cmd_name}", st == 200 and pred(xml_step), f"http={st} xml_match={pred(xml_step)}")
 
         # Hub badge check when server running
-        http_req("/api/command", method="POST", data={"cmd": "tab_hub"}, cookie_jar=jar)
+        http_req(
+            "/api/command",
+            method="POST",
+            data={"cmd": "tab_hub"},
+            extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA},
+        )
         time.sleep(1.5)
         xml_hub_on = dump_ui(out_dir, f"{args.mode}_11_hub_remote_on")
         screencap(out_dir, f"{args.mode}_11_hub_remote_on")
         badge = find_node(xml_hub_on, res_id_suffix=":id/hubRemoteBadge")
         check(report, "hub_remote_badge_visible_when_on", badge is not None, (badge or {}).get("bounds", "missing"))
 
-        # Logout revokes session
-        st, _, _ = http_req("/api/logout", method="POST", cookie_jar=jar)
-        st_after, _, _ = http_req("/api/state", cookie_jar=jar)
-        check(report, "api_logout_revokes_session", st == 200 and st_after == 401, f"logout={st} after={st_after}")
+        # Revoke saved trusted device from TV/Phone dialog UI -> active session & kl_device immediately return 401
+        http_req("/api/state", extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA})
+        adb("shell", "am", "start", "-W", "-n", MAIN_ACT, "--ei", "tab", "4")
+        time.sleep(2.0)
+        xml_set_rv = dump_ui(out_dir, f"{args.mode}_11b_settings_before_revoke")
+        dev_row_rv = find_node(xml_set_rv, text_contains="thiết bị điều khiển đã lưu")
+        revoke_ok = False
+        revoke_detail = "settings row missing"
+        if dev_row_rv is not None:
+            tap_node(dev_row_rv, wait_s=1.8)
+            xml_before_rv, rv_entry = scroll_dialog_for(
+                out_dir,
+                f"{args.mode}_11b_dialog_before_revoke",
+                lambda x: (find_device_row(x, EXPECTED_ANDROID_NAME), (find_device_row(x, EXPECTED_ANDROID_NAME) or {}).get("remove_btn")),
+                max_scrolls=4,
+                direction="down",
+            )
+            screencap(out_dir, f"{args.mode}_11b_dialog_before_revoke")
+            rm_btn = (rv_entry or {}).get("remove_btn")
+            if rm_btn is None:
+                revoke_detail = f"remove button missing for {EXPECTED_ANDROID_NAME}"
+            else:
+                was_connected = "đang kết nối" in (rv_entry or {}).get("meta", "").lower()
+                tap_node(rm_btn, wait_s=1.2)
+                xml_after_rv = dump_ui(out_dir, f"{args.mode}_11c_dialog_after_revoke")
+                screencap(out_dir, f"{args.mode}_11c_dialog_after_revoke")
+                st_after_both, _, _ = http_req(
+                    "/api/state",
+                    extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA},
+                )
+                st_after_dev, hdrs_after_dev, _ = http_req(
+                    "/api/state",
+                    extra_headers={"Cookie": f"kl_device={dev_token}", "User-Agent": TEST_ANDROID_UA},
+                )
+                st_after_cmd, _, _ = http_req(
+                    "/api/command",
+                    method="POST",
+                    data={"cmd": "tab_hub"},
+                    extra_headers={"Cookie": active_cookie, "User-Agent": TEST_ANDROID_UA},
+                )
+                gone_from_ui = find_device_row(xml_after_rv, EXPECTED_ANDROID_NAME) is None
+                cleared_after_rv = has_clear_cookie(hdrs_after_dev, "kl_device")
+                revoke_ok = (
+                    was_connected
+                    and st_after_both == 401
+                    and st_after_dev == 401
+                    and st_after_cmd == 401
+                    and cleared_after_rv
+                    and gone_from_ui
+                )
+                revoke_detail = (
+                    f"was_conn={was_connected} sess={st_after_both} dev={st_after_dev} "
+                    f"cmd={st_after_cmd} cleared={cleared_after_rv} gone_ui={gone_from_ui}"
+                )
+        check(report, "dialog_revoke_device_returns_401", revoke_ok, revoke_detail)
+
+        # Two-tap "Xóa tất cả" confirmation check (using a fresh iPad client)
+        st_tmp, hdrs_tmp, _ = http_req(
+            "/api/auth",
+            method="POST",
+            data={"pin": pin},
+            extra_headers={"User-Agent": TEST_IPAD_UA},
+        )
+        cmap_tmp = parse_set_cookie_map(hdrs_tmp)
+        tmp_sess = cmap_tmp.get("kl_session", ("", ""))[0]
+        tmp_dev = cmap_tmp.get("kl_device", ("", ""))[0]
+        clear_all_ok = False
+        clear_all_detail = f"tmp_auth={st_tmp}"
+        if st_tmp == 200 and tmp_dev:
+            time.sleep(1.6)
+            xml_pre_clr, btn_clr = scroll_dialog_for(
+                out_dir,
+                f"{args.mode}_11d_before_clear_all",
+                lambda x: (find_node(x, res_id_suffix=":id/btnRemoteClearDevices"), find_node(x, res_id_suffix=":id/btnRemoteClearDevices")),
+                max_scrolls=4,
+                direction="down",
+            )
+            screencap(out_dir, f"{args.mode}_11d_before_clear_all")
+            if btn_clr is None:
+                clear_all_detail = "btnRemoteClearDevices missing"
+            else:
+                t0 = time.monotonic()
+                tap_node(btn_clr, wait_s=0.25)
+                xml_confirm = dump_ui(out_dir, f"{args.mode}_11d_confirm_clear_all")
+                btn_confirm = find_node(xml_confirm, res_id_suffix=":id/btnRemoteClearDevices")
+                confirm_txt = (btn_confirm or {}).get("text", "")
+                armed_ok = "xác nhận xóa" in confirm_txt.lower()
+                st_mid, _, _ = http_req(
+                    "/api/state",
+                    extra_headers={"Cookie": f"kl_device={tmp_dev}", "User-Agent": TEST_IPAD_UA},
+                )
+                still_alive_after_1 = st_mid == 200
+                elapsed = time.monotonic() - t0
+                if elapsed < 3.4 and btn_confirm is not None:
+                    tap_node(btn_confirm, wait_s=1.0)
+                else:
+                    # Wait for the 4s confirm timeout to reset cleanly, then execute 2 rapid taps
+                    time.sleep(1.2)
+                    tap_node(btn_clr, wait_s=0.35)
+                    tap_node(btn_clr, wait_s=1.0)
+                xml_post_clr = dump_ui(out_dir, f"{args.mode}_11e_after_clear_all")
+                screencap(out_dir, f"{args.mode}_11e_after_clear_all")
+                st_post_both, _, _ = http_req(
+                    "/api/state",
+                    extra_headers={"Cookie": f"kl_session={tmp_sess}; kl_device={tmp_dev}", "User-Agent": TEST_IPAD_UA},
+                )
+                st_post_dev, hdrs_post_dev, _ = http_req(
+                    "/api/state",
+                    extra_headers={"Cookie": f"kl_device={tmp_dev}", "User-Agent": TEST_IPAD_UA},
+                )
+                btn_gone = find_node(xml_post_clr, res_id_suffix=":id/btnRemoteClearDevices") is None
+                empty_shown = "chưa có thiết bị nào" in xml_post_clr.lower() or "0/12" in xml_post_clr.lower()
+                clear_all_ok = (
+                    armed_ok
+                    and still_alive_after_1
+                    and st_post_both == 401
+                    and st_post_dev == 401
+                    and has_clear_cookie(hdrs_post_dev, "kl_device")
+                    and btn_gone
+                    and empty_shown
+                )
+                clear_all_detail = (
+                    f"armed={armed_ok} mid={st_mid} post_both={st_post_both} "
+                    f"post_dev={st_post_dev} btn_gone={btn_gone} empty={empty_shown} dt={elapsed:.2f}s"
+                )
+        check(report, "dialog_clear_all_devices_two_tap", clear_all_ok, clear_all_detail)
+
+        # Close dialog if still open before logout/disable checks
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(0.8)
+
+        # Logout revokes BOTH session AND trusted device server-side
+        logout_jar = http.cookiejar.CookieJar()
+        st_lo_auth, hdrs_lo_auth, _ = http_req(
+            "/api/auth",
+            method="POST",
+            data={"pin": pin},
+            cookie_jar=logout_jar,
+            extra_headers={"User-Agent": TEST_IPAD_UA},
+        )
+        cmap_lo = parse_set_cookie_map(hdrs_lo_auth)
+        lo_sess = cmap_lo.get("kl_session", ("", ""))[0]
+        lo_dev = cmap_lo.get("kl_device", ("", ""))[0]
+        st, _, _ = http_req("/api/logout", method="POST", cookie_jar=logout_jar)
+        st_after_sess, _, _ = http_req("/api/state", extra_headers={"Cookie": f"kl_session={lo_sess}"})
+        st_after_dev, _, _ = http_req("/api/state", extra_headers={"Cookie": f"kl_device={lo_dev}"})
+        check(
+            report,
+            "api_logout_revokes_session",
+            st_lo_auth == 200 and st == 200 and bool(lo_sess) and bool(lo_dev) and st_after_sess == 401 and st_after_dev == 401,
+            f"logout={st} after_sess={st_after_sess} after_dev={st_after_dev}",
+        )
 
         # Rate limiter locks after repeated wrong PINs
         codes = []
