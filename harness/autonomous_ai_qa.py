@@ -218,7 +218,7 @@ BẢN ĐỒ TOÀN BỘ 6 PHÂN HỆ VÀ CÁC MÀN HÌNH CỦA APP KENHLIVE TV:
 - [Tab 4 - Cài đặt (Settings)]: Thông tin phiên bản, kiểm tra cập nhật, liên hệ & báo lỗi Telegram (@kenhlivetv) có mã QR ngoại tuyến, cài đặt video và audio.
 - [Tab 5 - Kho Phim (KKPhim & NguonC)]: Apple Pills thể loại & quốc gia, nút XEM NGAY (btnHeroPlay), nút CHỌN TẬP (btnHeroEpisodes), nút LƯU PHIM (btnHeroFavorite), hộp thoại EpisodePickerDialog hỗ trợ chọn Server (Vietsub/Thuyết Minh) và phân nhóm 30 tập. Trình phát phim hỗ trợ HLS 4K native ExoPlayer, tua D-pad Trái/Phải (-15s / +15s) và tự động lưu/tiếp tục xem (Resume Playback).
 - [Sidebar Rail]: Mở bằng DPAD_LEFT từ mép trái (hoặc MENU ở các cổng 0/2/5/6), duyệt dọc các mục, đóng bằng DPAD_RIGHT hoặc BACK.
-- [PlayerActivity]: Trình phát video Live & VOD, phím MENU mở Server Picker, phím A/Đỏ xoay vòng tỉ lệ khung hình (Fit/Fill/Zoom/Fixed), phím B/Vàng tăng âm lượng, gõ số kênh hiện OSD nhảy kênh ngay khi bấm OK. Khung báo lỗi có nút Báo Lỗi Telegram @kenhlivetv.
+- [PlayerActivity]: Trình phát video Live & VOD, phím MENU mở Server Picker (hoặc mở OSD topOverlay khi overlay đang ẩn ở IPTV; trong IPTV khi OSD ẩn thì DPAD_RIGHT/MENU mở topOverlay, DPAD_DOWN/UP mở Carousel 4.5s, OK/DPAD_LEFT mở trực tiếp Mini-Guide channelSidebar; trên topOverlay nút mở Mini-Guide là channelListBtn 'Danh sách kênh' nằm bên trái qualityBtn), phím A/Đỏ xoay vòng tỉ lệ khung hình (Fit/Fill/Zoom/Fixed), phím B/Vàng tăng âm lượng, gõ số kênh hiện OSD nhảy kênh ngay khi bấm OK. Khung báo lỗi có nút Báo Lỗi Telegram @kenhlivetv.
 - [Trang Chủ / Hub (Tab 6)]: Cổng Hub 3 mục (cardSports - Thể thao, cardPhim - Rạp phim, cardIptv - Truyền hình) cùng btnHubSearch ("Tìm nhanh") và btnHubSettings ("Cài đặt"). Đây là tab mặc định khi mở app.
 - [Thoát mục về Trang Chủ]: Khi đang ở bất kỳ mục nào (current != TAB_HUB), nhấn BACK 2 lần liên tiếp trong 2 giây sẽ thoát mục quay lại Trang Chủ (Tab 6). Nhấn BACK tại Trang Chủ sẽ hiện dialog xác nhận thoát app.
 
@@ -988,85 +988,110 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
                 thought = "Đã bấm BACK trong player IPTV và ghi focus ngay sau đó; cửa cứng sẽ FAIL nếu không có bằng chứng BACK hoặc focus NONE sau BACK"
 
         elif m_id == "MISSION_IPTV_MINI_GUIDE":
-            # KL8 fix loop 2 (F66c / P1-4) — Mini-Guide "Danh Sách Kênh".
-            # Directed launch đã mở player IPTV TRƯỚC vòng AI. Đường mở
-            # Mini-Guide (theo code PlayerActivity): OSD → xuống thanh dưới
-            # (tvBottomBar: Kênh trước / Kênh kế / EPG / Yêu thích / Tỉ lệ /
-            # Cài đặt) → nút EPG (btnTvEpg → toggleSidebar) → OK. Trong guide,
-            # DPAD_DOWN zap đổi kênh ngay; BACK đóng guide về OSD. Cửa cứng ở
-            # cuối mission (tiêu đề "Danh Sách Kênh" trong dump) FAIL nếu
-            # panel guide không bao giờ mở — channelSidebar là LinearLayout
-            # không focusable, không có text nên KHÔNG BAO GIỜ vào dump, đừng
-            # gate trên id của nó.
+            # F66c / P1-4 — Mini-Guide IPTV (channelSidebar bên phải player).
+            # Đối chiếu app hiện tại (PlayerActivity.kt, activity_player.xml):
+            # - Khi OSD đang ẩn ở chế độ IPTV: DPAD_DOWN/UP mở Carousel (tự ẩn
+            #   sau 4.5s), KHÔNG mở topOverlay; DPAD_RIGHT/MENU mở topOverlay
+            #   (focus mặc định vào qualityBtn); OK/DPAD_LEFT mở thẳng
+            #   channelSidebar (openChannelSidebar(fromOverlay=false)).
+            # - Trên topOverlay: nút mở Mini-Guide là R.id.channelListBtn
+            #   ("Danh sách kênh", luôn hiện nhãn, nằm bên TRÁI qualityBtn).
+            #   Nút cũ btnTvEpg / tvBottomBar đã bị gỡ khỏi app.
+            # - Bên trong channelSidebar: DPAD_DOWN/UP di chuyển giữa các dòng
+            #   kênh (OK/ENTER mới chuyển kênh và đóng panel); BACK hoặc
+            #   DPAD_RIGHT (khi focus không ở sidebarGroupList) đóng panel.
+            # - Cửa cứng gate trên ID thật của dòng kênh trong panel
+            #   (overlayChannelName trong item_channel_overlay.xml), KHÔNG gate
+            #   trên chuỗi "Danh Sách Kênh" (player_drawer_zapping_title không
+            #   được render trong drawer, đồng thời dễ trùng contentDescription
+            #   của nút channelListBtn trên topOverlay).
             ev = mission.evidence
             focused = (state.get("focused_sig") or "").lower()
-            focused_txt = (state.get("focused_text") or "").strip()
-            if mission.evidence.get("miniguide_header_seen"):
-                if not ev.get("guide_zapped"):
-                    ev["guide_zapped"] = True
-                    action_type = "KEY"
-                    action_param = "DPAD_DOWN"
-                    thought = "Mini-Guide đã mở — bấm Xuống zap thử một kênh trong guide (guide vẫn mở, focus chạy theo kênh)"
-                elif not ev.get("guide_closed"):
-                    ev["guide_closed"] = True
-                    action_type = "KEY"
-                    action_param = "BACK"
-                    thought = "BACK đóng Mini-Guide về lại OSD (theo luật BACK tầng guide)"
+            ui_summary_l = (state.get("ui_summary") or "").lower()
+            if ev.get("miniguide_open_seen"):
+                if ev.get("miniguide_currently_open"):
+                    if not ev.get("guide_moved"):
+                        ev["guide_moved"] = True
+                        action_type = "KEY"
+                        action_param = "DPAD_DOWN"
+                        thought = "Mini-Guide (channelSidebar) đã mở — bấm DPAD_DOWN để kiểm tra di chuyển focus giữa các kênh trong panel"
+                    elif not ev.get("miniguide_focus_changed") and not ev.get("guide_moved_alt"):
+                        ev["guide_moved_alt"] = True
+                        action_type = "KEY"
+                        action_param = "DPAD_UP"
+                        thought = "Focus chưa đổi sau DPAD_DOWN (có thể đang ở kênh cuối) — thử DPAD_UP trong Mini-Guide"
+                    elif not ev.get("guide_close_pressed"):
+                        ev["guide_close_pressed"] = True
+                        action_type = "KEY"
+                        action_param = "BACK"
+                        thought = "Bấm BACK để đóng Mini-Guide về lại OSD (channelListBtn) hoặc playerView"
+                    else:
+                        action_type = "COMPLETE_MISSION"
+                        action_param = ""
+                        thought = "Đã mở Mini-Guide, duyệt kênh trong panel và bấm BACK đóng panel"
+                elif ev.get("guide_close_pressed"):
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "Mini-Guide đã mở thật, đã thao tác D-pad bên trong và đã đóng sạch bằng BACK"
                 else:
                     action_type = "COMPLETE_MISSION"
                     action_param = ""
-                    thought = "Đã mở Mini-Guide, zap trong guide và BACK đóng guide; cửa cứng sẽ FAIL nếu tiêu đề 'Danh Sách Kênh' chưa từng vào dump"
+                    thought = "Mini-Guide đã từng mở nhưng đóng ngoài dự kiến trước khi bấm BACK — kết thúc để báo cáo trạng thái thật"
             elif step == 0:
                 action_type = "WAIT"
                 action_param = "4.0"
-                thought = "Chờ player IPTV tải xong và OSD tự ẩn trước khi mở thanh điều khiển"
-            elif step == 1:
-                action_type = "KEY"
-                action_param = "DPAD_DOWN"
-                thought = "Bấm DPAD_DOWN mở OSD — focus về nút KÊNH ở hàng trên"
-            elif step == 2:
-                action_type = "KEY"
-                action_param = "DPAD_DOWN"
-                thought = "Từ hàng trên xuống thanh dưới (nút đầu: Kênh trước)"
-            elif ev.get("epg_enter_pressed"):
-                # Vừa bấm OK trên nút EPG ở bước trước — chờ guide trượt
-                # vào (260ms) rồi quét lại, không di chuyển vội.
-                ev["epg_enter_pressed"] = False
+                thought = "Chờ player IPTV ổn định luồng phát trước khi mở OSD và Mini-Guide"
+            elif ev.get("channel_list_enter_pressed"):
+                ev["channel_list_enter_pressed"] = False
                 action_type = "WAIT"
                 action_param = "1.5"
-                thought = "Vừa bấm OK trên nút EPG — chờ Mini-Guide trượt vào rồi quét lại"
-            elif "btntvepg" in focused or focused_txt == "EPG":
-                if ev.get("epg_enters", 0) >= 2:
+                thought = "Vừa bấm mở Mini-Guide — chờ hiệu ứng trượt panel channelSidebar hoàn tất rồi quét lại"
+            elif "channellistbtn" in focused:
+                if ev.get("channellist_enters", 0) >= 2:
                     action_type = "COMPLETE_MISSION"
                     action_param = ""
-                    thought = "Đã bấm EPG 2 lần mà Mini-Guide vẫn không mở — cửa tiêu đề 'Danh Sách Kênh' sẽ FAIL mission"
+                    thought = "Đã bấm channelListBtn 2 lần nhưng Mini-Guide vẫn không mở — cửa cứng sẽ FAIL mission"
                 else:
-                    ev["epg_enters"] = ev.get("epg_enters", 0) + 1
-                    ev["epg_enter_pressed"] = True
+                    ev["channellist_enters"] = ev.get("channellist_enters", 0) + 1
+                    ev["channel_list_enter_pressed"] = True
                     action_type = "KEY"
                     action_param = "ENTER"
-                    thought = "Focus đang ở nút EPG — bấm OK mở Mini-Guide (btnTvEpg → toggleSidebar)"
+                    thought = "Focus đang ở channelListBtn ('Danh sách kênh') — bấm ENTER mở Mini-Guide (openChannelSidebar)"
+            elif "channellistbtn" in ui_summary_l:
+                if "tvplaypausebtn" in focused:
+                    action_type = "KEY"
+                    action_param = "DPAD_RIGHT"
+                    thought = "OSD đang mở ở tvPlayPauseBtn — bấm DPAD_RIGHT để tới channelListBtn"
+                elif "backbtn" in focused:
+                    action_type = "KEY"
+                    action_param = "DPAD_DOWN"
+                    thought = "OSD đang mở ở backBtn — bấm DPAD_DOWN xuống hàng dưới để tới channelListBtn"
+                else:
+                    action_type = "KEY"
+                    action_param = "DPAD_LEFT"
+                    thought = "OSD đang mở (channelListBtn nằm bên trái qualityBtn) — bấm DPAD_LEFT để focus channelListBtn"
             else:
                 moves = ev.get("guide_moves", 0)
-                if moves < 3:
-                    ev["guide_moves"] = moves + 1
+                if moves == 0:
+                    ev["guide_moves"] = 1
                     action_type = "KEY"
                     action_param = "DPAD_RIGHT"
-                    thought = "Duyệt sang phải trên thanh dưới tìm nút EPG (thứ 3: Kênh trước → Kênh kế → EPG)"
-                elif moves == 3:
-                    ev["guide_moves"] = 4
+                    thought = "OSD đang ẩn — bấm DPAD_RIGHT mở topOverlay (DPAD_DOWN trong IPTV chỉ mở Carousel 4.5s)"
+                elif moves == 1:
+                    ev["guide_moves"] = 2
                     action_type = "KEY"
-                    action_param = "DPAD_UP"
-                    thought = "Chưa thấy EPG trên thanh dưới — lên lại hàng trên thử đường khác"
-                elif moves < 6:
-                    ev["guide_moves"] = moves + 1
+                    action_param = "MENU"
+                    thought = "Thử phím MENU mở topOverlay để tìm channelListBtn"
+                elif moves == 2:
+                    ev["guide_moves"] = 3
+                    ev["channel_list_enter_pressed"] = True
                     action_type = "KEY"
-                    action_param = "DPAD_RIGHT"
-                    thought = "Duyệt sang phải trên hàng trên tìm đường mở Mini-Guide"
+                    action_param = "DPAD_LEFT"
+                    thought = "Fallback: bấm DPAD_LEFT khi OSD ẩn để mở trực tiếp Mini-Guide (openChannelSidebar)"
                 else:
                     action_type = "COMPLETE_MISSION"
                     action_param = ""
-                    thought = "Không tìm thấy nút EPG sau 6 lần di chuyển — cửa tiêu đề 'Danh Sách Kênh' sẽ FAIL mission (Mini-Guide chưa mở)"
+                    thought = "Không mở được channelListBtn hay Mini-Guide sau các bước thử — cửa cứng sẽ FAIL mission"
 
         elif m_id in ("MISSION_PHIM_NGUONC_AND_SEARCH", "MISSION_PHIM_NGUONC_AND_CATEGORIES"):
             if step == 0:
@@ -2067,13 +2092,16 @@ class AndroidTVDevice:
     def detect_video_motion(self, duration_sec=1.0, samples=3, is_player_context=False):
         """Xác định toán học xem video ExoPlayer có đang render khung hình thật hay bị đứng hình."""
         if not Image or not ImageChops or not ImageStat:
+            self.last_motion_meta = {"frames": 0, "samples": samples, "avg_diff": 1.5, "reason": "no_pil", "blank": None}
             return True, 1.5  # Heuristic pass nếu thiếu thư viện
 
         frames = []
+        last_raw = None
         interval = max(0.1, duration_sec / samples)
         for _ in range(samples):
             b = self.screencap_bytes()
             if b:
+                last_raw = b
                 try:
                     im = Image.open(io.BytesIO(b)).convert("L").resize((160, 90))
                     frames.append(im)
@@ -2082,6 +2110,13 @@ class AndroidTVDevice:
             time.sleep(interval)
 
         if len(frames) < 2:
+            self.last_motion_meta = {
+                "frames": len(frames),
+                "samples": samples,
+                "avg_diff": 0.0,
+                "reason": "screencap_insufficient_frames",
+                "blank": self.is_blank(last_raw) if last_raw else None,
+            }
             return False, 0.0
 
         diffs = []
@@ -2097,9 +2132,11 @@ class AndroidTVDevice:
         if not is_playing and is_player_context:
             time.sleep(2.0)
             frames = []
+            last_raw = None
             for _ in range(samples):
                 b = self.screencap_bytes()
                 if b:
+                    last_raw = b
                     try:
                         im = Image.open(io.BytesIO(b)).convert("L").resize((160, 90))
                         frames.append(im)
@@ -2114,7 +2151,23 @@ class AndroidTVDevice:
                     diffs.append(mean_diff)
                 avg_diff = sum(diffs) / len(diffs)
                 is_playing = avg_diff >= 0.35
+            else:
+                self.last_motion_meta = {
+                    "frames": len(frames),
+                    "samples": samples,
+                    "avg_diff": 0.0,
+                    "reason": "screencap_insufficient_frames_retry",
+                    "blank": self.is_blank(last_raw) if last_raw else None,
+                }
+                return False, 0.0
 
+        self.last_motion_meta = {
+            "frames": len(frames),
+            "samples": samples,
+            "avg_diff": avg_diff,
+            "reason": "ok" if is_playing else "low_motion",
+            "blank": self.is_blank(last_raw) if last_raw else None,
+        }
         return is_playing, avg_diff
 
     def detect_focus_ring(self, png_bytes, focused_bounds_str):
@@ -2401,8 +2454,8 @@ class AutonomousQASuite:
             QAMission(
                 "MISSION_IPTV_MINI_GUIDE",
                 "Player IPTV: Mini-Guide \"Danh Sách Kênh\" (P1-4, F66c)",
-                "Mission CÓ ĐỊNH HƯỚNG (F66c): harness mở player IPTV bằng tab 2 → ENTER (LAUNCH_IPTV_PLAYER_DIRECTED) TRƯỚC vòng AI — Mini-Guide không được mở lần nào trong run 42963719447 (140 thought không nhắc tới). Từ trong player: mở OSD, xuống thanh dưới, tới nút EPG (btnTvEpg → toggleSidebar) và bấm OK mở Mini-Guide; zap thử một kênh trong guide rồi BACK đóng guide. CỬA CỨNG: mission FAIL nếu tiêu đề panel 'Danh Sách Kênh' không bao giờ vào UI dump (panel channelSidebar không focusable, không có text nên không bao giờ xuất hiện trong dump — gate trên tiêu đề, không gate trên id panel).",
-                "Mini-Guide mở được (panel Danh Sách Kênh hiện, 8 kênh quanh kênh đang phát), zap trong guide đổi kênh, BACK đóng guide về OSD. Tiêu đề 'Danh Sách Kênh' đã vào được UI dump (bắt buộc).",
+                "Mission CÓ ĐỊNH HƯỚNG (F66c): harness mở player IPTV bằng tab 2 → ENTER (LAUNCH_IPTV_PLAYER_DIRECTED) TRƯỚC vòng AI. Trong PlayerActivity hiện tại: nếu OSD đang ẩn thì bấm DPAD_RIGHT hoặc MENU để mở topOverlay (KHÔNG dùng DPAD_DOWN vì DPAD_DOWN/UP trong IPTV chỉ mở Carousel tự ẩn sau 4.5s); trên topOverlay focus mặc định ở qualityBtn, bấm DPAD_LEFT sang nút channelListBtn ('Danh sách kênh') rồi bấm ENTER để mở channelSidebar (hoặc DPAD_LEFT/OK trực tiếp khi OSD ẩn). Trong panel channelSidebar: bấm DPAD_DOWN/UP để di chuyển giữa các dòng kênh rồi BACK đóng panel. CỬA CỨNG: mission FAIL nếu không thấy dòng kênh thật của panel channelSidebar (ID overlayChannelName trong item_channel_overlay.xml) xuất hiện trong UI dump — KHÔNG gate trên chữ 'Danh sách kênh' vì trùng contentDescription của channelListBtn trên topOverlay.",
+                "Mini-Guide (channelSidebar) mở được và hiển thị ít nhất 1 dòng kênh thật (overlayChannelName), duyệt được bằng DPAD_DOWN/UP trong panel, đóng bằng BACK. Bằng chứng ID dòng kênh thật trong panel (bắt buộc).",
                 max_steps=10,
                 directed_launch="LAUNCH_IPTV_PLAYER_DIRECTED",
                 required_activity="PlayerActivity"
@@ -2650,15 +2703,61 @@ class AutonomousQASuite:
                 elif tl == "về trực tiếp":
                     ev["sport_live_label_seen"] = True
                     ev["sport_golive_seen"] = True
-        # F66c: tiêu đề Mini-Guide — so khớp CHÍNH XÁC (khác hẳn mục
-        # "Mở danh sách kênh" trong dialog Tùy chọn; chỉ tiêu đề panel mới
-        # chứng minh guide đã mở — đây LÀ cửa chính của mission, thay cho
-        # marker channelSidebar đã chết: panel là LinearLayout không
-        # focusable, không có text nên không bao giờ vào blob).
-        if mission.name == "MISSION_IPTV_MINI_GUIDE":
-            for _r, t in texts:
-                if (t or "").strip().lower() == "danh sách kênh":
-                    ev["miniguide_header_seen"] = True
+        # F66c: bằng chứng Mini-Guide (channelSidebar) — gate CHẶT trên ID
+        # riêng của item_channel_overlay.xml (overlayChannelName) bên trong
+        # PlayerActivity (khác WebPlayerActivity, khác channelListBtn trên
+        # topOverlay và khác item_channel_carousel.xml). Không gate trên text
+        # "Danh Sách Kênh" vì player_drawer_zapping_title không được render
+        # trong panel hiện tại, còn contentDescription của channelListBtn trên
+        # topOverlay lại trùng chuỗi "Danh sách kênh" (gây pass giả).
+        if mission.name == "MISSION_IPTV_MINI_GUIDE" and "PlayerActivity" in cur_act and "WebPlayerActivity" not in cur_act:
+            sidebar_ids = {
+                "overlaychannelname", "overlaychannelnumber", "overlaychannelsub",
+                "overlaychannelbadge", "sidebarchannelcount",
+            }
+            seen_sidebar_ids = sorted({
+                (r_id or "").lower()
+                for r_id, t in texts
+                if (r_id or "").lower() in sidebar_ids and (t or "").strip()
+            })
+            channel_names = [
+                (t or "").strip()
+                for r_id, t in texts
+                if (r_id or "").lower() == "overlaychannelname" and (t or "").strip()
+            ]
+            count_texts = [
+                (t or "").strip()
+                for r_id, t in texts
+                if (r_id or "").lower() == "sidebarchannelcount" and (t or "").strip()
+            ]
+            if count_texts:
+                ev["miniguide_count_text"] = count_texts[0]
+            if channel_names:
+                ev["miniguide_currently_open"] = True
+                if not ev.get("miniguide_open_seen"):
+                    ev["miniguide_open_seen"] = True
+                    ev["miniguide_markers"] = seen_sidebar_ids
+                    ev["miniguide_channel_count_visible"] = len(channel_names)
+                    ev["miniguide_first_row_names"] = channel_names[:8]
+                    newly.add("miniguide_sidebar")
+                else:
+                    ev["miniguide_channel_count_visible"] = max(
+                        ev.get("miniguide_channel_count_visible", 0), len(channel_names)
+                    )
+                cur_focus = ui_state.get("focused_sig")
+                if not ev.get("miniguide_first_focus") and cur_focus not in (None, "", "NONE"):
+                    ev["miniguide_first_focus"] = cur_focus
+                elif (ev.get("guide_moved") or ev.get("guide_moved_alt")):
+                    if (cur_focus not in (None, "", "NONE") and cur_focus != ev.get("miniguide_first_focus")) or (
+                        ev.get("miniguide_first_row_names") and channel_names[:8] != ev.get("miniguide_first_row_names")
+                    ):
+                        ev["miniguide_focus_changed"] = True
+            else:
+                ev["miniguide_currently_open"] = False
+                if ev.get("guide_close_pressed") and not ev.get("miniguide_closed_verified"):
+                    ev["miniguide_closed_verified"] = True
+            if "channellistbtn" in blob:
+                ev["channellist_btn_seen"] = True
         # F66d: EpisodePicker mở chưa + tập cuối mở chưa + flash "Tập tiếp".
         # "PlayerActivity" là substring của cả PlayerActivity lẫn
         # WebPlayerActivity nên một điều kiện phủ cả hai mặt player.
@@ -2888,20 +2987,23 @@ class AutonomousQASuite:
                 "suggestion": "Kiểm tra updatePlayerHeaderLabels() trong PlayerActivity và directed launch LAUNCH_SPORT_PLAYER_DIRECTED."
             })
             return "fail", findings
-        # F66c (review vòng 2): Mini-Guide chỉ pass khi tiêu đề panel
-        # "Danh Sách Kênh" đã vào dump — bằng chứng duy nhất chứng minh
-        # guide đã mở (panel channelSidebar không focusable, không có text
-        # nên không bao giờ xuất hiện trong dump; đừng gate trên id của nó).
+        # F66c: Mini-Guide chỉ pass khi panel channelSidebar thật sự mở và
+        # hiển thị ít nhất 1 dòng kênh (overlayChannelName) trong PlayerActivity.
+        # Không gate trên id container channelSidebar hay chuỗi "Danh sách kênh"
+        # của nút channelListBtn trên topOverlay.
         if mission.name == "MISSION_IPTV_MINI_GUIDE":
-            if not mission.evidence.get("miniguide_header_seen"):
+            if not (mission.evidence.get("miniguide_open_seen") and mission.evidence.get("miniguide_channel_count_visible", 0) >= 1):
                 findings.append({
                     "area": mission.title,
                     "severity": "HIGH",
-                    "issue": ("F66c: Mini-Guide không bao giờ MỞ — tiêu đề panel "
-                              "\"Danh Sách Kênh\" không xuất hiện trong UI dump của "
-                              "cả mission. Mission FAIL, không tính pass."),
-                    "detail": "Gate trên tiêu đề panel (miniguide_header_seen), không gate trên id channelSidebar (không bao giờ vào dump).",
-                    "suggestion": "Kiểm tra directed launch LAUNCH_IPTV_PLAYER_DIRECTED và đường mở Mini-Guide qua nút EPG (btnTvEpg → toggleSidebar)."
+                    "issue": ("F66c: Mini-Guide không bao giờ MỞ — không thấy dòng kênh "
+                              "thật (overlayChannelName) của panel channelSidebar trong UI dump "
+                              "của cả mission. Mission FAIL, không tính pass."),
+                    "detail": (f"markers={mission.evidence.get('miniguide_markers', [])}, "
+                               f"channel_rows_seen={mission.evidence.get('miniguide_channel_count_visible', 0)}, "
+                               f"channellist_btn_seen={bool(mission.evidence.get('channellist_btn_seen'))}, "
+                               f"count_text={mission.evidence.get('miniguide_count_text')!r}."),
+                    "suggestion": "Kiểm tra directed launch LAUNCH_IPTV_PLAYER_DIRECTED, nút channelListBtn → openChannelSidebar() và layout item_channel_overlay.xml."
                 })
                 return "fail", findings
         # F63 rồi F47 — HAI GATE RIÊNG, đúng thứ tự (review webplayer vòng 2).
@@ -3259,15 +3361,25 @@ class AutonomousQASuite:
                         time.sleep(2.0)
                         stream_ok, delta = self.device.detect_video_motion(duration_sec=1.5, samples=3, is_player_context=True)
 
-                    self.session.record_video_verification(stream_ok, delta, self.device.current_activity())
-                    print(f"      📹 Kết quả kiểm tra luồng video: {'PHÁT MƯỢT' if stream_ok else 'ĐỨNG HÌNH'} (delta: {delta:.2f}%)", flush=True)
-                    if not stream_ok and "player" in self.device.current_activity().lower():
+                    cur_verify_act = self.device.current_activity()
+                    motion_meta = getattr(self.device, "last_motion_meta", {}) or {}
+                    self.session.record_video_verification(stream_ok, delta, cur_verify_act)
+                    print(f"      📹 Kết quả kiểm tra luồng video: {'PHÁT MƯỢT' if stream_ok else 'ĐỨNG HÌNH'} (delta: {delta:.2f}%, frames: {motion_meta.get('frames', '?')}/{motion_meta.get('samples', '?')}, reason: {motion_meta.get('reason', '?')})", flush=True)
+                    if not stream_ok and "player" in cur_verify_act.lower():
                         self.all_findings.append({
                             "area": "Trình phát Video",
                             "severity": "HIGH",
                             "issue": "Video ExoPlayer đứng hình hoặc không tải được luồng",
-                            "detail": f"Motion delta = {delta:.2f}% sau 2 lần đo",
-                            "suggestion": "Kiểm tra cơ chế failover sang nguồn dự phòng hoặc proxy CDN"
+                            "detail": (
+                                f"Motion delta = {delta:.2f}% sau 2 lần đo | "
+                                f"mission={mission.name} step={self.session.global_step_counter} "
+                                f"act={cur_verify_act.split('/')[-1]} "
+                                f"frames={motion_meta.get('frames', '?')}/{motion_meta.get('samples', '?')} "
+                                f"reason={motion_meta.get('reason', '?')} "
+                                f"blank={motion_meta.get('blank')} "
+                                f"focus={ui_state.get('focused_sig')}"
+                            ),
+                            "suggestion": "Kiểm tra cơ chế failover sang nguồn dự phòng hoặc proxy CDN; nếu reason=screencap_insufficient_frames* thì kiểm tra tải CPU/timeout screencap trên emulator CI"
                         })
                 elif act_type == "COMPLETE_MISSION":
                     if mission.steps_executed < min(4, mission.max_steps):
@@ -3461,12 +3573,18 @@ class AutonomousQASuite:
                 else:
                     mission.result_detail = "BACK trong player: KHÔNG có — FAIL"
             elif mission.name == "MISSION_IPTV_MINI_GUIDE":
-                shots = mission.evidence.get("marker_shots", {})
+                ev = mission.evidence
+                shots = ev.get("marker_shots", {})
                 mission.result_detail = (
-                    "Mini-Guide: " + (f"mở, shot {', '.join(sorted(shots.values()))}" if shots else "KHÔNG mở — FAIL")
-                    + ("; tiêu đề Danh Sách Kênh đã thấy"
-                       if mission.evidence.get("miniguide_header_seen")
-                       else "; tiêu đề Danh Sách Kênh chưa thấy")
+                    "Mini-Guide: "
+                    + (f"mở ({ev.get('miniguide_channel_count_visible', 0)} dòng kênh, "
+                       f"markers={ev.get('miniguide_markers', [])}, "
+                       f"shot {', '.join(sorted(shots.values())) or 'không có'})"
+                       if ev.get("miniguide_open_seen") else "KHÔNG mở — FAIL")
+                    + f"; channelListBtn={bool(ev.get('channellist_btn_seen'))}"
+                    + f"; focus_moved={bool(ev.get('miniguide_focus_changed'))}"
+                    + f"; closed_back={bool(ev.get('miniguide_closed_verified'))}"
+                    + (f"; count={ev['miniguide_count_text']!r}" if ev.get("miniguide_count_text") else "")
                 )
             elif mission.name == "MISSION_COLD_OPEN_LAST_EPISODE":
                 ev = mission.evidence
