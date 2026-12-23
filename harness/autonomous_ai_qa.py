@@ -481,9 +481,19 @@ NGUYÊN TẮC BỘ NHỚ PHIÊN & SĂN LỖI SÂU (Deep Bug Hunting & Session Me
             return sum(len(p.get("text", "")) for p in c if isinstance(p, dict))
         return 0
 
+    _DETERMINISTIC_MISSIONS = frozenset({
+        "MISSION_IPTV_MINI_GUIDE",
+        "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
+    })
+
     def decide_mission_action(self, mission, state):
         """AI phân tích trạng thái và ra quyết định hành động tiếp theo trong không gian lịch sử 1M context."""
         self.turn_counter += 1
+
+        # Các mission kiểm chứng trạng thái cứng dùng hoàn toàn reflex xác định
+        # để không phụ thuộc AI cloud hay bị chen bước ngoài kế hoạch.
+        if mission.name in self._DETERMINISTIC_MISSIONS:
+            return self._local_reflex_decision(mission, state)
 
         # 1. Đảm bảo session_messages đã được khởi tạo
         if not self.session_messages:
@@ -990,62 +1000,65 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
         elif m_id == "MISSION_IPTV_MINI_GUIDE":
             # F66c / P1-4 — Mini-Guide IPTV (channelSidebar bên phải player).
             # Đối chiếu app hiện tại (PlayerActivity.kt, activity_player.xml):
-            # - Khi OSD đang ẩn ở chế độ IPTV: DPAD_DOWN/UP mở Carousel (tự ẩn
-            #   sau 4.5s), KHÔNG mở topOverlay; DPAD_RIGHT/MENU mở topOverlay
-            #   (focus mặc định vào qualityBtn); OK/DPAD_LEFT mở thẳng
-            #   channelSidebar (openChannelSidebar(fromOverlay=false)).
-            # - Trên topOverlay: nút mở Mini-Guide là R.id.channelListBtn
-            #   ("Danh sách kênh", luôn hiện nhãn, nằm bên TRÁI qualityBtn).
-            #   Nút cũ btnTvEpg / tvBottomBar đã bị gỡ khỏi app.
+            # - Khi OSD đang ẩn ở chế độ IPTV: OK/ENTER và DPAD_LEFT mở thẳng
+            #   channelSidebar (openChannelSidebar(fromOverlay=false), không có
+            #   auto-hide); DPAD_RIGHT/MENU mở topOverlay (chỉ giữ 4s trên TV,
+            #   không gắn ci_extended_osd để tránh phá tiền điều kiện P0-6).
+            #   Lưu ý: trước bản sửa isIptvMode ở PlayerActivity.kt:5864, luồng
+            #   IPTV không phải live window (vd x36xhzz.m3u8) nuốt DPAD_LEFT/RIGHT
+            #   thành seekVodBy(±10s), nên reflex ưu tiên ENTER trước rồi mới
+            #   DPAD_LEFT/MENU với giới hạn thử lại.
             # - Bên trong channelSidebar: DPAD_DOWN/UP di chuyển giữa các dòng
-            #   kênh (OK/ENTER mới chuyển kênh và đóng panel); BACK hoặc
-            #   DPAD_RIGHT (khi focus không ở sidebarGroupList) đóng panel.
-            # - Cửa cứng gate trên ID thật của dòng kênh trong panel
-            #   (overlayChannelName trong item_channel_overlay.xml), KHÔNG gate
-            #   trên chuỗi "Danh Sách Kênh" (player_drawer_zapping_title không
-            #   được render trong drawer, đồng thời dễ trùng contentDescription
-            #   của nút channelListBtn trên topOverlay).
+            #   kênh; BACK đóng panel.
+            # - Cửa cứng gate CHẶT trên ID thật của dòng kênh trong panel
+            #   (overlayChannelName trong item_channel_overlay.xml) VÀ đã xác
+            #   minh đóng sạch bằng BACK (miniguide_closed_verified=True).
             ev = mission.evidence
             focused = (state.get("focused_sig") or "").lower()
             ui_summary_l = (state.get("ui_summary") or "").lower()
-            if ev.get("miniguide_open_seen"):
-                if ev.get("miniguide_currently_open"):
-                    if not ev.get("guide_moved"):
-                        ev["guide_moved"] = True
-                        action_type = "KEY"
-                        action_param = "DPAD_DOWN"
-                        thought = "Mini-Guide (channelSidebar) đã mở — bấm DPAD_DOWN để kiểm tra di chuyển focus giữa các kênh trong panel"
-                    elif not ev.get("miniguide_focus_changed") and not ev.get("guide_moved_alt"):
-                        ev["guide_moved_alt"] = True
-                        action_type = "KEY"
-                        action_param = "DPAD_UP"
-                        thought = "Focus chưa đổi sau DPAD_DOWN (có thể đang ở kênh cuối) — thử DPAD_UP trong Mini-Guide"
-                    elif not ev.get("guide_close_pressed"):
-                        ev["guide_close_pressed"] = True
-                        action_type = "KEY"
-                        action_param = "BACK"
-                        thought = "Bấm BACK để đóng Mini-Guide về lại OSD (channelListBtn) hoặc playerView"
-                    else:
-                        action_type = "COMPLETE_MISSION"
-                        action_param = ""
-                        thought = "Đã mở Mini-Guide, duyệt kênh trong panel và bấm BACK đóng panel"
-                elif ev.get("guide_close_pressed"):
-                    action_type = "COMPLETE_MISSION"
-                    action_param = ""
-                    thought = "Mini-Guide đã mở thật, đã thao tác D-pad bên trong và đã đóng sạch bằng BACK"
+            if ev.get("miniguide_currently_open"):
+                if not ev.get("guide_moved"):
+                    ev["guide_moved"] = True
+                    action_type = "KEY"
+                    action_param = "DPAD_DOWN"
+                    thought = "Mini-Guide (channelSidebar) đã mở — bấm DPAD_DOWN để kiểm tra di chuyển focus giữa các kênh trong panel"
+                elif not ev.get("miniguide_focus_changed") and not ev.get("guide_moved_alt"):
+                    ev["guide_moved_alt"] = True
+                    action_type = "KEY"
+                    action_param = "DPAD_UP"
+                    thought = "Focus chưa đổi sau DPAD_DOWN (có thể đang ở kênh cuối) — thử DPAD_UP trong Mini-Guide"
+                elif not ev.get("guide_close_pressed"):
+                    ev["guide_close_pressed"] = True
+                    action_type = "KEY"
+                    action_param = "BACK"
+                    thought = "Bấm BACK để đóng Mini-Guide về lại OSD (channelListBtn) hoặc playerView"
+                elif ev.get("guide_close_retries", 0) < 1:
+                    ev["guide_close_retries"] = ev.get("guide_close_retries", 0) + 1
+                    action_type = "KEY"
+                    action_param = "BACK"
+                    thought = "Mini-Guide vẫn còn mở sau BACK đầu — thử lại BACK 1 lần có giới hạn"
                 else:
                     action_type = "COMPLETE_MISSION"
                     action_param = ""
-                    thought = "Mini-Guide đã từng mở nhưng đóng ngoài dự kiến trước khi bấm BACK — kết thúc để báo cáo trạng thái thật"
+                    thought = "Mini-Guide không đóng được sau 2 lần BACK — cửa cứng sẽ FAIL mission"
+            elif ev.get("miniguide_open_seen"):
+                if ev.get("guide_close_pressed"):
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "Mini-Guide đã mở thật (overlayChannelName), đã thao tác D-pad bên trong và đã xác minh đóng sạch bằng BACK"
+                else:
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "Mini-Guide đã từng mở nhưng đóng ngoài dự kiến trước khi bấm BACK — cửa cứng sẽ FAIL vì chưa xác minh đóng bằng BACK"
             elif step == 0:
                 action_type = "WAIT"
-                action_param = "4.0"
-                thought = "Chờ player IPTV ổn định luồng phát trước khi mở OSD và Mini-Guide"
-            elif ev.get("channel_list_enter_pressed"):
-                ev["channel_list_enter_pressed"] = False
+                action_param = "4.5"
+                thought = "Chờ player IPTV ổn định và OSD khởi tạo (4s) tự ẩn để kiểm tra mở trực tiếp Mini-Guide"
+            elif ev.get("miniguide_await_verify"):
+                ev["miniguide_await_verify"] = False
                 action_type = "WAIT"
                 action_param = "1.5"
-                thought = "Vừa bấm mở Mini-Guide — chờ hiệu ứng trượt panel channelSidebar hoàn tất rồi quét lại"
+                thought = "Chờ panel channelSidebar trượt hoàn tất rồi xác minh lại bằng UI dump"
             elif "channellistbtn" in focused:
                 if ev.get("channellist_enters", 0) >= 2:
                     action_type = "COMPLETE_MISSION"
@@ -1053,11 +1066,12 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
                     thought = "Đã bấm channelListBtn 2 lần nhưng Mini-Guide vẫn không mở — cửa cứng sẽ FAIL mission"
                 else:
                     ev["channellist_enters"] = ev.get("channellist_enters", 0) + 1
-                    ev["channel_list_enter_pressed"] = True
+                    ev["miniguide_await_verify"] = True
                     action_type = "KEY"
                     action_param = "ENTER"
                     thought = "Focus đang ở channelListBtn ('Danh sách kênh') — bấm ENTER mở Mini-Guide (openChannelSidebar)"
-            elif "channellistbtn" in ui_summary_l:
+            elif "channellistbtn" in ui_summary_l and ev.get("osd_nav_attempts", 0) < 2:
+                ev["osd_nav_attempts"] = ev.get("osd_nav_attempts", 0) + 1
                 if "tvplaypausebtn" in focused:
                     action_type = "KEY"
                     action_param = "DPAD_RIGHT"
@@ -1069,29 +1083,38 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
                 else:
                     action_type = "KEY"
                     action_param = "DPAD_LEFT"
-                    thought = "OSD đang mở (channelListBtn nằm bên trái qualityBtn) — bấm DPAD_LEFT để focus channelListBtn"
+                    thought = "OSD đang mở (channelListBtn nằm bên trái qualityBtn) — bấm DPAD_LEFT tới channelListBtn (nếu OSD tự ẩn giữa chừng sẽ mở thẳng Mini-Guide)"
             else:
-                moves = ev.get("guide_moves", 0)
-                if moves == 0:
-                    ev["guide_moves"] = 1
+                # OSD đang ẩn (hoặc vừa tự ẩn giữa chừng khi điều hướng topOverlay):
+                # tuyệt đối không bấm BACK vì sẽ thoát PlayerActivity.
+                direct_try = ev.get("direct_open_attempts", 0)
+                if direct_try == 0:
+                    ev["direct_open_attempts"] = 1
+                    ev["miniguide_await_verify"] = True
                     action_type = "KEY"
-                    action_param = "DPAD_RIGHT"
-                    thought = "OSD đang ẩn — bấm DPAD_RIGHT mở topOverlay (DPAD_DOWN trong IPTV chỉ mở Carousel 4.5s)"
-                elif moves == 1:
-                    ev["guide_moves"] = 2
-                    action_type = "KEY"
-                    action_param = "MENU"
-                    thought = "Thử phím MENU mở topOverlay để tìm channelListBtn"
-                elif moves == 2:
-                    ev["guide_moves"] = 3
-                    ev["channel_list_enter_pressed"] = True
+                    action_param = "ENTER"
+                    thought = "OSD đang ẩn — bấm ENTER mở thẳng Mini-Guide (openChannelSidebar(fromOverlay=false), hoạt động cả luồng non-live)"
+                elif direct_try == 1:
+                    ev["direct_open_attempts"] = 2
+                    ev["miniguide_await_verify"] = True
                     action_type = "KEY"
                     action_param = "DPAD_LEFT"
-                    thought = "Fallback: bấm DPAD_LEFT khi OSD ẩn để mở trực tiếp Mini-Guide (openChannelSidebar)"
+                    thought = "Thử lại có giới hạn: bấm DPAD_LEFT khi OSD ẩn để mở thẳng Mini-Guide (openChannelSidebar)"
+                elif direct_try == 2:
+                    ev["direct_open_attempts"] = 3
+                    action_type = "KEY"
+                    action_param = "MENU"
+                    thought = "Thử lại có giới hạn: bấm MENU mở topOverlay để thử đường channelListBtn"
+                elif direct_try == 3:
+                    ev["direct_open_attempts"] = 4
+                    ev["miniguide_await_verify"] = True
+                    action_type = "KEY"
+                    action_param = "ENTER"
+                    thought = "Thử lại cuối cùng: bấm ENTER mở thẳng Mini-Guide sau khi player ổn định"
                 else:
                     action_type = "COMPLETE_MISSION"
                     action_param = ""
-                    thought = "Không mở được channelListBtn hay Mini-Guide sau các bước thử — cửa cứng sẽ FAIL mission"
+                    thought = "Không mở được Mini-Guide (overlayChannelName) sau các bước thử có giới hạn — cửa cứng sẽ FAIL mission"
 
         elif m_id in ("MISSION_PHIM_NGUONC_AND_SEARCH", "MISSION_PHIM_NGUONC_AND_CATEGORIES"):
             if step == 0:
@@ -1115,42 +1138,116 @@ Hãy phân tích hình ảnh màn hình hiện tại đính kèm cùng toàn b�
                 action_param = ""
 
         elif m_id == "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE":
-            if step == 0:
-                action_type = "KEY"
-                action_param = "DPAD_RIGHT"
-                thought = "Chuyển focus từ nút XEM NGAY sang nút CHỌN TẬP (btnHeroEpisodes)"
-            elif step == 1:
-                action_type = "KEY"
-                action_param = "ENTER"
-                thought = "Bấm OK mở hộp thoại chọn tập phim (EpisodePickerDialog)"
-            elif step == 2:
+            # Deterministic: ưu tiên mở một phim nhiều tập trên hàng đầu Kho Phim
+            # (contentDescription chứa "Tập N") để kiểm chứng thực tế lưới
+            # dialogEpisodesGrid + dialogServersRow khi cuộn (bản sửa 47874b12);
+            # nếu không tìm thấy trong 6 thẻ đầu thì fallback mở phim đang focus.
+            # Bỏ các bước bấm btnHeroFavorite / btnHeroNext (đã gỡ khỏi view_phim_hero.xml).
+            ev = mission.evidence
+            focused = (state.get("focused_sig") or "").lower()
+            focused_text = (state.get("focused_text") or "").strip()
+            focused_text_l = focused_text.lower()
+            all_ids = {(i or "").lower() for i in (state.get("all_ids") or [])}
+            if ev.get("ep_picker_currently_open"):
+                scrolls = ev.get("ep_picker_scrolls", 0)
+                ep_count = ev.get("ep_picker_episode_count_visible", 0)
+                target_scrolls = 4 if (ep_count > 1 or ev.get("ep_picker_servers_seen") or ev.get("ep_picker_chunks_seen")) else 1
+                if scrolls < target_scrolls:
+                    ev["ep_picker_scrolls"] = scrolls + 1
+                    action_type = "KEY"
+                    action_param = "DPAD_DOWN"
+                    thought = f"Cuộn lưới tập trong EpisodePickerDialog (bước {scrolls + 1}/{target_scrolls}) để kiểm tra hiển thị dialogEpisodesGrid/dialogServersRow"
+                elif not ev.get("ep_picker_close_pressed"):
+                    ev["ep_picker_close_pressed"] = True
+                    action_type = "KEY"
+                    action_param = "BACK"
+                    thought = "Đóng EpisodePickerDialog bằng BACK sau khi duyệt/cuộn lưới tập"
+                elif ev.get("ep_picker_close_retries", 0) < 1:
+                    ev["ep_picker_close_retries"] = ev.get("ep_picker_close_retries", 0) + 1
+                    action_type = "KEY"
+                    action_param = "BACK"
+                    thought = "EpisodePickerDialog vẫn mở sau BACK đầu — thử lại BACK 1 lần"
+                else:
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "EpisodePickerDialog không đóng sau 2 lần BACK — cửa cứng sẽ FAIL mission"
+            elif ev.get("ep_picker_open_seen"):
+                action_type = "COMPLETE_MISSION"
+                action_param = ""
+                if ev.get("ep_picker_close_pressed"):
+                    thought = "Đã mở EpisodePickerDialog, cuộn lưới tập và xác minh đóng sạch bằng BACK"
+                else:
+                    thought = "EpisodePickerDialog đã từng mở nhưng đóng trước khi bấm BACK — cửa cứng kiểm tra lại"
+            elif (ev.get("ep_dialog_loading") or "dialogepisoderoot" in all_ids) and ev.get("ep_load_waits", 0) < 2:
+                ev["ep_load_waits"] = ev.get("ep_load_waits", 0) + 1
+                action_type = "WAIT"
+                action_param = "1.5"
+                thought = "EpisodePickerDialog đang nạp danh sách tập — chờ hoàn tất"
+            elif step == 0:
+                action_type = "WAIT"
+                action_param = "2.0"
+                thought = "Chờ Kho Phim nạp xong Hero Banner và hàng Phim Mới Cập Nhật"
+            elif ev.get("ep_enter_sent") and not ev.get("ep_open_waited"):
+                ev["ep_open_waited"] = True
+                action_type = "WAIT"
+                action_param = "1.5"
+                thought = "Đã bấm mở thẻ phim — chờ EpisodePickerDialog hiển thị"
+            elif "btnheroplay" in focused or "btnheroepisodes" in focused:
+                if not ev.get("ep_tried_row"):
+                    ev["ep_tried_row"] = True
+                    action_type = "KEY"
+                    action_param = "DPAD_DOWN"
+                    thought = "Đi xuống hàng Phim Mới Cập Nhật để tìm phim nhiều tập kiểm chứng lưới chọn tập"
+                elif "btnheroplay" in focused:
+                    if ev.get("ep_hero_rights", 0) < 2:
+                        ev["ep_hero_rights"] = ev.get("ep_hero_rights", 0) + 1
+                        action_type = "KEY"
+                        action_param = "DPAD_RIGHT"
+                        thought = "Quay sang nút Chọn tập (btnHeroEpisodes) trên Hero"
+                    else:
+                        action_type = "COMPLETE_MISSION"
+                        action_param = ""
+                        thought = "Focus kẹt ở btnHeroPlay sau 2 lần sang phải — cửa cứng sẽ FAIL mission"
+                elif not ev.get("ep_enter_sent"):
+                    ev["ep_enter_sent"] = True
+                    action_type = "KEY"
+                    action_param = "ENTER"
+                    thought = "Mở EpisodePickerDialog từ nút Chọn tập (btnHeroEpisodes) trên Hero"
+                else:
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "Không mở được EpisodePickerDialog sau khi bấm — cửa cứng sẽ FAIL mission"
+            elif " - " in focused_text:
+                if re.search(r"\btập\s*\d+", focused_text_l) and not ev.get("ep_enter_sent"):
+                    ev["ep_enter_sent"] = True
+                    ev["ep_target_label"] = focused_text
+                    action_type = "KEY"
+                    action_param = "ENTER"
+                    thought = f"Tìm thấy phim nhiều tập ({focused_text[:60]}) — bấm OK mở EpisodePickerDialog"
+                elif ev.get("ep_row_rights", 0) < 6 and not ev.get("ep_enter_sent"):
+                    ev["ep_row_rights"] = ev.get("ep_row_rights", 0) + 1
+                    action_type = "KEY"
+                    action_param = "DPAD_RIGHT"
+                    thought = f"Thẻ hiện tại chưa phải phim nhiều tập ({focused_text[:40]}) — sang phải tìm phim nhiều tập ({ev['ep_row_rights']}/6)"
+                elif not ev.get("ep_enter_sent"):
+                    ev["ep_enter_sent"] = True
+                    ev["ep_target_label"] = focused_text
+                    action_type = "KEY"
+                    action_param = "ENTER"
+                    thought = f"Không gặp thẻ 'Tập N' trong 6 thẻ đầu — mở thẻ hiện tại ({focused_text[:50]}) để kiểm tra EpisodePickerDialog"
+                else:
+                    action_type = "COMPLETE_MISSION"
+                    action_param = ""
+                    thought = "Không mở được EpisodePickerDialog — cửa cứng sẽ FAIL mission"
+            elif ev.get("ep_nav_downs", 0) < 3:
+                ev["ep_nav_downs"] = ev.get("ep_nav_downs", 0) + 1
                 action_type = "KEY"
                 action_param = "DPAD_DOWN"
-                thought = "Duyệt danh sách các tập phim trong EpisodePickerDialog"
-            elif step == 3:
-                action_type = "KEY"
-                action_param = "BACK"
-                thought = "Đóng hộp thoại chọn tập bằng phím BACK"
-            elif step == 4:
-                action_type = "KEY"
-                action_param = "DPAD_RIGHT"
-                thought = "Chuyển focus sang nút LƯU PHIM (btnHeroFavorite)"
-            elif step == 5:
-                action_type = "KEY"
-                action_param = "ENTER"
-                thought = "Bấm OK lưu phim vào danh sách yêu thích"
-            elif step == 6:
-                action_type = "KEY"
-                action_param = "DPAD_RIGHT"
-                thought = "Chuyển focus sang nút ĐỔI PHIM (btnHeroNext) trên Spotlight Hero"
-            elif step == 7:
-                action_type = "KEY"
-                action_param = "ENTER"
-                thought = "Bấm OK đổi sang phim nổi bật kế tiếp trong kho Spotlight"
+                thought = "Di chuyển xuống Hero / hàng phim để tìm thẻ mở EpisodePickerDialog"
             else:
                 action_type = "COMPLETE_MISSION"
                 action_param = ""
-                thought = "Đã kiểm tra hoàn tất hộp thoại chọn tập, lưu phim và đổi Spotlight"
+                thought = "Không tới được EpisodePickerDialog — cửa cứng sẽ FAIL mission"
 
         elif m_id == "MISSION_COLD_OPEN_LAST_EPISODE":
             # KL8 fix loop 2 (F66d / F45) — cold-open tập cuối và kiểm tra
@@ -1821,6 +1918,7 @@ class AndroidTVDevice:
         # đặt isSelected trên nav item của tab đang hiển thị, dùng để xác định
         # tab chính xác (không đoán qua từ khóa nội dung).
         selected_ids = []
+        all_ids = set()
 
         if "<hierarchy" in xml_text:
             try:
@@ -1837,6 +1935,9 @@ class AndroidTVDevice:
                     txt = (a.get("text", "") or a.get("content-desc", "")).strip()
                     r_id = a.get("resource-id", "").split("/")[-1]
                     bounds = a.get("bounds", "")
+
+                    if r_id:
+                        all_ids.add(r_id.lower())
 
                     if a.get("selected") == "true" and r_id:
                         selected_ids.append(r_id)
@@ -1879,6 +1980,7 @@ class AndroidTVDevice:
             "all_visible_texts": all_visible_texts,
             "has_dialog": has_dialog,
             "selected_ids": selected_ids,
+            "all_ids": sorted(all_ids),
             "ui_summary": "\n".join(summary_lines[:25]) or "(Không tìm thấy focusable view)"
         }
 
@@ -2454,9 +2556,9 @@ class AutonomousQASuite:
             QAMission(
                 "MISSION_IPTV_MINI_GUIDE",
                 "Player IPTV: Mini-Guide \"Danh Sách Kênh\" (P1-4, F66c)",
-                "Mission CÓ ĐỊNH HƯỚNG (F66c): harness mở player IPTV bằng tab 2 → ENTER (LAUNCH_IPTV_PLAYER_DIRECTED) TRƯỚC vòng AI. Trong PlayerActivity hiện tại: nếu OSD đang ẩn thì bấm DPAD_RIGHT hoặc MENU để mở topOverlay (KHÔNG dùng DPAD_DOWN vì DPAD_DOWN/UP trong IPTV chỉ mở Carousel tự ẩn sau 4.5s); trên topOverlay focus mặc định ở qualityBtn, bấm DPAD_LEFT sang nút channelListBtn ('Danh sách kênh') rồi bấm ENTER để mở channelSidebar (hoặc DPAD_LEFT/OK trực tiếp khi OSD ẩn). Trong panel channelSidebar: bấm DPAD_DOWN/UP để di chuyển giữa các dòng kênh rồi BACK đóng panel. CỬA CỨNG: mission FAIL nếu không thấy dòng kênh thật của panel channelSidebar (ID overlayChannelName trong item_channel_overlay.xml) xuất hiện trong UI dump — KHÔNG gate trên chữ 'Danh sách kênh' vì trùng contentDescription của channelListBtn trên topOverlay.",
-                "Mini-Guide (channelSidebar) mở được và hiển thị ít nhất 1 dòng kênh thật (overlayChannelName), duyệt được bằng DPAD_DOWN/UP trong panel, đóng bằng BACK. Bằng chứng ID dòng kênh thật trong panel (bắt buộc).",
-                max_steps=10,
+                "Mission CÓ ĐỊNH HƯỚNG (F66c): harness mở player IPTV bằng tab 2 → ENTER (LAUNCH_IPTV_PLAYER_DIRECTED) TRƯỚC vòng AI. Reflex xác định tự lái toàn bộ: chờ OSD khởi tạo tự ẩn (4s), ưu tiên ENTER rồi DPAD_LEFT/MENU (có giới hạn thử lại) để mở channelSidebar (openChannelSidebar(fromOverlay=false)); nếu topOverlay đang mở thì đi sang channelListBtn → ENTER. Trong panel channelSidebar: bấm DPAD_DOWN/UP để di chuyển giữa các dòng kênh rồi BACK đóng panel. CỬA CỨNG: mission FAIL nếu không thấy dòng kênh thật (ID overlayChannelName trong item_channel_overlay.xml) HOẶC không xác minh được panel đã đóng sạch bằng BACK.",
+                "Mini-Guide (channelSidebar) mở được và hiển thị ít nhất 1 dòng kênh thật (overlayChannelName), duyệt được bằng DPAD_DOWN/UP trong panel, và xác minh đóng sạch bằng BACK.",
+                max_steps=15,
                 directed_launch="LAUNCH_IPTV_PLAYER_DIRECTED",
                 required_activity="PlayerActivity"
             ),
@@ -2469,10 +2571,11 @@ class AutonomousQASuite:
             ),
             QAMission(
                 "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE",
-                "Hộp Thoại Chọn Tập (EpisodePicker), Lưu Phim & Đổi Spotlight Hero",
-                "Trên Hero Banner phim, kiểm tra nút CHỌN TẬP (btnHeroEpisodes) mở EpisodePickerDialog, nút LƯU PHIM (btnHeroFavorite) và nút ĐỔI PHIM (btnHeroNext) chuyển Spotlight.",
-                "EpisodePickerDialog hiển thị danh sách tập đầy đủ, lưu phim yêu thích và chuyển Spotlight mượt mà.",
-                max_steps=9
+                "Hộp Thoại Chọn Tập (EpisodePicker), Lưới Tập & Đóng Dialog",
+                "Mission CÓ ĐỊNH HƯỚNG: harness vào Kho Phim (Tab 5), reflex xác định ưu tiên mở phim nhiều tập ('Tập N') trên hàng đầu (fallback Hero 'Chọn tập') để kiểm chứng bản sửa 47874b12: xác nhận dialogEpisodesGrid/dialogServersRow hiện diện, cuộn lưới tập bằng DPAD_DOWN, và đóng sạch bằng BACK. CỬA CỨNG: FAIL nếu không thấy dialogEpisodesGrid hay dialogServersRow, hoặc không đóng sạch bằng BACK (không gate thẩm mỹ).",
+                "EpisodePickerDialog hiển thị dialogEpisodesGrid/dialogServersRow, cuộn được lưới tập và đóng sạch bằng BACK.",
+                max_steps=18,
+                directed_launch="LAUNCH_PHIM_TAB"
             ),
             QAMission(
                 "MISSION_COLD_OPEN_LAST_EPISODE",
@@ -2758,6 +2861,57 @@ class AutonomousQASuite:
                     ev["miniguide_closed_verified"] = True
             if "channellistbtn" in blob:
                 ev["channellist_btn_seen"] = True
+        # EpisodePicker (47874b12): ghi nhận hiện diện thực tế của
+        # dialogEpisodesGrid / dialogServersRow / dialogChunksRow qua all_ids
+        # (RecyclerView không text/focusable nên không vào all_visible_texts).
+        if mission.name == "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE":
+            id_set = {(i or "").lower() for i in (ui_state.get("all_ids") or [])}
+            ep_labels = [
+                (t or "").strip()
+                for r_id, t in texts
+                if (r_id or "").lower() == "tvepisodename" and (t or "").strip()
+            ]
+            grid_seen_now = "dialogepisodesgrid" in id_set
+            servers_seen_now = "dialogserversrow" in id_set
+            chunks_seen_now = "dialogchunksrow" in id_set
+            picker_now = grid_seen_now or bool(ep_labels)
+            ev["ep_dialog_loading"] = ("dialogloading" in id_set) and not picker_now
+            if grid_seen_now:
+                ev["ep_picker_grid_seen"] = True
+            if servers_seen_now:
+                ev["ep_picker_servers_seen"] = True
+            if chunks_seen_now:
+                ev["ep_picker_chunks_seen"] = True
+            seen_dlg_ids = sorted(
+                i for i in ("dialogepisoderoot", "dialogserversrow", "dialogchunksrow", "dialogepisodesgrid")
+                if i in id_set
+            )
+            if seen_dlg_ids:
+                prev_ids = set(ev.get("ep_picker_dialog_ids") or [])
+                ev["ep_picker_dialog_ids"] = sorted(prev_ids | set(seen_dlg_ids))
+            if picker_now:
+                ev["ep_picker_currently_open"] = True
+                if not ev.get("ep_picker_open_seen"):
+                    ev["ep_picker_open_seen"] = True
+                    ev["ep_picker_first_labels"] = ep_labels[:10]
+                    newly.add("episode_picker_grid" if grid_seen_now else "episode_picker")
+                if ep_labels:
+                    ev["ep_picker_episode_count_visible"] = max(
+                        ev.get("ep_picker_episode_count_visible", 0), len(ep_labels)
+                    )
+                cur_focus = ui_state.get("focused_sig")
+                if not ev.get("ep_picker_first_focus") and cur_focus not in (None, "", "NONE"):
+                    ev["ep_picker_first_focus"] = cur_focus
+                elif ev.get("ep_picker_scrolls", 0) > 0:
+                    if (cur_focus not in (None, "", "NONE") and cur_focus != ev.get("ep_picker_first_focus")) or (
+                        ev.get("ep_picker_first_labels") and ep_labels and ep_labels[:10] != ev.get("ep_picker_first_labels")
+                    ):
+                        ev["ep_picker_focus_changed"] = True
+            else:
+                ev["ep_picker_currently_open"] = False
+                if (ev.get("ep_picker_open_seen") and ev.get("ep_picker_close_pressed")
+                        and "dialogepisoderoot" not in id_set and not ev.get("ep_picker_closed_verified")):
+                    ev["ep_picker_closed_verified"] = True
         # F66d: EpisodePicker mở chưa + tập cuối mở chưa + flash "Tập tiếp".
         # "PlayerActivity" là substring của cả PlayerActivity lẫn
         # WebPlayerActivity nên một điều kiện phủ cả hai mặt player.
@@ -2988,22 +3142,64 @@ class AutonomousQASuite:
             })
             return "fail", findings
         # F66c: Mini-Guide chỉ pass khi panel channelSidebar thật sự mở và
-        # hiển thị ít nhất 1 dòng kênh (overlayChannelName) trong PlayerActivity.
+        # hiển thị ít nhất 1 dòng kênh (overlayChannelName) trong PlayerActivity
+        # VÀ xác minh đã đóng sạch bằng BACK (miniguide_closed_verified=True).
         # Không gate trên id container channelSidebar hay chuỗi "Danh sách kênh"
         # của nút channelListBtn trên topOverlay.
         if mission.name == "MISSION_IPTV_MINI_GUIDE":
-            if not (mission.evidence.get("miniguide_open_seen") and mission.evidence.get("miniguide_channel_count_visible", 0) >= 1):
+            ev = mission.evidence
+            if not (ev.get("miniguide_open_seen") and ev.get("miniguide_channel_count_visible", 0) >= 1):
                 findings.append({
                     "area": mission.title,
                     "severity": "HIGH",
                     "issue": ("F66c: Mini-Guide không bao giờ MỞ — không thấy dòng kênh "
                               "thật (overlayChannelName) của panel channelSidebar trong UI dump "
                               "của cả mission. Mission FAIL, không tính pass."),
-                    "detail": (f"markers={mission.evidence.get('miniguide_markers', [])}, "
-                               f"channel_rows_seen={mission.evidence.get('miniguide_channel_count_visible', 0)}, "
-                               f"channellist_btn_seen={bool(mission.evidence.get('channellist_btn_seen'))}, "
-                               f"count_text={mission.evidence.get('miniguide_count_text')!r}."),
+                    "detail": (f"markers={ev.get('miniguide_markers', [])}, "
+                               f"channel_rows_seen={ev.get('miniguide_channel_count_visible', 0)}, "
+                               f"channellist_btn_seen={bool(ev.get('channellist_btn_seen'))}, "
+                               f"count_text={ev.get('miniguide_count_text')!r}."),
                     "suggestion": "Kiểm tra directed launch LAUNCH_IPTV_PLAYER_DIRECTED, nút channelListBtn → openChannelSidebar() và layout item_channel_overlay.xml."
+                })
+                return "fail", findings
+            if not ev.get("miniguide_closed_verified"):
+                findings.append({
+                    "area": mission.title,
+                    "severity": "HIGH",
+                    "issue": ("F66c: Mini-Guide đã MỞ nhưng không xác minh được đóng sạch bằng BACK. "
+                              "Mission FAIL, không tính pass."),
+                    "detail": (f"guide_close_pressed={bool(ev.get('guide_close_pressed'))}, "
+                               f"currently_open={bool(ev.get('miniguide_currently_open'))}, "
+                               f"channel_rows_seen={ev.get('miniguide_channel_count_visible', 0)}."),
+                    "suggestion": "Kiểm tra phím BACK trong PlayerActivity.dispatchKeyEvent() nhánh channelSidebar."
+                })
+                return "fail", findings
+        # EpisodePicker (47874b12): gate trên dialogEpisodesGrid / dialogServersRow
+        # hiện diện thật và xác minh đóng sạch bằng BACK (không gate thẩm mỹ).
+        if mission.name == "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE":
+            ev = mission.evidence
+            if not (ev.get("ep_picker_grid_seen") or ev.get("ep_picker_servers_seen")):
+                findings.append({
+                    "area": mission.title,
+                    "severity": "HIGH",
+                    "issue": ("EpisodePicker: không thấy dialogEpisodesGrid hoặc dialogServersRow "
+                              "trong UI dump của cả mission. Mission FAIL, không tính pass."),
+                    "detail": (f"dialog_ids={ev.get('ep_picker_dialog_ids', [])}, "
+                               f"ep_rows_seen={ev.get('ep_picker_episode_count_visible', 0)}, "
+                               f"target_label={ev.get('ep_target_label')!r}."),
+                    "suggestion": "Kiểm tra luồng mở EpisodePickerDialog từ thẻ phim / btnHeroEpisodes và layout dialog_film_episodes.xml."
+                })
+                return "fail", findings
+            if not ev.get("ep_picker_closed_verified"):
+                findings.append({
+                    "area": mission.title,
+                    "severity": "HIGH",
+                    "issue": ("EpisodePicker đã MỞ nhưng không xác minh được đóng sạch bằng BACK. "
+                              "Mission FAIL, không tính pass."),
+                    "detail": (f"close_pressed={bool(ev.get('ep_picker_close_pressed'))}, "
+                               f"currently_open={bool(ev.get('ep_picker_currently_open'))}, "
+                               f"dialog_ids={ev.get('ep_picker_dialog_ids', [])}."),
+                    "suggestion": "Kiểm tra xử lý BACK trong EpisodePickerDialog và focus sau khi đóng."
                 })
                 return "fail", findings
         # F63 rồi F47 — HAI GATE RIÊNG, đúng thứ tự (review webplayer vòng 2).
@@ -3229,6 +3425,7 @@ class AutonomousQASuite:
                     "logcat_alerts": "; ".join(logcat_alerts) or "Không có",
                     "deep_anomalies_text": "\n".join(f"- [{d['severity']}] {d['issue']}: {d['detail']}" for d in deep_defects),
                     "ui_summary": ui_state["ui_summary"],
+                    "all_ids": ui_state.get("all_ids", []),
                     "screenshot_bytes": raw_png,
                     "tabs_tested": ", ".join(self.ALL_TABS[i] for i in sorted(self.tested_tabs)) if self.tested_tabs else "Chưa có",
                     "tabs_remaining": ", ".join(self.ALL_TABS[i] for i in sorted(set(self.ALL_TABS.keys()) - self.tested_tabs)) or "Đã bao phủ toàn bộ 6 tabs!"
@@ -3585,6 +3782,21 @@ class AutonomousQASuite:
                     + f"; focus_moved={bool(ev.get('miniguide_focus_changed'))}"
                     + f"; closed_back={bool(ev.get('miniguide_closed_verified'))}"
                     + (f"; count={ev['miniguide_count_text']!r}" if ev.get("miniguide_count_text") else "")
+                )
+            elif mission.name == "MISSION_PHIM_EPISODE_PICKER_AND_FAVORITE":
+                ev = mission.evidence
+                shots = ev.get("marker_shots", {})
+                mission.result_detail = (
+                    f"dialog_ids={ev.get('ep_picker_dialog_ids', [])}; "
+                    f"grid={bool(ev.get('ep_picker_grid_seen'))}; "
+                    f"servers={bool(ev.get('ep_picker_servers_seen'))}; "
+                    f"chunks={bool(ev.get('ep_picker_chunks_seen'))}; "
+                    f"ep_visible={ev.get('ep_picker_episode_count_visible', 0)}; "
+                    f"scrolls={ev.get('ep_picker_scrolls', 0)}; "
+                    f"focus_moved={bool(ev.get('ep_picker_focus_changed'))}; "
+                    f"closed_back={bool(ev.get('ep_picker_closed_verified'))}; "
+                    f"target={ev.get('ep_target_label') or '?'}; "
+                    f"shot {', '.join(sorted(shots.values())) or 'không có'}"
                 )
             elif mission.name == "MISSION_COLD_OPEN_LAST_EPISODE":
                 ev = mission.evidence
