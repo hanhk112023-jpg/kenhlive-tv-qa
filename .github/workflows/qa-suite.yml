@@ -59,28 +59,21 @@ jobs:
           set -euo pipefail
           python3 harness/gh_vn_to_singbox.py /tmp/singbox_ci.json || { echo "::error::Khong lay duoc subscription proxy VN tu YunaGRP"; exit 1; }
           SB_VER=v1.14.4
-          SB_TGZ="sing-box-${SB_VER}-linux-amd64-glibc.tar.gz"
+          SB_NUM="${SB_VER#v}"
+          SB_TGZ="sing-box-${SB_NUM}-linux-amd64-glibc.tar.gz"
           SB=""
-          # Nguon chinh: APT deb.sagernet.org (host khac han, khong phu thuoc
-          # GitHub; da cai thanh cong ngay lan 1 tren runner, run 43164647966,
-          # sing-box 1.14.4, exit IP VN 150.95.109.109).
-          # Pin version APT theo SB_VER (bo 'v' — version deb la 1.14.4,
-          # khong co 'v'; '*' khop ca hau to neu co): repo len ban moi thi
-          # CI FAIL on ao thay vi am tham doi version.
-          # install -d NAM TRONG khoi if (dau chuoi &&): neu no fail, dieu
-          # kien false -> roi xuong fallback gh, thay vi set -e kill step.
-          if sudo install -d -m 0755 /etc/apt/keyrings && sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc && sudo chmod a+r /etc/apt/keyrings/sagernet.asc && printf 'Types: deb\nURIs: https://deb.sagernet.org/\nSuites: *\nComponents: *\nEnabled: yes\nSigned-By: /etc/apt/keyrings/sagernet.asc\n' | sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null && (sudo apt-get update -qq -o Acquire::http::Timeout=30 -o Acquire::Retries=3 || true) && sudo apt-get install -y -qq "sing-box=${SB_VER#v}*"; then
+          # Nguon 0: ban da vendor trong repo (harness/bin/sing-box-1.14.4-linux-amd64-glibc.tar.gz).
+          if [ -f "harness/bin/${SB_TGZ}" ]; then
+            tar xzf "harness/bin/${SB_TGZ}" -C /tmp && SB="/tmp/sing-box-${SB_NUM}-linux-amd64-glibc/sing-box" && echo "dung sing-box vendor trong repo"
+          fi
+          # Nguon chinh neu khong co vendor: APT deb.sagernet.org.
+          if [ -z "$SB" ] && sudo install -d -m 0755 /etc/apt/keyrings && sudo curl -fsSL https://sing-box.app/gpg.key -o /etc/apt/keyrings/sagernet.asc && sudo chmod a+r /etc/apt/keyrings/sagernet.asc && printf 'Types: deb\nURIs: https://deb.sagernet.org/\nSuites: *\nComponents: *\nEnabled: yes\nSigned-By: /etc/apt/keyrings/sagernet.asc\n' | sudo tee /etc/apt/sources.list.d/sagernet.sources >/dev/null && (sudo apt-get update -qq -o Acquire::http::Timeout=30 -o Acquire::Retries=3 || true) && (sudo apt-get install -y -qq "sing-box=${SB_NUM}*" || sudo apt-get install -y -qq sing-box); then
             SB="$(command -v sing-box || true)"
           fi
           if [ -n "$SB" ] && [ -x "$SB" ]; then
-            echo "dung sing-box tu APT: $SB"
+            echo "dung sing-box: $SB"
           else
-            # Fallback: gh release download (qua api.github.com, tranh lop
-            # github.com/releases/download da 404 x3, run 43161910696).
-            # Luu y: gh that bai x3 tren runner run 43164647966 ('no assets
-            # match the file pattern') du van chay tren may ao — neu fallback
-            # nay cung that bai, xem DESIGN.md 15.16.
-            echo "APT that bai — thu fallback gh release download"
+            echo "Vendor/APT that bai — thu fallback gh release download"
             OK_DL=0
             for try in 1 2 3; do
               rm -f "/tmp/${SB_TGZ}"
@@ -89,9 +82,9 @@ jobs:
             done
             if [ "$OK_DL" = "1" ]; then
               tar xzf "/tmp/${SB_TGZ}" -C /tmp
-              SB="/tmp/sing-box-${SB_VER}-linux-amd64-glibc/sing-box"
+              SB="/tmp/sing-box-${SB_NUM}-linux-amd64-glibc/sing-box"
             fi
-            [ -n "$SB" ] && [ -x "$SB" ] || { echo "::error::Khong tai/cai duoc sing-box (APT + gh x3 that bai)"; exit 1; }
+            [ -n "$SB" ] && [ -x "$SB" ] || { echo "::error::Khong tai/cai duoc sing-box (vendor + APT + gh x3 that bai)"; exit 1; }
             echo "dung sing-box tu gh release download: $SB"
           fi
           "$SB" version | head -1
